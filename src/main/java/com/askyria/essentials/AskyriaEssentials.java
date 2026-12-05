@@ -63,6 +63,10 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.ClickType;
+import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
@@ -1301,6 +1305,55 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         if (entity instanceof Player p) return p;
         if (entity instanceof Projectile projectile && projectile.getShooter() instanceof Player p) return p;
         return null;
+    }
+
+    private boolean isInCombat(Player p) {
+        Long until = combatUntil.get(p.getUniqueId());
+        return until != null && until > System.currentTimeMillis();
+    }
+
+    private boolean isElytra(ItemStack i) {
+        return i != null && i.getType() == Material.ELYTRA;
+    }
+
+    // Prevent equipping Elytras and using firework rockets while combat-tagged.
+    @EventHandler(ignoreCancelled = true)
+    public void onCombatElytraFireworkUse(PlayerInteractEvent e) {
+        Action a = e.getAction();
+        if (a != Action.RIGHT_CLICK_AIR && a != Action.RIGHT_CLICK_BLOCK) return;
+        ItemStack item = e.getItem();
+        if (item == null) return;
+        if (item.getType() != Material.ELYTRA && item.getType() != Material.FIREWORK_ROCKET) return;
+        if (!isInCombat(e.getPlayer())) return;
+        e.setCancelled(true);
+        e.getPlayer().sendMessage("You cannot use elytra or fireworks while in combat.");
+    }
+
+    // Prevent boosting with a firework while already gliding.
+    @EventHandler(ignoreCancelled = true)
+    public void onCombatElytraBoost(com.destroystokyo.paper.event.player.PlayerElytraBoostEvent e) {
+        if (isInCombat(e.getPlayer())) e.setCancelled(true);
+    }
+
+    // Prevent Elytra equipping through inventory actions.
+    @EventHandler(ignoreCancelled = true)
+    public void onCombatElytraEquip(InventoryClickEvent e) {
+        if (!(e.getWhoClicked() instanceof Player p) || !isInCombat(p)) return;
+
+        boolean intoChestSlot = e.getClickedInventory() == p.getInventory() && e.getSlot() == 38;
+        boolean block = false;
+
+        if (intoChestSlot && isElytra(e.getCursor())) block = true;
+        if (intoChestSlot && e.getClick() == ClickType.NUMBER_KEY
+                && isElytra(p.getInventory().getItem(e.getHotbarButton()))) block = true;
+        if (e.isShiftClick() && e.getClickedInventory() == p.getInventory()
+                && e.getView().getTopInventory().getType() == InventoryType.CRAFTING
+                && isElytra(e.getCurrentItem())) block = true;
+
+        if (block) {
+            e.setCancelled(true);
+            p.sendMessage("You cannot equip an elytra while in combat.");
+        }
     }
 
     private void tagCombat(Player player) {
