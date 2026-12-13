@@ -85,8 +85,8 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     private final Map<UUID, Set<String>> ownedRanks = new HashMap<>();
     private final Map<UUID, String> selectedRanks = new HashMap<>();
     private static final List<String> PLAYER_RANKS = List.of("BOOSTER", "VIP", "BOOSTER+", "VIP+", "CORE", "MEDIA", "CREATOR");
-    private static final List<String> STAFF_RANKS = List.of("OWNER", "CO OWNER", "HEAD MANAGEMENT", "MANAGEMENT", "DEVELOPER", "SR ADMIN", "ADMIN", "MODERATOR", "JR MOD");
-    private static final List<String> KIT_ORDER = List.of("STARTER", "BOOSTER", "VIP", "BOOSTER+", "VIP+", "CORE");
+    private static final List<String> STAFF_RANKS = List.of("OWNER", "CO OWNER", "HEAD MANAGEMENT", "MANAGEMENT", "HEAD ADMIN", "TRIAL ADMIN", "SR ADMIN", "ADMIN", "HEAD MOD", "SR MOD", "MODERATOR", "TRIAL MOD", "JR MOD", "DEVELOPER", "JR DEVELOPER");
+    private static final List<String> KIT_ORDER = List.of("STARTER", "BOOSTER", "VIP", "VIP+", "CORE");
     private final Map<UUID, Component> tags = new HashMap<>();
     private final Map<UUID, String> rawTags = new HashMap<>();
     private final Map<UUID, String> rawIgnColors = new HashMap<>();
@@ -296,14 +296,23 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         return ownedRanks.getOrDefault(id, Set.of()).stream().anyMatch(STAFF_RANKS::contains);
     }
 
-    private boolean canTempBan(Player player) {
+    private boolean hasStaffLevel(Player player, String minimumRank) {
+        if (player.isOp()) return true;
         int level = staffLevel(player.getUniqueId());
-        return level >= 0 && level <= STAFF_RANKS.indexOf("ADMIN");
+        int minimum = STAFF_RANKS.indexOf(minimumRank);
+        return level >= 0 && minimum >= 0 && level <= minimum;
+    }
+
+    private boolean canTempBan(Player player) {
+        return hasStaffLevel(player, "SR MOD");
     }
 
     private boolean canKick(Player player) {
-        int level = staffLevel(player.getUniqueId());
-        return level >= 0 && level <= STAFF_RANKS.indexOf("MODERATOR");
+        return hasStaffLevel(player, "MODERATOR");
+    }
+
+    private boolean canMute(Player player) {
+        return hasStaffLevel(player, "JR MOD");
     }
 
     @EventHandler
@@ -437,11 +446,17 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             case "OWNER", "COOWNER" -> "CO OWNER";
             case "HEADMANAGEMENT" -> "HEAD MANAGEMENT";
             case "MANAGEMENT" -> "MANAGEMENT";
-            case "DEVELOPER" -> "DEVELOPER";
+            case "HEADADMIN" -> "HEAD ADMIN";
+            case "TRIALADMIN" -> "TRIAL ADMIN";
             case "SRADMIN" -> "SR ADMIN";
             case "ADMIN" -> "ADMIN";
+            case "HEADMOD" -> "HEAD MOD";
+            case "SRMOD" -> "SR MOD";
             case "MODERATOR" -> "MODERATOR";
+            case "TRIALMOD" -> "TRIAL MOD";
             case "JRMOD" -> "JR MOD";
+            case "DEVELOPER" -> "DEVELOPER";
+            case "JRDEVELOPER" -> "JR DEVELOPER";
             default -> null;
         };
     }
@@ -459,11 +474,17 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             case "CO OWNER" -> "<bold><gradient:#FF5A36:#FFD700>[CO OWNER]</gradient></bold>";
             case "HEAD MANAGEMENT" -> "<bold><gradient:#E040FB:#7C4DFF>[HEAD MANAGEMENT]</gradient></bold>";
             case "MANAGEMENT" -> "<bold><gradient:#9C27B0:#E1BEE7>[MANAGEMENT]</gradient></bold>";
-            case "DEVELOPER" -> "<bold><gradient:#00BCD4:#80DEEA>[DEVELOPER]</gradient></bold>";
-            case "SR ADMIN" -> "<bold><gradient:#F44336:#FF9800>[SR ADMIN]</gradient></bold>";
-            case "ADMIN" -> "<bold><gradient:#EF5350:#FFCDD2>[ADMIN]</gradient></bold>";
-            case "MODERATOR" -> "<bold><gradient:#43A047:#C8E6C9>[MODERATOR]</gradient></bold>";
-            case "JR MOD" -> "<bold><gradient:#26A69A:#B2DFDB>[JR MOD]</gradient></bold>";
+            case "HEAD ADMIN" -> "<gradient:#D32F2F:#FF8A80>[HEAD ADMIN]</gradient>";
+            case "TRIAL ADMIN" -> "<gradient:#E64A19:#FFAB91>[TRIAL ADMIN]</gradient>";
+            case "DEVELOPER" -> "<gradient:#00BCD4:#80DEEA>[DEVELOPER]</gradient>";
+            case "JR DEVELOPER" -> "<gradient:#0097A7:#B2EBF2>[JR DEVELOPER]</gradient>";
+            case "SR ADMIN" -> "<gradient:#F44336:#FF9800>[SR ADMIN]</gradient>";
+            case "ADMIN" -> "<gradient:#EF5350:#FFCDD2>[ADMIN]</gradient>";
+            case "HEAD MOD" -> "<gradient:#2E7D32:#A5D6A7>[HEAD MOD]</gradient>";
+            case "SR MOD" -> "<gradient:#388E3C:#C8E6C9>[SR MOD]</gradient>";
+            case "MODERATOR" -> "<gradient:#43A047:#C8E6C9>[MODERATOR]</gradient>";
+            case "TRIAL MOD" -> "<gradient:#00897B:#B2DFDB>[TRIAL MOD]</gradient>";
+            case "JR MOD" -> "<gradient:#26A69A:#B2DFDB>[JR MOD]</gradient>";
             default -> null;
         };
     }
@@ -555,18 +576,18 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         // Give every rank kit its own recognizable icon.
         Material[] icons = {
             Material.CHEST,                 // STARTER
-            Material.FIREWORK_ROCKET,       // BOOSTER
+            Material.FIREWORK_ROCKET,       // BOOSTER / BOOSTER+
             Material.DIAMOND,               // VIP
-            Material.BLAZE_POWDER,          // BOOSTER+
             Material.ENCHANTED_GOLDEN_APPLE,// VIP+
             Material.NETHER_STAR            // CORE
         };
-        int[] slots = {11, 13, 15, 29, 31, 33};
+        int[] slots = {11, 13, 15, 29, 31};
         for (int i = 0; i < KIT_ORDER.size(); i++) {
             String rank = KIT_ORDER.get(i);
             Set<String> playerOwnedRanks = ownedRanks.getOrDefault(player.getUniqueId(), Set.of());
             // Operators may claim any rank kit; everyone else needs the matching player rank.
-            boolean allowed = player.isOp() || rank.equals("STARTER") || playerOwnedRanks.contains(rank);
+            boolean allowed = player.isOp() || rank.equals("STARTER") || playerOwnedRanks.contains(rank)
+                || (rank.equals("BOOSTER") && playerOwnedRanks.contains("BOOSTER+"));
             long readyAt = getConfig().getLong("kit-cooldowns." + player.getUniqueId() + "." + rank, 0L);
             boolean cooling = readyAt > System.currentTimeMillis();
 
@@ -620,7 +641,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
 
     private int kitCooldownHours(String rank) {
         return switch (rank) {
-            case "BOOSTER+", "VIP+", "CORE" -> 42;
+            case "VIP+", "CORE" -> 42;
             default -> 24;
         };
     }
@@ -792,7 +813,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 items.add(potion(PotionType.SWIFTNESS));
                 items.add(potion(PotionType.FIRE_RESISTANCE));
             }
-            case "BOOSTER+", "VIP+" -> {
+            case "VIP+" -> {
                 addMaxDiamondArmor(items);
                 items.add(maxSword(Material.DIAMOND_SWORD));
                 items.add(maxPickaxe(Material.DIAMOND_PICKAXE));
@@ -832,7 +853,8 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
 
         String rank = KIT_ORDER.get(index);
         Set<String> playerOwnedRanks = ownedRanks.getOrDefault(player.getUniqueId(), Set.of());
-        if (!player.isOp() && !rank.equals("STARTER") && !playerOwnedRanks.contains(rank)) {
+        if (!player.isOp() && !rank.equals("STARTER") && !playerOwnedRanks.contains(rank)
+                && !(rank.equals("BOOSTER") && playerOwnedRanks.contains("BOOSTER+"))) {
             player.sendMessage(Component.text("You need the " + rank + " rank to claim this kit."));
             return;
         }
@@ -1549,8 +1571,8 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 return true;
             }
             case "timeout" -> {
-                if (sender instanceof Player actor && !hasStaffRank(actor)) {
-                    sender.sendMessage(Component.text("You need a staff rank to use this command."));
+                if (sender instanceof Player actor && !canMute(actor)) {
+                    sender.sendMessage(Component.text("You need JR MOD or a higher staff rank to use this command."));
                     return true;
                 }
                 if (args.length < 2) {
@@ -1673,9 +1695,12 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                     UUID id = target.getUniqueId();
                     Set<String> ranks = ownedRanks.computeIfAbsent(id, ignored -> new HashSet<>());
                     boolean giving = args[0].equalsIgnoreCase("give");
-                    if (giving && !ranks.add(rank)) {
-                        sender.sendMessage(Component.text(args[1] + " already has " + rank + "."));
-                        return true;
+                    if (giving) {
+                        List<String> sameCategory = STAFF_RANKS.contains(rank) ? STAFF_RANKS
+                            : (rank.equals("MEDIA") || rank.equals("CREATOR") ? List.of("MEDIA", "CREATOR")
+                                : List.of("CORE", "VIP+", "VIP", "BOOSTER+", "BOOSTER"));
+                        ranks.removeIf(existing -> sameCategory.contains(existing) && !existing.equals(rank));
+                        ranks.add(rank);
                     }
                     if (!giving && !ranks.remove(rank)) {
                         sender.sendMessage(Component.text(args[1] + " does not have " + rank + "."));
