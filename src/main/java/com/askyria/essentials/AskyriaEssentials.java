@@ -841,7 +841,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         event.setCancelled(true);
         if (!(event.getWhoClicked() instanceof Player player)) return;
         if (event.getClickedInventory() == null || event.getClickedInventory() != event.getView().getTopInventory()) return;
-        int[] slots = {11, 13, 15, 29, 31, 33};
+        int[] slots = {11, 13, 15, 29, 31};
         int index = -1;
         for (int i = 0; i < slots.length; i++) {
             if (slots[i] == event.getSlot()) {
@@ -1613,8 +1613,8 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 return true;
             }
             case "untimeout" -> {
-                if (sender instanceof Player actor && !hasStaffRank(actor)) {
-                    sender.sendMessage(Component.text("You need a staff rank to use this command."));
+                if (sender instanceof Player actor && !canMute(actor)) {
+                    sender.sendMessage(Component.text("You need JR MOD or a higher staff rank to use this command."));
                     return true;
                 }
                 if (args.length != 1) {
@@ -1634,8 +1634,8 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 return true;
             }
             case "timeoutlist" -> {
-                if (sender instanceof Player actor && !hasStaffRank(actor)) {
-                    sender.sendMessage(Component.text("You need a staff rank to use this command."));
+                if (sender instanceof Player actor && !canMute(actor)) {
+                    sender.sendMessage(Component.text("You need JR MOD or a higher staff rank to use this command."));
                     return true;
                 }
                 long now = System.currentTimeMillis();
@@ -1677,8 +1677,8 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                     return true;
                 }
                 if (args[0].equalsIgnoreCase("give") || args[0].equalsIgnoreCase("remove")) {
-                    if (sender instanceof Player actor && !hasStaffRank(actor)) {
-                        sender.sendMessage(Component.text("You need a staff rank to manage ranks."));
+                    if (sender instanceof Player actor && !hasStaffLevel(actor, "MANAGEMENT")) {
+                        sender.sendMessage(Component.text("You need MANAGEMENT or a higher staff rank to manage ranks."));
                         return true;
                     }
                     if (args.length != 3) {
