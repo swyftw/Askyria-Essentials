@@ -54,12 +54,12 @@ commands:
   playertag:
     description: Set a player's gradient tag
     usage: /playertag <player> <tag> fade3 OR /playertag <player> <tag> fade <color1> <color2> <color3> OR /playertag clear <player>
-  invsee:
-    description: View a player's inventory
-    usage: /invsee <player>
-  endersee:
-    description: View a player's Ender Chest
-    usage: /endersee <player>
+  invseee:
+    description: View a player's inventory (OP only)
+    usage: /invseee <player>
+  enderseee:
+    description: View a player's Ender Chest (OP only)
+    usage: /enderseee <player>
   orbital:
     description: Give and use Orbital TNT strike items (OP only)
     usage: /orbital [@s] <kit|rain|stab|nuke|lunar|grapple>
