@@ -1242,29 +1242,40 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         }
     }
 
-    private boolean isWithinSpawnRadius(Location location, World.Environment environment) {
+    private boolean isWithinSpawnSquare(Location location, World.Environment environment, int halfSize) {
         if (location == null || location.getWorld() == null
                 || location.getWorld().getEnvironment() != environment) return false;
-        // Protect 40 blocks in each horizontal direction from the spawn center.
-        // The protection is horizontal and applies at every Y.
-        int halfSize = Math.max(0, getConfig().getInt("spawn-protection-half-size", 40));
         Location spawn = location.getWorld().getSpawnLocation();
         return Math.abs(location.getBlockX() - spawn.getBlockX()) <= halfSize
             && Math.abs(location.getBlockZ() - spawn.getBlockZ()) <= halfSize;
     }
 
+    // RED safe zone: a 35-block square outward from the world spawn.
     private boolean isInSpawnProtection(Location location) {
-        return isWithinSpawnRadius(location, World.Environment.NORMAL);
+        int redHalfSize = Math.max(0, getConfig().getInt("spawn-protection-half-size", 35));
+        return isWithinSpawnSquare(location, World.Environment.NORMAL, redHalfSize);
     }
 
-    // In the Nether, protect blocks only near that world's spawn. This does
-    // not block portal travel, PvP, or movement.
+    // GREEN PvP zone: extends 50 blocks beyond the red square.
+    private boolean isInGreenZone(Location location) {
+        int redHalfSize = Math.max(0, getConfig().getInt("spawn-protection-half-size", 35));
+        int greenBuffer = Math.max(0, getConfig().getInt("spawn-green-zone-buffer", 50));
+        return isWithinSpawnSquare(location, World.Environment.NORMAL, redHalfSize + greenBuffer)
+            && !isInSpawnProtection(location);
+    }
+
+    // In the Nether, retain the existing block protection around that world's spawn.
     private boolean isInNetherBuildProtection(Location location) {
-        return isWithinSpawnRadius(location, World.Environment.NETHER);
+        return isWithinSpawnSquare(location, World.Environment.NETHER,
+            Math.max(0, getConfig().getInt("spawn-protection-half-size", 35)));
     }
 
     private boolean isInBuildProtection(Location location) {
         return isInSpawnProtection(location) || isInNetherBuildProtection(location);
+    }
+
+    private boolean isInPlacementProtection(Location location) {
+        return isInBuildProtection(location) || isInGreenZone(location);
     }
 
     private void denySpawnAction(Player player) {
@@ -1281,7 +1292,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
 
     @EventHandler
     public void onSpawnBlockPlace(BlockPlaceEvent event) {
-        if (!event.getPlayer().isOp() && isInBuildProtection(event.getBlock().getLocation())) {
+        if (!event.getPlayer().isOp() && isInPlacementProtection(event.getBlock().getLocation())) {
             event.setCancelled(true);
             denySpawnAction(event.getPlayer());
         }
@@ -1289,7 +1300,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
 
     @EventHandler
     public void onSpawnBucketEmpty(PlayerBucketEmptyEvent event) {
-        if (!event.getPlayer().isOp() && isInBuildProtection(event.getBlock().getRelative(event.getBlockFace()).getLocation())) {
+        if (!event.getPlayer().isOp() && isInPlacementProtection(event.getBlock().getRelative(event.getBlockFace()).getLocation())) {
             event.setCancelled(true);
             denySpawnAction(event.getPlayer());
         }
