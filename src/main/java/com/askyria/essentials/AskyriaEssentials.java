@@ -1503,7 +1503,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             }
             case "tempban" -> {
                 if (sender instanceof Player actor && !canTempBan(actor)) {
-                    sender.sendMessage(Component.text("You need ADMIN or a higher staff rank to use this command."));
+                    sender.sendMessage(Component.text("You need SR MOD or a higher staff rank to use this command."));
                     return true;
                 }
                 if (args.length == 1 && args[0].equalsIgnoreCase("list")) {
