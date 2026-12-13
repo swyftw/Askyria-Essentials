@@ -1389,6 +1389,21 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         }
     }
 
+    // Combat-tagged players cannot cross into the red spawn safe zone.
+    @EventHandler(ignoreCancelled = true)
+    public void onCombatEnterRedZone(PlayerMoveEvent event) {
+        if (event.getTo() == null || event.getFrom().getBlockX() == event.getTo().getBlockX()
+                && event.getFrom().getBlockZ() == event.getTo().getBlockZ()) return;
+        if (!isInCombat(event.getPlayer())) return;
+        if (!isInSpawnProtection(event.getFrom()) && isInSpawnProtection(event.getTo())) {
+            org.bukkit.util.Vector direction = event.getFrom().toVector().subtract(event.getTo().toVector());
+            direction.setY(0);
+            if (direction.lengthSquared() > 0) direction.normalize();
+            event.setTo(event.getFrom().clone().add(direction.multiply(0.35)));
+            event.getPlayer().sendActionBar(Component.text("You cannot enter the red zone while in combat.", net.kyori.adventure.text.format.NamedTextColor.RED));
+        }
+    }
+
     private void tagCombat(Player player) {
         combatUntil.put(player.getUniqueId(), System.currentTimeMillis() + 30_000L);
     }
@@ -2030,7 +2045,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 sender.sendMessage(Component.text("Set " + target.getName() + "'s tag to " + tagText + "."));
                 return true;
             }
-            case "invsee", "endersee" -> {
+            case "invseee", "enderseee" -> {
                 if (!requireOp(sender)) return true;
                 if (!(sender instanceof Player viewer)) {
                     sender.sendMessage(Component.text("Only players can use this command."));
@@ -2057,7 +2072,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 }
 
                 final Player inventoryTarget = target;
-                final boolean enderChest = command.getName().equalsIgnoreCase("endersee");
+                final boolean enderChest = command.getName().equalsIgnoreCase("enderseee");
                 // Open on the next server tick and report the real exception to console
                 // instead of leaving players with only Bukkit's generic error message.
                 Bukkit.getScheduler().runTask(this, () -> {
@@ -2209,7 +2224,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                     if (player.getName().toLowerCase().startsWith(args[1].toLowerCase())) suggestions.add(player.getName());
                 }
             }
-        } else if ((command.getName().equalsIgnoreCase("invsee") || command.getName().equalsIgnoreCase("endersee")) && args.length == 1) {
+        } else if ((command.getName().equalsIgnoreCase("invseee") || command.getName().equalsIgnoreCase("enderseee")) && args.length == 1) {
             if (sender.isOp()) for (Player player : Bukkit.getOnlinePlayers()) {
                 if (player.getName().toLowerCase().startsWith(args[0].toLowerCase())) suggestions.add(player.getName());
             }
