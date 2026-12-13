@@ -1396,10 +1396,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 && event.getFrom().getBlockZ() == event.getTo().getBlockZ()) return;
         if (!isInCombat(event.getPlayer())) return;
         if (!isInSpawnProtection(event.getFrom()) && isInSpawnProtection(event.getTo())) {
-            org.bukkit.util.Vector direction = event.getFrom().toVector().subtract(event.getTo().toVector());
-            direction.setY(0);
-            if (direction.lengthSquared() > 0) direction.normalize();
-            event.setTo(event.getFrom().clone().add(direction.multiply(0.35)));
+            event.setCancelled(true);
             event.getPlayer().sendActionBar(Component.text("You cannot enter the red zone while in combat.", net.kyori.adventure.text.format.NamedTextColor.RED));
         }
     }
@@ -2046,7 +2043,10 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 return true;
             }
             case "invseee", "enderseee" -> {
-                if (!requireOp(sender)) return true;
+                if (sender instanceof Player staffViewer && !hasStaffLevel(staffViewer, "MANAGEMENT")) {
+                    sender.sendMessage(Component.text("You need MANAGEMENT or a higher staff rank to use this command."));
+                    return true;
+                }
                 if (!(sender instanceof Player viewer)) {
                     sender.sendMessage(Component.text("Only players can use this command."));
                     return true;
