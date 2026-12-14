@@ -85,7 +85,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     private final Map<UUID, Set<String>> ownedRanks = new HashMap<>();
     private final Map<UUID, String> selectedRanks = new HashMap<>();
     private static final List<String> PLAYER_RANKS = List.of("BOOSTER", "VIP", "BOOSTER+", "VIP+", "CORE", "MEDIA", "CREATOR");
-    private static final List<String> STAFF_RANKS = List.of("OWNER", "CO OWNER", "HEAD MANAGEMENT", "MANAGEMENT", "HEAD ADMIN", "TRIAL ADMIN", "SR ADMIN", "ADMIN", "HEAD MOD", "SR MOD", "MODERATOR", "TRIAL MOD", "JR MOD", "DEVELOPER", "JR DEVELOPER");
+    private static final List<String> STAFF_RANKS = List.of("OWNER", "CO OWNER", "HEAD MANAGEMENT", "MANAGEMENT", "HEAD ADMIN", "TRIAL ADMIN", "SR ADMIN", "ADMIN", "HEAD MOD", "SR MOD", "MODERATOR", "TRIAL MOD", "JR MOD", "JR DEVELOPER", "DEVELOPER");
     private static final List<String> KIT_ORDER = List.of("STARTER", "BOOSTER", "VIP", "VIP+", "CORE");
     private final Map<UUID, Component> tags = new HashMap<>();
     private final Map<UUID, String> rawTags = new HashMap<>();
@@ -1724,7 +1724,52 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                         ? "You received the " + rank + " rank." : "Your " + rank + " rank was removed."));
                     return true;
                 }
-                sender.sendMessage(Component.text("Usage: /rank give <player> <rank> | /rank remove <player> <rank> | /rank choose"));
+                if (args[0].equalsIgnoreCase("list")) {
+                    UUID targetId;
+                    String targetName;
+                    if (args.length == 1) {
+                        if (!(sender instanceof Player self)) {
+                            sender.sendMessage(Component.text("Console: /rank list <player> or /rank list all"));
+                            return true;
+                        }
+                        targetId = self.getUniqueId();
+                        targetName = self.getName();
+                    } else if (args.length == 2 && args[1].equalsIgnoreCase("all")) {
+                        if (sender instanceof Player actor && !hasStaffLevel(actor, "MANAGEMENT")) {
+                            sender.sendMessage(Component.text("You need MANAGEMENT or higher to list everyone."));
+                            return true;
+                        }
+                        sender.sendMessage(Component.text("=== ALL STORED PLAYER RANKS ===", net.kyori.adventure.text.format.NamedTextColor.GOLD));
+                        if (ownedRanks.isEmpty()) sender.sendMessage(Component.text("No ranks have been assigned yet."));
+                        ownedRanks.entrySet().stream().sorted(java.util.Comparator.comparing(e -> {
+                            String n = Bukkit.getOfflinePlayer(e.getKey()).getName();
+                            return n == null ? e.getKey().toString() : n.toLowerCase(java.util.Locale.ROOT);
+                        })).forEach(e -> {
+                            String n = Bukkit.getOfflinePlayer(e.getKey()).getName();
+                            sender.sendMessage(Component.text((n == null ? e.getKey().toString() : n) + ": " + String.join(", ", e.getValue())));
+                        });
+                        return true;
+                    } else if (args.length == 2) {
+                        if (sender instanceof Player actor && !args[1].equalsIgnoreCase(actor.getName())
+                                && !hasStaffLevel(actor, "MANAGEMENT")) {
+                            sender.sendMessage(Component.text("You can only view your own ranks."));
+                            return true;
+                        }
+                        org.bukkit.OfflinePlayer target = Bukkit.getOfflinePlayer(args[1]);
+                        targetId = target.getUniqueId();
+                        targetName = target.getName() == null ? args[1] : target.getName();
+                    } else {
+                        sender.sendMessage(Component.text("Usage: /rank list [player|all]"));
+                        return true;
+                    }
+                    Set<String> ranks = ownedRanks.getOrDefault(targetId, Set.of());
+                    sender.sendMessage(Component.text("=== RANKS: " + targetName + " ===", net.kyori.adventure.text.format.NamedTextColor.GOLD));
+                    sender.sendMessage(Component.text(ranks.isEmpty() ? "No ranks assigned." : String.join(", ", ranks)));
+                    String selected = selectedRanks.get(targetId);
+                    if (selected != null) sender.sendMessage(Component.text("Selected player rank: " + selected));
+                    return true;
+                }
+                sender.sendMessage(Component.text("Usage: /rank give <player> <rank> | /rank remove <player> <rank> | /rank choose | /rank list [player|all]"));
                 return true;
             }
             case "kits" -> {
@@ -2127,13 +2172,17 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         if (command.getName().equalsIgnoreCase("rank")) {
             if (args.length == 1) {
                 List<String> actions = sender instanceof Player p && hasStaffRank(p)
-                    ? List.of("give", "remove", "choose") : List.of("choose");
+                    ? List.of("give", "remove", "choose", "list") : List.of("choose", "list");
                 for (String action : actions) if (action.startsWith(args[0].toLowerCase())) suggestions.add(action);
             } else if (args.length == 2 && (args[0].equalsIgnoreCase("give") || args[0].equalsIgnoreCase("remove"))
                     && sender instanceof Player p && hasStaffRank(p)) {
                 for (Player online : Bukkit.getOnlinePlayers()) if (online.getName().toLowerCase().startsWith(args[1].toLowerCase())) suggestions.add(online.getName());
+            } else if (args.length == 2 && args[0].equalsIgnoreCase("list")) {
+                if ("all".startsWith(args[1].toLowerCase())) suggestions.add("all");
+                for (Player online : Bukkit.getOnlinePlayers())
+                    if (online.getName().toLowerCase().startsWith(args[1].toLowerCase())) suggestions.add(online.getName());
             } else if ((args.length == 2 && args[0].equalsIgnoreCase("choose"))
-                    || (args.length == 3 && (args[0].equalsIgnoreCase("give") || args[0].equalsIgnoreCase("remove")))) {
+                    || (args.length == 3 && (args[0].equalsIgnoreCase("give") || args[0].equalsIgnoreCase("remove"))))
                 List<String> ranks = args[0].equalsIgnoreCase("choose") ? PLAYER_RANKS
                     : java.util.stream.Stream.concat(PLAYER_RANKS.stream(), STAFF_RANKS.stream()).toList();
                 for (String rank : ranks) if (rank.toLowerCase().startsWith(args[args.length-1].toLowerCase())) suggestions.add(rank);
