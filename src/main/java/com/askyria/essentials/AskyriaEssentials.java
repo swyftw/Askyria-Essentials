@@ -2182,7 +2182,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 for (Player online : Bukkit.getOnlinePlayers())
                     if (online.getName().toLowerCase().startsWith(args[1].toLowerCase())) suggestions.add(online.getName());
             } else if ((args.length == 2 && args[0].equalsIgnoreCase("choose"))
-                    || (args.length == 3 && (args[0].equalsIgnoreCase("give") || args[0].equalsIgnoreCase("remove"))))
+                    || (args.length == 3 && (args[0].equalsIgnoreCase("give") || args[0].equalsIgnoreCase("remove")))) {
                 List<String> ranks = args[0].equalsIgnoreCase("choose") ? PLAYER_RANKS
                     : java.util.stream.Stream.concat(PLAYER_RANKS.stream(), STAFF_RANKS.stream()).toList();
                 for (String rank : ranks) if (rank.toLowerCase().startsWith(args[args.length-1].toLowerCase())) suggestions.add(rank);
