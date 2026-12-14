@@ -443,7 +443,8 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         String rank = value.toUpperCase(java.util.Locale.ROOT).replace("_", "").replace("-", "").replace(" ", "");
         return switch (rank) {
             case "BOOSTER", "VIP", "BOOSTER+", "VIP+", "CORE", "MEDIA", "CREATOR" -> rank;
-            case "OWNER", "COOWNER" -> "CO OWNER";
+            case "OWNER" -> "OWNER";
+            case "COOWNER" -> "CO OWNER";
             case "HEADMANAGEMENT" -> "HEAD MANAGEMENT";
             case "MANAGEMENT" -> "MANAGEMENT";
             case "HEADADMIN" -> "HEAD ADMIN";
@@ -463,17 +464,17 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
 
     private String rankTag(String rank) {
         return switch (rank) {
-            case "BOOSTER" -> "<bold><gradient:#8A2BE2:#D8B4FE>[BOOSTER]</gradient></bold>";
-            case "VIP" -> "<bold><gradient:#FFD700:#FFF176>[VIP]</gradient></bold>";
-            case "BOOSTER+" -> "<bold><gradient:#4B0082:#A855F7>[BOOSTER+]</gradient></bold>";
-            case "VIP+" -> "<bold><gradient:#FFD700:#FF8C00>[VIP+]</gradient></bold>";
-            case "CORE" -> "<bold><gradient:#25282D:#555B64:#858B94>[CORE]</gradient></bold>";
-            case "MEDIA" -> "<bold><gradient:#1E88E5:#64B5F6:#BBDEFB>[MEDIA]</gradient></bold>";
-            case "CREATOR" -> "<bold><gradient:#C62828:#EF5350:#FFCDD2>[CREATOR]</gradient></bold>";
-            case "OWNER" -> "<bold><gradient:#FF3030:#FFD700>[OWNER]</gradient></bold>";
-            case "CO OWNER" -> "<bold><gradient:#FF5A36:#FFD700>[CO OWNER]</gradient></bold>";
-            case "HEAD MANAGEMENT" -> "<bold><gradient:#E040FB:#7C4DFF>[HEAD MANAGEMENT]</gradient></bold>";
-            case "MANAGEMENT" -> "<bold><gradient:#9C27B0:#E1BEE7>[MANAGEMENT]</gradient></bold>";
+            case "BOOSTER" -> "<gradient:#8A2BE2:#D8B4FE>[BOOSTER]</gradient>";
+            case "VIP" -> "<gradient:#FFD700:#FFF176>[VIP]</gradient>";
+            case "BOOSTER+" -> "<gradient:#4B0082:#A855F7>[BOOSTER+]</gradient>";
+            case "VIP+" -> "<gradient:#FFD700:#FF8C00>[VIP+]</gradient>";
+            case "CORE" -> "<gradient:#25282D:#555B64:#858B94>[CORE]</gradient>";
+            case "MEDIA" -> "<gradient:#1E88E5:#64B5F6:#BBDEFB>[MEDIA]</gradient>";
+            case "CREATOR" -> "<gradient:#C62828:#EF5350:#FFCDD2>[CREATOR]</gradient>";
+            case "OWNER" -> "<gradient:#FF3030:#FFD700>[OWNER]</gradient>";
+            case "CO OWNER" -> "<gradient:#FF5A36:#FFD700>[CO OWNER]</gradient>";
+            case "HEAD MANAGEMENT" -> "<gradient:#E040FB:#7C4DFF>[HEAD MANAGEMENT]</gradient>";
+            case "MANAGEMENT" -> "<gradient:#9C27B0:#E1BEE7>[MANAGEMENT]</gradient>";
             case "HEAD ADMIN" -> "<gradient:#D32F2F:#FF8A80>[HEAD ADMIN]</gradient>";
             case "TRIAL ADMIN" -> "<gradient:#E64A19:#FFAB91>[TRIAL ADMIN]</gradient>";
             case "DEVELOPER" -> "<gradient:#00BCD4:#80DEEA>[DEVELOPER]</gradient>";
@@ -489,20 +490,25 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         };
     }
 
-    private void applySelectedRank(Player player) {
-        String rank = selectedRanks.get(player.getUniqueId());
-        if (rank == null) {
-            rawTags.remove(player.getUniqueId());
-            getConfig().set("player-tags." + player.getUniqueId(), null);
-            tags.remove(player.getUniqueId());
-            applyIgnColor(player);
-            return;
-        }
-        String raw = rankTag(rank);
-        rawTags.put(player.getUniqueId(), raw);
-        getConfig().set("player-tags." + player.getUniqueId(), raw);
-        applyTagToOnlinePlayer(player.getUniqueId(), raw);
-        saveConfig();
+    private void applySelectedRank(Player player) { updatePlayerTabName(player); }
+
+    private String displayedRank(Player player) {
+        int staffIndex = staffLevel(player.getUniqueId());
+        return staffIndex >= 0 ? STAFF_RANKS.get(staffIndex) : selectedRanks.get(player.getUniqueId());
+    }
+
+    private void updatePlayerTabName(Player player) {
+        String rank = displayedRank(player);
+        String manualTag = rawTags.get(player.getUniqueId());
+        String ignRaw = rawIgnColors.get(player.getUniqueId());
+        Component name = ignRaw == null ? Component.text(player.getName()) : mini.deserialize(ignRaw);
+        Component result = Component.empty();
+        String markup = rank == null ? null : rankTag(rank);
+        if (markup != null) result = result.append(mini.deserialize(markup)).append(Component.space());
+        result = result.append(name);
+        if (manualTag != null && !manualTag.isBlank()) result = result.append(Component.space()).append(mini.deserialize(manualTag));
+        player.playerListName(result);
+        player.displayName(name);
     }
 
     private void openRankMenu(Player player) {
@@ -1005,13 +1011,9 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         } else if (isProtected(player)) {
             player.sendActionBar(Component.text("NEW PLAYER PROTECTION IS ACTIVE"));
         }
-        if (selectedRanks.containsKey(id)) {
-            applySelectedRank(player);
-        } else {
-            String raw = rawTags.get(id);
-            if (raw != null) applyTagToOnlinePlayer(id, raw);
-            applyIgnColor(player);
-        }
+        updatePlayerTabName(player);
+        String raw = rawTags.get(id);
+        if (raw != null) applyTagToOnlinePlayer(id, raw);
         sentFakeEntries.put(id, Set.of());
         updateTabLists();
     }
@@ -1193,6 +1195,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         UUID id = player.getUniqueId();
         rawTags.put(id, raw);
         getConfig().set("player-tags." + id, raw);
+        tags.put(id, mini.deserialize(raw));
         applyTagToOnlinePlayer(id, raw);
         saveConfig();
         updateTabLists();
@@ -1204,29 +1207,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         tags.remove(id);
         getConfig().set("player-tags." + id, null);
 
-        // Remove this plugin's tag team from every scoreboard currently in use.
-        String teamName = "ask_" + id.toString().replace("-", "").substring(0, 12);
-        java.util.Set<Scoreboard> boards = new java.util.HashSet<>();
-        boards.add(Bukkit.getScoreboardManager().getMainScoreboard());
-        for (Player viewer : Bukkit.getOnlinePlayers()) {
-            boards.add(viewer.getScoreboard());
-        }
-        for (Scoreboard board : boards) {
-            Team team = board.getTeam(teamName);
-            if (team != null) {
-                team.removeEntry(player.getName());
-                if (team.getEntries().isEmpty()) {
-                    team.unregister();
-                } else {
-                    team.prefix(Component.empty());
-                    team.suffix(Component.empty());
-                }
-            }
-        }
-
-        // Restore the player's normal display and TAB names immediately.
         applyIgnColor(player);
-        player.playerListName(player.displayName());
         saveConfig();
         updateTabLists();
     }
@@ -1736,9 +1717,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                         selectedRanks.remove(id);
                     }
                     saveRanks(id);
-                    if (target.isOnline() && selectedRanks.containsKey(id)) {
-                        applySelectedRank(target.getPlayer());
-                    }
+                    if (target.isOnline()) updatePlayerTabName(target.getPlayer());
                     String action = giving ? "GAVE" : "REMOVED";
                     sender.sendMessage(Component.text(action + " RANK • " + args[1] + " • " + rank, net.kyori.adventure.text.format.NamedTextColor.GREEN));
                     if (target.isOnline()) target.getPlayer().sendMessage(Component.text(giving
@@ -2030,15 +2009,8 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                     sender.sendMessage(Component.text("Colors: green, white, blue, red, purple, yellow, aqua, pink, orange, black, gray.")); return true;
                 }
                 String safeTag = tagText.replace("<", "").replace(">", "");
-                String raw = "<bold><gradient:" + c1 + ":" + c2 + ":" + c3 + ">" + safeTag + "</gradient></bold>";
-                // A manually assigned player tag takes priority over rank tags.
-                // The player can switch back to an owned rank explicitly with /rank choose.
-                selectedRanks.remove(target.getUniqueId());
-                saveRanks(target.getUniqueId());
-                rawTags.put(target.getUniqueId(), raw);
-                getConfig().set("player-tags." + target.getUniqueId(), raw);
-                saveConfig();
-                applyTagToOnlinePlayer(target.getUniqueId(), raw);
+                String raw = "<gradient:" + c1 + ":" + c2 + ":" + c3 + ">" + safeTag + "</gradient>";
+                setStoredTag(target, raw);
                 sender.sendMessage(Component.text("Set " + target.getName() + "'s tag to " + tagText + "."));
                 return true;
             }
@@ -2249,15 +2221,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             };
         } catch (ArithmeticException | NumberFormatException ex) { return null; }
     }
-    private void applyIgnColor(Player player) {
-        String raw = rawIgnColors.get(player.getUniqueId());
-        Component ign = raw == null
-            ? Component.text(player.getName())
-            : mini.deserialize("<bold>" + raw + "</bold>");
-        player.displayName(ign);
-        Component tag = tags.get(player.getUniqueId());
-        player.playerListName(tag == null ? ign : tag.append(Component.space()).append(ign));
-    }
+    private void applyIgnColor(Player player) { updatePlayerTabName(player); }
     private String color(String value) {
         return switch (value.toLowerCase()) {
             case "green" -> "#00FF00";
@@ -2278,21 +2242,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     private void applyTagToOnlinePlayer(UUID id, String raw) {
         Player player = Bukkit.getPlayer(id);
         if (player == null) return;
-        Component prefix = mini.deserialize(raw + " ");
         tags.put(id, mini.deserialize(raw));
-        applyIgnColor(player);
-        // Tab-list name decoration is scoreboard-team based. Some plugins give
-        // each player a private scoreboard, so update the main board AND every
-        // online player's active scoreboard instead of only the main board.
-        String teamName = "ask_" + id.toString().replace("-", "").substring(0, 12);
-        java.util.Set<Scoreboard> boards = new java.util.HashSet<>();
-        boards.add(Bukkit.getScoreboardManager().getMainScoreboard());
-        for (Player viewer : Bukkit.getOnlinePlayers()) boards.add(viewer.getScoreboard());
-        for (Scoreboard board : boards) {
-            Team team = board.getTeam(teamName);
-            if (team == null) team = board.registerNewTeam(teamName);
-            team.prefix(prefix);
-            team.addEntry(player.getName());
-        }
+        updatePlayerTabName(player);
     }
 }
