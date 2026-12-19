@@ -14,7 +14,7 @@ commands:
     description: Open the rank kit selection menu
     usage: /kits
   craft:
-    description: Open a virtual crafting table with a rank-based cooldown
+    description: Open rank-locked virtual workstations with a rank-based cooldown
     usage: /craft
   rank:
     description: Give and select player ranks
