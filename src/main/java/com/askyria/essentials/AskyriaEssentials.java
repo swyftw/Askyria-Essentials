@@ -72,7 +72,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
 import org.bukkit.scoreboard.Objective;
-import org.bukkit.scoreboard.NumberFormat;
+import io.papermc.paper.scoreboard.numbers.NumberFormat;
 import org.bukkit.scoreboard.DisplaySlot;
 
 import java.util.ArrayList;
