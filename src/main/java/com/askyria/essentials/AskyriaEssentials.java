@@ -1863,9 +1863,18 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                             for (String rank : PLAYER_RANKS) if (entry.getValue().contains(rank)) ordered.add(rank);
                             for (String rank : STAFF_RANKS) if (entry.getValue().contains(rank)) ordered.add(rank);
                             String active = selectedRanks.get(id);
+                            if (active == null || !entry.getValue().contains(active)) {
+                                int staffIndex = -1;
+                                for (int i = 0; i < STAFF_RANKS.size(); i++) {
+                                    if (entry.getValue().contains(STAFF_RANKS.get(i))) {
+                                        staffIndex = i;
+                                        break;
+                                    }
+                                }
+                                active = staffIndex >= 0 ? STAFF_RANKS.get(staffIndex) : "None";
+                            }
                             sender.sendMessage(Component.text((n == null ? id.toString() : n) + ": "
-                                + String.join(", ", ordered) + " | Displaying: "
-                                + (active == null || !entry.getValue().contains(active) ? "highest staff/default" : active)));
+                                + String.join(", ", ordered) + " | Displaying: " + active));
                         }
                         return true;
                     } else if (args.length == 2) {
