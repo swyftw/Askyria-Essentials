@@ -519,7 +519,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             case "enchanting" -> player.openEnchanting(player.getLocation(), true);
             case "grindstone" -> player.openGrindstone(player.getLocation(), true);
             case "anvil" -> player.openAnvil(player.getLocation(), true);
-            case "smithing" -> player.openSmithing(player.getLocation(), true);
+            case "smithing" -> player.openInventory(Bukkit.createInventory(null, InventoryType.SMITHING));
             case "stonecutter" -> player.openStonecutter(player.getLocation(), true);
             case "loom" -> player.openLoom(player.getLocation(), true);
         }
