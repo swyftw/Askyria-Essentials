@@ -88,7 +88,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     private final Map<UUID, String> selectedRanks = new HashMap<>();
     private static final List<String> PLAYER_RANKS = List.of("BOOSTER", "VIP", "BOOSTER+", "VIP+", "CORE", "MEDIA", "CREATOR");
     private static final List<String> STAFF_RANKS = List.of("OWNER", "CO OWNER", "HEAD MANAGEMENT", "MANAGEMENT", "HEAD ADMIN", "TRIAL ADMIN", "SR ADMIN", "ADMIN", "HEAD MOD", "SR MOD", "MODERATOR", "TRIAL MOD", "JR MOD", "JR DEVELOPER", "DEVELOPER");
-    private static final List<String> KIT_ORDER = List.of("STARTER", "BOOSTER", "VIP", "VIP+", "CORE");
+    private static final List<String> KIT_ORDER = List.of("VIP", "VIP+", "BOOSTER", "CORE");
     private final Map<UUID, Component> tags = new HashMap<>();
     private final Map<UUID, String> rawTags = new HashMap<>();
     private final Map<UUID, String> rawIgnColors = new HashMap<>();
@@ -565,79 +565,82 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     private static final String KIT_MENU_TITLE = "CORE SMP | RANK KITS";
 
     private void openKitsMenu(Player player) {
-        Inventory menu = Bukkit.createInventory(null, 54, Component.text(KIT_MENU_TITLE));
+        Inventory menu = Bukkit.createInventory(null, 36, Component.text(KIT_MENU_TITLE));
 
-        ItemStack background = new ItemStack(Material.PURPLE_STAINED_GLASS_PANE);
-        var backgroundMeta = background.getItemMeta();
-        backgroundMeta.displayName(Component.text(" "));
-        background.setItemMeta(backgroundMeta);
-
-        ItemStack frame = new ItemStack(Material.BLACK_STAINED_GLASS_PANE);
-        var frameMeta = frame.getItemMeta();
-        frameMeta.displayName(Component.text(" "));
-        frame.setItemMeta(frameMeta);
+        ItemStack bluePane = new ItemStack(Material.BLUE_STAINED_GLASS_PANE);
+        var blueMeta = bluePane.getItemMeta();
+        blueMeta.displayName(Component.text(" "));
+        bluePane.setItemMeta(blueMeta);
+        ItemStack yellowPane = new ItemStack(Material.YELLOW_STAINED_GLASS_PANE);
+        var yellowMeta = yellowPane.getItemMeta();
+        yellowMeta.displayName(Component.text(" "));
+        yellowPane.setItemMeta(yellowMeta);
 
         for (int slot = 0; slot < menu.getSize(); slot++) {
-            menu.setItem(slot, background);
-            int row = slot / 9;
-            int col = slot % 9;
-            if (row == 0 || row == 5 || col == 0 || col == 8) menu.setItem(slot, frame);
+            int row = slot / 9, col = slot % 9;
+            if (row == 0 || row == 3 || col == 0 || col == 8) menu.setItem(slot, bluePane);
+            else menu.setItem(slot, yellowPane);
         }
 
         ItemStack header = new ItemStack(Material.NETHER_STAR);
         var headerMeta = header.getItemMeta();
-        headerMeta.displayName(mini.deserialize("<bold><gradient:#a855f7:#60a5fa>CORE SMP RANK KITS</gradient></bold>"));
+        headerMeta.displayName(mini.deserialize("<bold><gradient:#FFD21F:#258BFF>CORE SMP KITS</gradient></bold>"));
         headerMeta.lore(List.of(
-            Component.text("Choose a kit unlocked by your rank.", net.kyori.adventure.text.format.NamedTextColor.GRAY),
-            Component.text("Starter is available to everyone.", net.kyori.adventure.text.format.NamedTextColor.GRAY)
+            Component.text("View each kit's contents before claiming.", net.kyori.adventure.text.format.NamedTextColor.GRAY),
+            Component.text("Your rank determines which kits you can claim.", net.kyori.adventure.text.format.NamedTextColor.GRAY)
         ));
         header.setItemMeta(headerMeta);
         menu.setItem(4, header);
 
-        // Give every rank kit its own recognizable icon.
-        Material[] icons = {
-            Material.CHEST,                 // STARTER
-            Material.FIREWORK_ROCKET,       // BOOSTER / BOOSTER+
-            Material.DIAMOND,               // VIP
-            Material.ENCHANTED_GOLDEN_APPLE,// VIP+
-            Material.NETHER_STAR            // CORE
-        };
-        int[] slots = {11, 13, 15, 29, 31};
+        Material[] icons = {Material.DIAMOND, Material.ENCHANTED_GOLDEN_APPLE, Material.FIREWORK_ROCKET, Material.NETHER_STAR};
+        int[] slots = {10, 12, 14, 16};
         for (int i = 0; i < KIT_ORDER.size(); i++) {
             String rank = KIT_ORDER.get(i);
-            Set<String> playerOwnedRanks = ownedRanks.getOrDefault(player.getUniqueId(), Set.of());
-            // Operators may claim any rank kit; everyone else needs the matching player rank.
-            boolean allowed = player.isOp() || rank.equals("STARTER") || playerOwnedRanks.contains(rank)
-                || (rank.equals("BOOSTER") && playerOwnedRanks.contains("BOOSTER+"));
+            Set<String> ranks = ownedRanks.getOrDefault(player.getUniqueId(), Set.of());
+            boolean allowed = player.isOp()
+                || ranks.contains(rank)
+                || (rank.equals("VIP+") && ranks.contains("MVP"))
+                || (rank.equals("BOOSTER") && ranks.contains("BOOSTER+"));
             long readyAt = getConfig().getLong("kit-cooldowns." + player.getUniqueId() + "." + rank, 0L);
             boolean cooling = readyAt > System.currentTimeMillis();
 
-            ItemStack icon = new ItemStack(!allowed ? Material.BARRIER : icons[i]);
+            ItemStack icon = new ItemStack(allowed ? icons[i] : Material.BARRIER);
             var meta = icon.getItemMeta();
-            String title = rank.equals("STARTER")
-                ? "<bold><white>STARTER KIT</white></bold>"
-                : (rankTag(rank) == null ? "<bold><white>" + rank + "</white></bold>" : rankTag(rank))
-                    + " <dark_gray>•</dark_gray> <bold><white>KIT</white></bold>";
+            String title = (rankTag(rank) == null ? "<bold><white>" + rank + "</white></bold>" : rankTag(rank))
+                + " <dark_gray>•</dark_gray> <bold><white>KIT</white></bold>";
             meta.displayName(mini.deserialize(title));
 
             List<Component> lore = new ArrayList<>();
-            lore.add(Component.text(rank.equals("STARTER")
-                ? "A basic kit for every player"
-                : "Exclusive kit for " + rank, net.kyori.adventure.text.format.NamedTextColor.GRAY));
-            lore.add(Component.text(" "));
-            if (!allowed) {
-                lore.add(Component.text("LOCKED", net.kyori.adventure.text.format.NamedTextColor.RED));
-                lore.add(Component.text("You need the " + rank + " rank.", net.kyori.adventure.text.format.NamedTextColor.GRAY));
-            } else if (cooling) {
-                lore.add(Component.text("ON COOLDOWN", net.kyori.adventure.text.format.NamedTextColor.YELLOW));
-                lore.add(Component.text("Available in " + formatRemaining(readyAt - System.currentTimeMillis()),
-                    net.kyori.adventure.text.format.NamedTextColor.GRAY));
-            } else {
-                lore.add(Component.text("READY TO CLAIM", net.kyori.adventure.text.format.NamedTextColor.GREEN));
-                lore.add(Component.text("Click to claim this kit.", net.kyori.adventure.text.format.NamedTextColor.GRAY));
+            lore.add(mini.deserialize("<gradient:#FFD21F:#258BFF><bold>CONTENTS</bold></gradient>"));
+            for (ItemStack content : buildRankKit(rank)) {
+                String itemName = content.getType().name().toLowerCase(java.util.Locale.ROOT).replace('_', ' ');
+                StringBuilder line = new StringBuilder("• " + content.getAmount() + "x " + itemName);
+                if (!content.getEnchantments().isEmpty()) {
+                    line.append(" (");
+                    boolean first = true;
+                    for (Map.Entry<Enchantment, Integer> enchant : content.getEnchantments().entrySet()) {
+                        if (!first) line.append(", ");
+                        line.append(enchant.getKey().getKey().getKey().replace('_', ' '))
+                            .append(" ").append(enchant.getValue());
+                        first = false;
+                    }
+                    line.append(")");
+                }
+                lore.add(Component.text(line.toString(), net.kyori.adventure.text.format.NamedTextColor.GRAY));
             }
             lore.add(Component.text(" "));
-            lore.add(Component.text("Cooldown: " + kitCooldownHours(rank) + " hours", net.kyori.adventure.text.format.NamedTextColor.DARK_GRAY));
+            if (!allowed) {
+                lore.add(Component.text("LOCKED • Requires " + (rank.equals("VIP+") ? "VIP+ or MVP" : rank),
+                    net.kyori.adventure.text.format.NamedTextColor.RED));
+            } else if (cooling) {
+                lore.add(Component.text("COOLDOWN • " + formatRemaining(readyAt - System.currentTimeMillis()),
+                    net.kyori.adventure.text.format.NamedTextColor.YELLOW));
+            } else {
+                lore.add(Component.text("READY TO CLAIM • Click here",
+                    net.kyori.adventure.text.format.NamedTextColor.GREEN));
+            }
+            lore.add(Component.text("Cooldown: " + kitCooldownHours(rank) + " hours",
+                net.kyori.adventure.text.format.NamedTextColor.DARK_GRAY));
             meta.lore(lore);
             meta.addItemFlags(org.bukkit.inventory.ItemFlag.HIDE_ATTRIBUTES);
             icon.setItemMeta(meta);
@@ -646,17 +649,15 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
 
         ItemStack info = new ItemStack(Material.WRITABLE_BOOK);
         var infoMeta = info.getItemMeta();
-        infoMeta.displayName(mini.deserialize("<bold><aqua>HOW TO USE</aqua></bold>"));
+        infoMeta.displayName(mini.deserialize("<bold><gradient:#FFD21F:#258BFF>RANK ACCESS</gradient></bold>"));
         infoMeta.lore(List.of(
-            Component.text("Click an unlocked kit to claim it.", net.kyori.adventure.text.format.NamedTextColor.GRAY),
-            Component.text("Locked kits require their matching rank.", net.kyori.adventure.text.format.NamedTextColor.GRAY),
-            Component.text("Cooldowns vary by rank: 24 or 42 hours.", net.kyori.adventure.text.format.NamedTextColor.GRAY),
-            Component.text("Cooldowns remain saved after restarts.", net.kyori.adventure.text.format.NamedTextColor.GRAY),
-            Component.text("Only server operators can bypass rank requirements.", net.kyori.adventure.text.format.NamedTextColor.DARK_GRAY)
+            Component.text("MVP receives the VIP+ kit.", net.kyori.adventure.text.format.NamedTextColor.GRAY),
+            Component.text("BOOSTER+ receives the normal BOOSTER kit.", net.kyori.adventure.text.format.NamedTextColor.GRAY),
+            Component.text("Kits are claimable once per cooldown.", net.kyori.adventure.text.format.NamedTextColor.GRAY),
+            Component.text("New-player starter food is given automatically.", net.kyori.adventure.text.format.NamedTextColor.GRAY)
         ));
         info.setItemMeta(infoMeta);
-        menu.setItem(49, info);
-
+        menu.setItem(31, info);
         player.openInventory(menu);
     }
 
@@ -862,21 +863,23 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         event.setCancelled(true);
         if (!(event.getWhoClicked() instanceof Player player)) return;
         if (event.getClickedInventory() == null || event.getClickedInventory() != event.getView().getTopInventory()) return;
-        int[] slots = {11, 13, 15, 29, 31};
+
+        int[] slots = {10, 12, 14, 16};
         int index = -1;
         for (int i = 0; i < slots.length; i++) {
-            if (slots[i] == event.getSlot()) {
-                index = i;
-                break;
-            }
+            if (slots[i] == event.getSlot()) { index = i; break; }
         }
         if (index < 0) return;
 
         String rank = KIT_ORDER.get(index);
-        Set<String> playerOwnedRanks = ownedRanks.getOrDefault(player.getUniqueId(), Set.of());
-        if (!player.isOp() && !rank.equals("STARTER") && !playerOwnedRanks.contains(rank)
-                && !(rank.equals("BOOSTER") && playerOwnedRanks.contains("BOOSTER+"))) {
-            player.sendMessage(Component.text("You need the " + rank + " rank to claim this kit."));
+        Set<String> ranks = ownedRanks.getOrDefault(player.getUniqueId(), Set.of());
+        boolean allowed = player.isOp()
+            || ranks.contains(rank)
+            || (rank.equals("VIP+") && ranks.contains("MVP"))
+            || (rank.equals("BOOSTER") && ranks.contains("BOOSTER+"));
+        if (!allowed) {
+            player.sendMessage(Component.text("You need the " + (rank.equals("VIP+") ? "VIP+ or MVP" : rank) + " rank to claim this kit.",
+                net.kyori.adventure.text.format.NamedTextColor.RED));
             return;
         }
 
