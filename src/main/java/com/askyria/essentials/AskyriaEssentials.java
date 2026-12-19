@@ -650,7 +650,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     private void updateOverheadNametag(Player viewer, Player target) {
         Scoreboard board = sidebarBoards.get(viewer.getUniqueId());
         if (board == null) return;
-        String teamName = "core_" + target.getUniqueId().toString().replace("-", "").substring(0, 13);
+        String teamName = "c" + target.getUniqueId().toString().replace("-", "").substring(0, 15);
         Team team = board.getTeam(teamName);
         if (team == null) team = board.registerNewTeam(teamName);
         String rank = displayedRank(target);
