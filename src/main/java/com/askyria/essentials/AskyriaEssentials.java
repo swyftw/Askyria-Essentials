@@ -60,6 +60,7 @@ import org.bukkit.event.player.PlayerBucketFillEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.Statistic;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -100,6 +101,9 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     private final Map<UUID, Scoreboard> cooldownOriginalBoards = new HashMap<>();
     private final Map<UUID, Scoreboard> cooldownBoards = new HashMap<>();
     private final Map<UUID, Set<String>> cooldownSidebarEntries = new HashMap<>();
+    private final Map<UUID, Scoreboard> sidebarBoards = new HashMap<>();
+    private final Map<UUID, Scoreboard> previousScoreboards = new HashMap<>();
+    private BukkitTask sidebarTicker;
     private BukkitTask combatTicker;
     private BukkitTask tabTicker;
     private BukkitTask simulatedPlayersTicker;
@@ -252,6 +256,9 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             }
         }, 0L, 5L);
         tabTicker = Bukkit.getScheduler().runTaskTimer(this, this::updateTabLists, 20L, 100L);
+        sidebarTicker = Bukkit.getScheduler().runTaskTimer(this, () -> {
+            for (Player online : Bukkit.getOnlinePlayers()) updateSidebar(online);
+        }, 20L, 20L);
         getLogger().info("Askyria Essentials enabled.");
     }
 
@@ -261,6 +268,13 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         for (BukkitTask task : spawnTeleportTasks.values()) task.cancel();
         spawnTeleportTasks.clear();
         if (tabTicker != null) tabTicker.cancel();
+        if (sidebarTicker != null) sidebarTicker.cancel();
+        for (Player online : Bukkit.getOnlinePlayers()) {
+            Scoreboard previous = previousScoreboards.get(online.getUniqueId());
+            if (previous != null) online.setScoreboard(previous);
+        }
+        sidebarBoards.clear();
+        previousScoreboards.clear();
         if (simulatedPlayersTicker != null) simulatedPlayersTicker.cancel();
         if (fakePlayerPacketListener != null) {
             PacketEvents.getAPI().getEventManager().unregisterListener(fakePlayerPacketListener);
@@ -1016,6 +1030,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         if (raw != null) applyTagToOnlinePlayer(id, raw);
         sentFakeEntries.put(id, Set.of());
         updateTabLists();
+        updateSidebar(player);
     }
 
     @EventHandler
@@ -1027,6 +1042,8 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         cooldownOriginalBoards.remove(player.getUniqueId());
         cooldownBoards.remove(player.getUniqueId());
         cooldownSidebarEntries.remove(player.getUniqueId());
+        sidebarBoards.remove(player.getUniqueId());
+        previousScoreboards.remove(player.getUniqueId());
         Bukkit.getScheduler().runTask(this, this::updateTabLists);
         Long until = combatUntil.remove(player.getUniqueId());
         if (until != null && until > System.currentTimeMillis()) {
@@ -1177,17 +1194,70 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         statusPlayerNames = List.copyOf(allNames);
         statusOnlineCount = allNames.size();
 
+        int realOnlineCount = Bukkit.getOnlinePlayers().size();
         for (Player player : Bukkit.getOnlinePlayers()) {
             Component header = mini.deserialize(
-                "<bold><white>CORE SMP</white></bold>\n" +
-                "<white>PING:</white> <red>" + Math.max(0, player.getPing()) + "ms</red>"
+                "<bold><gradient:#E5C45B:#78B7D8>CORE SMP</gradient></bold>\\n" +
+                "<yellow>PLAYERS: </yellow><white>" + realOnlineCount + "</white>   " +
+                "<yellow>PING: </yellow><white>" + Math.max(0, player.getPing()) + "ms</white>"
             );
             Component footer = mini.deserialize(
-                "<white>ONLINE PLAYERS:</white> <light_purple>" + statusOnlineCount + "</light_purple>\n" +
-                "<#FF8C00><bold>/discord</bold></#FF8C00>"
+                "<#65BFFF>/discord</#65BFFF>   <white>/store</white>   <#65BFFF>/tutorial</#65BFFF>\\n" +
+                "<gradient:#D9C77A:#8BBBD6>cores1.smp.quest</gradient>"
             );
             player.sendPlayerListHeaderAndFooter(header, footer);
             sendFakeEntries(player, fakeNames);
+        }
+    }
+
+    private void updateSidebar(Player player) {
+        UUID id = player.getUniqueId();
+        Scoreboard board = sidebarBoards.get(id);
+        if (board == null) {
+            Scoreboard previous = player.getScoreboard();
+            previousScoreboards.put(id, previous);
+            board = Bukkit.getScoreboardManager().getNewScoreboard();
+            Objective objective = board.registerNewObjective(
+                "core_sidebar", "dummy",
+                mini.deserialize("<bold><gradient:#E5C45B:#78B7D8>CORE SMP</gradient></bold>")
+            );
+            objective.setDisplaySlot(DisplaySlot.SIDEBAR);
+            for (int i = 0; i < 8; i++) {
+                String entry = ChatColor.values()[i].toString();
+                Team team = board.registerNewTeam("core_line_" + i);
+                team.addEntry(entry);
+                objective.getScore(entry).setScore(8 - i);
+            }
+            sidebarBoards.put(id, board);
+            player.setScoreboard(board);
+        } else if (player.getScoreboard() != board) {
+            player.setScoreboard(board);
+        }
+
+        int kills = player.getStatistic(Statistic.PLAYER_KILLS);
+        int deaths = player.getStatistic(Statistic.DEATHS);
+        long playSeconds = player.getStatistic(Statistic.PLAY_ONE_MINUTE) / 20L;
+        String playtime = playSeconds >= 3600L
+            ? (playSeconds / 3600L) + "h"
+            : Math.max(1L, playSeconds / 60L) + "m";
+        int ping = Math.max(0, player.getPing());
+        int online = Bukkit.getOnlinePlayers().size();
+
+        List<Component> lines = List.of(
+            Component.text("✦ ", net.kyori.adventure.text.format.NamedTextColor.LIGHT_PURPLE)
+                .append(Component.text(player.getName(), net.kyori.adventure.text.format.NamedTextColor.WHITE)),
+            mini.deserialize("<red>⚔</red> <white>Kills:</white> <#FF5555>" + kills + "</#FF5555>"),
+            mini.deserialize("<gold>☠</gold> <white>Deaths:</white> <#FF9D35>" + deaths + "</#FF9D35>"),
+            mini.deserialize("<yellow>◷</yellow> <white>Playtime:</white> <yellow>" + playtime + "</yellow>"),
+            mini.deserialize("<green>◉</green> <white>Ping:</white> <#55DD77>" + ping + "ms</#55DD77>"),
+            Component.text(" "),
+            mini.deserialize("<green>✚</green> <white>" + online + " online</white>"),
+            mini.deserialize("<gradient:#D9C77A:#8BBBD6>cores1.smp.quest</gradient>")
+        );
+
+        for (int i = 0; i < lines.size(); i++) {
+            Team team = board.getTeam("core_line_" + i);
+            if (team != null) team.prefix(lines.get(i));
         }
     }
 
