@@ -477,7 +477,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         meta.lore(List.of(Component.text(unlocked ? "ACCESS GRANTED" : "LOCKED • Requires " +
             (requiredTier == 2 ? "VIP+ / BOOSTER+" : requiredTier == 3 ? "MVP / CORE" : "VIP / BOOSTER"),
             unlocked ? net.kyori.adventure.text.format.NamedTextColor.GREEN : net.kyori.adventure.text.format.NamedTextColor.RED),
-            Component.text("Click to open", net.kyori.adventure.text.format.NamedTextColor.GRAY)));
+            Component.text("Click to receive this item", net.kyori.adventure.text.format.NamedTextColor.GRAY)));
         item.setItemMeta(meta);
         menu.setItem(slot, item);
     }
@@ -489,14 +489,15 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         if (event.getRawSlot() < 0 || event.getRawSlot() >= event.getView().getTopInventory().getSize()) return;
         int slot = event.getRawSlot();
         int requiredTier;
-        String station;
+        Material stationItem;
+        String stationName;
         switch (slot) {
-            case 10 -> { requiredTier = 1; station = "enchanting"; }
-            case 11 -> { requiredTier = 2; station = "grindstone"; }
-            case 12 -> { requiredTier = 3; station = "anvil"; }
-            case 13 -> { requiredTier = 3; station = "smithing"; }
-            case 14 -> { requiredTier = 1; station = "stonecutter"; }
-            case 15 -> { requiredTier = 1; station = "loom"; }
+            case 10 -> { requiredTier = 1; stationItem = Material.ENCHANTING_TABLE; stationName = "Enchanting Table"; }
+            case 11 -> { requiredTier = 2; stationItem = Material.GRINDSTONE; stationName = "Grindstone"; }
+            case 12 -> { requiredTier = 3; stationItem = Material.ANVIL; stationName = "Anvil"; }
+            case 13 -> { requiredTier = 3; stationItem = Material.SMITHING_TABLE; stationName = "Smithing Table"; }
+            case 14 -> { requiredTier = 1; stationItem = Material.STONECUTTER; stationName = "Stonecutter"; }
+            case 15 -> { requiredTier = 1; stationItem = Material.LOOM; stationName = "Loom"; }
             default -> { return; }
         }
         if (craftTier(player.getUniqueId()) < requiredTier) {
@@ -511,19 +512,21 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 net.kyori.adventure.text.format.NamedTextColor.YELLOW));
             return;
         }
+        ItemStack reward = new ItemStack(stationItem);
+        Map<Integer, ItemStack> leftovers;
+        if (player.getInventory().getItemInMainHand().getType().isAir()) {
+            player.getInventory().setItemInMainHand(reward);
+            leftovers = Map.of();
+        } else {
+            leftovers = player.getInventory().addItem(reward);
+        }
+        leftovers.values().forEach(item -> player.getWorld().dropItemNaturally(player.getLocation(), item));
         long cooldown = craftCooldownFor(player.getUniqueId());
         craftCooldowns.put(player.getUniqueId(), now + cooldown);
         saveCraftCooldowns();
         player.closeInventory();
-        switch (station) {
-            case "enchanting" -> player.openEnchanting(player.getLocation(), true);
-            case "grindstone" -> player.openGrindstone(player.getLocation(), true);
-            case "anvil" -> player.openAnvil(player.getLocation(), true);
-            case "smithing" -> player.openInventory(Bukkit.createInventory(null, InventoryType.SMITHING));
-            case "stonecutter" -> player.openStonecutter(player.getLocation(), true);
-            case "loom" -> player.openLoom(player.getLocation(), true);
-        }
-        player.sendMessage(Component.text("Station opened. Your rank cooldown has started.", net.kyori.adventure.text.format.NamedTextColor.GREEN));
+        player.sendMessage(Component.text("You received a " + stationName + ". Your rank cooldown has started.",
+            net.kyori.adventure.text.format.NamedTextColor.GREEN));
     }
 
     @EventHandler
@@ -641,6 +644,30 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         if (manualTag != null && !manualTag.isBlank()) result = result.append(Component.space()).append(mini.deserialize(manualTag));
         player.playerListName(result);
         player.displayName(name);
+        for (Player viewer : Bukkit.getOnlinePlayers()) updateOverheadNametag(viewer, player);
+    }
+
+    private void updateOverheadNametag(Player viewer, Player target) {
+        Scoreboard board = sidebarBoards.get(viewer.getUniqueId());
+        if (board == null) return;
+        String teamName = "core_" + target.getUniqueId().toString().replace("-", "").substring(0, 13);
+        Team team = board.getTeam(teamName);
+        if (team == null) team = board.registerNewTeam(teamName);
+        String rank = displayedRank(target);
+        String manualTag = rawTags.get(target.getUniqueId());
+        Component prefix = Component.empty();
+        if (rank != null && rankTag(rank) != null) {
+            prefix = prefix.append(mini.deserialize(rankTag(rank))).append(Component.space());
+        }
+        if (manualTag != null && !manualTag.isBlank()) {
+            prefix = prefix.append(mini.deserialize(manualTag)).append(Component.space());
+        }
+        team.prefix(prefix);
+        team.addEntry(target.getName());
+    }
+
+    private void updateAllOverheadNametags(Player viewer) {
+        for (Player target : Bukkit.getOnlinePlayers()) updateOverheadNametag(viewer, target);
     }
 
     private static final String RANK_MENU_TITLE = "CORE Rank Selection";
@@ -1413,6 +1440,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             Team team = board.getTeam("core_line_" + i);
             if (team != null) team.prefix(lines.get(i));
         }
+        updateAllOverheadNametags(player);
     }
 
     private void setStoredTag(Player player, String raw) {
