@@ -13,6 +13,9 @@ commands:
   kits:
     description: Open the rank kit selection menu
     usage: /kits
+  craft:
+    description: Open a virtual crafting table with a rank-based cooldown
+    usage: /craft
   rank:
     description: Give and select player ranks
     usage: /rank give <player> <rank> OR /rank remove <player> <rank> OR /rank choose [rank]
