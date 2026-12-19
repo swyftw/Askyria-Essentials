@@ -611,19 +611,19 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             meta.displayName(mini.deserialize(title));
 
             List<Component> lore = new ArrayList<>();
-            lore.add(Component.text("Right-click to preview this kit.", net.kyori.adventure.text.format.NamedTextColor.GRAY));
-            lore.add(Component.text("Left-click to claim (rank required).", net.kyori.adventure.text.format.NamedTextColor.GRAY));
-            lore.add(Component.text(" "));
+            lore.add(Component.text(allowed ? "ACCESS" : "NO PERMISSION",
+                allowed ? net.kyori.adventure.text.format.NamedTextColor.GREEN
+                        : net.kyori.adventure.text.format.NamedTextColor.RED));
             if (!allowed) {
-                lore.add(Component.text("LOCKED • Requires " + (rank.equals("VIP+") ? "VIP+ or MVP" : rank),
+                lore.add(Component.text("Requires " + (rank.equals("VIP+") ? "VIP+ or MVP" : rank),
                     net.kyori.adventure.text.format.NamedTextColor.RED));
             } else if (cooling) {
                 lore.add(Component.text("COOLDOWN • " + formatRemaining(readyAt - System.currentTimeMillis()),
                     net.kyori.adventure.text.format.NamedTextColor.YELLOW));
-            } else {
-                lore.add(Component.text("READY TO CLAIM • Click here",
-                    net.kyori.adventure.text.format.NamedTextColor.GREEN));
             }
+            lore.add(Component.text(" "));
+            lore.add(Component.text("RIGHT-CLICK = PREVIEW", net.kyori.adventure.text.format.NamedTextColor.YELLOW));
+            lore.add(Component.text("LEFT-CLICK = CLAIM", net.kyori.adventure.text.format.NamedTextColor.YELLOW));
             lore.add(Component.text("Cooldown: " + kitCooldownHours(rank) + " hours",
                 net.kyori.adventure.text.format.NamedTextColor.DARK_GRAY));
             meta.lore(lore);
