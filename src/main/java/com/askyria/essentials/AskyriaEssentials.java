@@ -72,6 +72,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
 import org.bukkit.scoreboard.Objective;
+import org.bukkit.scoreboard.NumberFormat;
 import org.bukkit.scoreboard.DisplaySlot;
 
 import java.util.ArrayList;
@@ -1197,13 +1198,14 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         int realOnlineCount = Bukkit.getOnlinePlayers().size();
         for (Player player : Bukkit.getOnlinePlayers()) {
             Component header = mini.deserialize(
-                "<bold><gradient:#E5C45B:#78B7D8>CORE SMP</gradient></bold>\n" +
+                "<bold><gradient:#FFD43B:#F4D35E:#69B7F2>CORE SMP</gradient></bold>\n" +
+                "<gradient:#FFD43B:#F4D35E:#69B7F2><bold>C O R E   S M P</bold></gradient>\\n" +
                 "<yellow>PLAYERS: </yellow><white>" + realOnlineCount + "</white>   " +
                 "<yellow>PING: </yellow><white>" + Math.max(0, player.getPing()) + "ms</white>"
             );
             Component footer = mini.deserialize(
                 "<#65BFFF>/discord</#65BFFF>   <white>/store</white>   <#65BFFF>/tutorial</#65BFFF>\n" +
-                "<gradient:#D9C77A:#8BBBD6>cores1.smp.quest</gradient>"
+                "<gradient:#FFD43B:#F4D35E:#69B7F2>cores1.smp.quest</gradient>"
             );
             player.sendPlayerListHeaderAndFooter(header, footer);
             sendFakeEntries(player, fakeNames);
@@ -1227,6 +1229,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 Team team = board.registerNewTeam("core_line_" + i);
                 team.addEntry(entry);
                 objective.getScore(entry).setScore(8 - i);
+                objective.getScore(entry).numberFormat(NumberFormat.blank());
             }
             sidebarBoards.put(id, board);
             player.setScoreboard(board);
