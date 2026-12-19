@@ -84,6 +84,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public final class AskyriaEssentials extends JavaPlugin implements Listener, CommandExecutor, TabCompleter {
     private final Map<UUID, Long> protectedUntil = new HashMap<>();
+    private final Map<UUID, Long> craftCooldowns = new HashMap<>();
     private final Map<UUID, Set<String>> ownedRanks = new HashMap<>();
     private final Map<UUID, String> selectedRanks = new HashMap<>();
     private static final List<String> PLAYER_RANKS = List.of("VIP", "VIP+", "MVP", "BOOSTER", "BOOSTER+", "CORE", "MEDIA", "MEDIA+", "CREATOR");
@@ -182,6 +183,15 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                     ownedRanks.put(id, new HashSet<>(getConfig().getStringList("player-ranks." + key)));
                     String selected = getConfig().getString("selected-ranks." + key);
                     if (selected != null && ownedRanks.get(id).contains(selected)) selectedRanks.put(id, selected);
+                } catch (IllegalArgumentException ignored) { }
+            }
+        }
+        if (getConfig().isConfigurationSection("craft-cooldowns")) {
+            for (String key : getConfig().getConfigurationSection("craft-cooldowns").getKeys(false)) {
+                try {
+                    UUID id = UUID.fromString(key);
+                    long expiry = getConfig().getLong("craft-cooldowns." + key);
+                    if (expiry > now) craftCooldowns.put(id, expiry);
                 } catch (IllegalArgumentException ignored) { }
             }
         }
@@ -426,6 +436,27 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     @EventHandler
     public void onChunkLoadCleanupRetiredShopEntities(ChunkLoadEvent event) {
         removeRetiredShopEntities(java.util.Arrays.asList(event.getChunk().getEntities()));
+    }
+
+    private long craftCooldownFor(UUID id) {
+        Set<String> ranks = ownedRanks.getOrDefault(id, Set.of());
+        long best = Long.MAX_VALUE;
+        if (ranks.contains("VIP")) best = Math.min(best, java.time.Duration.ofHours(24).toMillis());
+        if (ranks.contains("VIP+")) best = Math.min(best, java.time.Duration.ofHours(18).toMillis());
+        if (ranks.contains("MVP")) best = Math.min(best, java.time.Duration.ofHours(12).toMillis());
+        if (ranks.contains("BOOSTER")) best = Math.min(best, java.time.Duration.ofHours(24).toMillis());
+        if (ranks.contains("BOOSTER+")) best = Math.min(best, java.time.Duration.ofHours(18).toMillis());
+        if (ranks.contains("CORE")) best = Math.min(best, java.time.Duration.ofHours(6).toMillis());
+        return best == Long.MAX_VALUE ? -1L : best;
+    }
+
+    private void saveCraftCooldowns() {
+        getConfig().set("craft-cooldowns", null);
+        for (Map.Entry<UUID, Long> entry : craftCooldowns.entrySet()) {
+            if (entry.getValue() > System.currentTimeMillis())
+                getConfig().set("craft-cooldowns." + entry.getKey(), entry.getValue());
+        }
+        saveConfig();
     }
 
     private void saveProtectionData() {
@@ -1915,6 +1946,35 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                     return true;
                 }
                 openKitsMenu(player);
+                return true;
+            }
+            case "craft" -> {
+                if (!(sender instanceof Player player)) {
+                    sender.sendMessage(Component.text("Only players can use /craft."));
+                    return true;
+                }
+                long cooldown = craftCooldownFor(player.getUniqueId());
+                if (cooldown < 0L) {
+                    player.sendMessage(Component.text("You need VIP, VIP+, MVP, BOOSTER, BOOSTER+, or CORE to use /craft.",
+                        net.kyori.adventure.text.format.NamedTextColor.RED));
+                    return true;
+                }
+                long now = System.currentTimeMillis();
+                long expiry = craftCooldowns.getOrDefault(player.getUniqueId(), 0L);
+                if (expiry > now) {
+                    long seconds = (expiry - now + 999L) / 1000L;
+                    long hours = seconds / 3600L;
+                    long minutes = (seconds % 3600L) / 60L;
+                    long remainingSeconds = seconds % 60L;
+                    player.sendMessage(Component.text("/craft cooldown: " + hours + "h " + minutes + "m " + remainingSeconds + "s",
+                        net.kyori.adventure.text.format.NamedTextColor.YELLOW));
+                    return true;
+                }
+                craftCooldowns.put(player.getUniqueId(), now + cooldown);
+                saveCraftCooldowns();
+                player.openWorkbench(player.getLocation(), true);
+                player.sendMessage(Component.text("Crafting table opened. Your rank cooldown has started.",
+                    net.kyori.adventure.text.format.NamedTextColor.GREEN));
                 return true;
             }
             case "addplayers" -> {
