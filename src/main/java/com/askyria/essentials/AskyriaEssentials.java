@@ -1260,7 +1260,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             board = Bukkit.getScoreboardManager().getNewScoreboard();
             Objective objective = board.registerNewObjective(
                 "core_sidebar", "dummy",
-                mini.deserialize("<bold><gradient:#E5C45B:#78B7D8>CORE SMP</gradient></bold>")
+                mini.deserialize("<bold><gradient:#FFD43B:#F4D35E:#69B7F2>CORE SMP</gradient></bold>")
             );
             objective.setDisplaySlot(DisplaySlot.SIDEBAR);
             for (int i = 0; i < 8; i++) {
@@ -1294,7 +1294,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             mini.deserialize("<green>◉</green> <white>Ping:</white> <#55DD77>" + ping + "ms</#55DD77>"),
             Component.text(" "),
             mini.deserialize("<green>✚</green> <white>" + online + " online</white>"),
-            mini.deserialize("<gradient:#D9C77A:#8BBBD6>cores1.smp.quest</gradient>")
+            mini.deserialize("<gradient:#FFD43B:#F4D35E:#69B7F2>cores1.smp.quest</gradient>")
         );
 
         for (int i = 0; i < lines.size(); i++) {
