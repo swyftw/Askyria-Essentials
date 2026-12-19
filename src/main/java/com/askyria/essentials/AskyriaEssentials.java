@@ -611,23 +611,8 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             meta.displayName(mini.deserialize(title));
 
             List<Component> lore = new ArrayList<>();
-            lore.add(mini.deserialize("<gradient:#FFD21F:#258BFF><bold>CONTENTS</bold></gradient>"));
-            for (ItemStack content : buildRankKit(rank)) {
-                String itemName = content.getType().name().toLowerCase(java.util.Locale.ROOT).replace('_', ' ');
-                StringBuilder line = new StringBuilder("• " + content.getAmount() + "x " + itemName);
-                if (!content.getEnchantments().isEmpty()) {
-                    line.append(" (");
-                    boolean first = true;
-                    for (Map.Entry<Enchantment, Integer> enchant : content.getEnchantments().entrySet()) {
-                        if (!first) line.append(", ");
-                        line.append(enchant.getKey().getKey().getKey().replace('_', ' '))
-                            .append(" ").append(enchant.getValue());
-                        first = false;
-                    }
-                    line.append(")");
-                }
-                lore.add(Component.text(line.toString(), net.kyori.adventure.text.format.NamedTextColor.GRAY));
-            }
+            lore.add(Component.text("Right-click to preview this kit.", net.kyori.adventure.text.format.NamedTextColor.GRAY));
+            lore.add(Component.text("Left-click to claim (rank required).", net.kyori.adventure.text.format.NamedTextColor.GRAY));
             lore.add(Component.text(" "));
             if (!allowed) {
                 lore.add(Component.text("LOCKED • Requires " + (rank.equals("VIP+") ? "VIP+ or MVP" : rank),
@@ -659,6 +644,26 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         info.setItemMeta(infoMeta);
         menu.setItem(31, info);
         player.openInventory(menu);
+    }
+
+    private static final String KIT_PREVIEW_PREFIX = "CORE KIT PREVIEW: ";
+
+    private void openKitPreview(Player player, String rank) {
+        Inventory preview = Bukkit.createInventory(null, 54,
+            Component.text(KIT_PREVIEW_PREFIX + rank));
+        List<ItemStack> contents = buildRankKit(rank);
+        for (int i = 0; i < contents.size() && i < preview.getSize(); i++) {
+            preview.setItem(i, contents.get(i).clone());
+        }
+        player.openInventory(preview);
+    }
+
+    @EventHandler
+    public void onKitPreviewClick(InventoryClickEvent event) {
+        String title = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
+            .serialize(event.getView().title());
+        if (!title.startsWith(KIT_PREVIEW_PREFIX)) return;
+        event.setCancelled(true);
     }
 
     private int kitCooldownHours(String rank) {
@@ -872,6 +877,11 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         if (index < 0) return;
 
         String rank = KIT_ORDER.get(index);
+        if (event.getClick().isRightClick()) {
+            openKitPreview(player, rank);
+            return;
+        }
+        if (!event.getClick().isLeftClick()) return;
         Set<String> ranks = ownedRanks.getOrDefault(player.getUniqueId(), Set.of());
         boolean allowed = player.isOp()
             || ranks.contains(rank)
@@ -905,7 +915,10 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
 
     @EventHandler
     public void onKitsMenuDrag(org.bukkit.event.inventory.InventoryDragEvent event) {
-        if (event.getView().title().equals(Component.text(KIT_MENU_TITLE))) {
+        String title = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
+            .serialize(event.getView().title());
+        if (event.getView().title().equals(Component.text(KIT_MENU_TITLE))
+                || title.startsWith(KIT_PREVIEW_PREFIX)) {
             event.setCancelled(true);
         }
     }
