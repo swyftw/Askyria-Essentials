@@ -438,16 +438,97 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         removeRetiredShopEntities(java.util.Arrays.asList(event.getChunk().getEntities()));
     }
 
-    private long craftCooldownFor(UUID id) {
+    private static final String CRAFT_MENU_TITLE = "CORE SMP • CRAFT";
+
+    private int craftTier(UUID id) {
         Set<String> ranks = ownedRanks.getOrDefault(id, Set.of());
-        long best = Long.MAX_VALUE;
-        if (ranks.contains("VIP")) best = Math.min(best, java.time.Duration.ofHours(24).toMillis());
-        if (ranks.contains("VIP+")) best = Math.min(best, java.time.Duration.ofHours(18).toMillis());
-        if (ranks.contains("MVP")) best = Math.min(best, java.time.Duration.ofHours(12).toMillis());
-        if (ranks.contains("BOOSTER")) best = Math.min(best, java.time.Duration.ofHours(24).toMillis());
-        if (ranks.contains("BOOSTER+")) best = Math.min(best, java.time.Duration.ofHours(18).toMillis());
-        if (ranks.contains("CORE")) best = Math.min(best, java.time.Duration.ofHours(6).toMillis());
-        return best == Long.MAX_VALUE ? -1L : best;
+        int tier = 0;
+        if (ranks.contains("VIP") || ranks.contains("BOOSTER")) tier = Math.max(tier, 1);
+        if (ranks.contains("VIP+") || ranks.contains("BOOSTER+")) tier = Math.max(tier, 2);
+        if (ranks.contains("MVP") || ranks.contains("CORE")) tier = Math.max(tier, 3);
+        return tier;
+    }
+
+    private long craftCooldownFor(UUID id) {
+        return switch (craftTier(id)) {
+            case 1 -> java.time.Duration.ofMinutes(30).toMillis();
+            case 2 -> java.time.Duration.ofMinutes(25).toMillis();
+            case 3 -> java.time.Duration.ofMinutes(15).toMillis();
+            default -> -1L;
+        };
+    }
+
+    private void openCraftMenu(Player player) {
+        Inventory menu = Bukkit.createInventory(null, 27, CRAFT_MENU_TITLE);
+        addCraftStation(menu, 10, Material.ENCHANTING_TABLE, "Enchanting Table", 1, player);
+        addCraftStation(menu, 11, Material.GRINDSTONE, "Grindstone", 2, player);
+        addCraftStation(menu, 12, Material.ANVIL, "Anvil", 3, player);
+        addCraftStation(menu, 13, Material.SMITHING_TABLE, "Smithing Table", 3, player);
+        addCraftStation(menu, 14, Material.STONECUTTER, "Stonecutter", 1, player);
+        addCraftStation(menu, 15, Material.LOOM, "Loom", 1, player);
+        player.openInventory(menu);
+    }
+
+    private void addCraftStation(Inventory menu, int slot, Material material, String name, int requiredTier, Player player) {
+        ItemStack item = new ItemStack(material);
+        var meta = item.getItemMeta();
+        meta.displayName(Component.text(name, net.kyori.adventure.text.format.NamedTextColor.YELLOW));
+        boolean unlocked = craftTier(player.getUniqueId()) >= requiredTier;
+        meta.lore(List.of(Component.text(unlocked ? "ACCESS GRANTED" : "LOCKED • Requires " +
+            (requiredTier == 2 ? "VIP+ / BOOSTER+" : requiredTier == 3 ? "MVP / CORE" : "VIP / BOOSTER"),
+            unlocked ? net.kyori.adventure.text.format.NamedTextColor.GREEN : net.kyori.adventure.text.format.NamedTextColor.RED),
+            Component.text("Click to open", net.kyori.adventure.text.format.NamedTextColor.GRAY)));
+        item.setItemMeta(meta);
+        menu.setItem(slot, item);
+    }
+
+    @EventHandler
+    public void onCraftMenuClick(InventoryClickEvent event) {
+        if (!(event.getWhoClicked() instanceof Player player) || !event.getView().getTitle().equals(CRAFT_MENU_TITLE)) return;
+        event.setCancelled(true);
+        if (event.getRawSlot() < 0 || event.getRawSlot() >= event.getView().getTopInventory().getSize()) return;
+        int slot = event.getRawSlot();
+        int requiredTier;
+        String station;
+        switch (slot) {
+            case 10 -> { requiredTier = 1; station = "enchanting"; }
+            case 11 -> { requiredTier = 2; station = "grindstone"; }
+            case 12 -> { requiredTier = 3; station = "anvil"; }
+            case 13 -> { requiredTier = 3; station = "smithing"; }
+            case 14 -> { requiredTier = 1; station = "stonecutter"; }
+            case 15 -> { requiredTier = 1; station = "loom"; }
+            default -> { return; }
+        }
+        if (craftTier(player.getUniqueId()) < requiredTier) {
+            player.sendMessage(Component.text("That station is locked for your rank.", net.kyori.adventure.text.format.NamedTextColor.RED));
+            return;
+        }
+        long now = System.currentTimeMillis();
+        long expiry = craftCooldowns.getOrDefault(player.getUniqueId(), 0L);
+        if (expiry > now) {
+            long seconds = (expiry - now + 999L) / 1000L;
+            player.sendMessage(Component.text("/craft cooldown: " + (seconds / 60L) + "m " + (seconds % 60L) + "s",
+                net.kyori.adventure.text.format.NamedTextColor.YELLOW));
+            return;
+        }
+        long cooldown = craftCooldownFor(player.getUniqueId());
+        craftCooldowns.put(player.getUniqueId(), now + cooldown);
+        saveCraftCooldowns();
+        player.closeInventory();
+        switch (station) {
+            case "enchanting" -> player.openEnchanting(player.getLocation(), true);
+            case "grindstone" -> player.openGrindstone(player.getLocation(), true);
+            case "anvil" -> player.openAnvil(player.getLocation(), true);
+            case "smithing" -> player.openSmithing(player.getLocation(), true);
+            case "stonecutter" -> player.openStonecutter(player.getLocation(), true);
+            case "loom" -> player.openLoom(player.getLocation(), true);
+        }
+        player.sendMessage(Component.text("Station opened. Your rank cooldown has started.", net.kyori.adventure.text.format.NamedTextColor.GREEN));
+    }
+
+    @EventHandler
+    public void onCraftMenuDrag(org.bukkit.event.inventory.InventoryDragEvent event) {
+        if (event.getView().getTitle().equals(CRAFT_MENU_TITLE)) event.setCancelled(true);
     }
 
     private void saveCraftCooldowns() {
@@ -1953,28 +2034,12 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                     sender.sendMessage(Component.text("Only players can use /craft."));
                     return true;
                 }
-                long cooldown = craftCooldownFor(player.getUniqueId());
-                if (cooldown < 0L) {
+                if (craftTier(player.getUniqueId()) == 0) {
                     player.sendMessage(Component.text("You need VIP, VIP+, MVP, BOOSTER, BOOSTER+, or CORE to use /craft.",
                         net.kyori.adventure.text.format.NamedTextColor.RED));
                     return true;
                 }
-                long now = System.currentTimeMillis();
-                long expiry = craftCooldowns.getOrDefault(player.getUniqueId(), 0L);
-                if (expiry > now) {
-                    long seconds = (expiry - now + 999L) / 1000L;
-                    long hours = seconds / 3600L;
-                    long minutes = (seconds % 3600L) / 60L;
-                    long remainingSeconds = seconds % 60L;
-                    player.sendMessage(Component.text("/craft cooldown: " + hours + "h " + minutes + "m " + remainingSeconds + "s",
-                        net.kyori.adventure.text.format.NamedTextColor.YELLOW));
-                    return true;
-                }
-                craftCooldowns.put(player.getUniqueId(), now + cooldown);
-                saveCraftCooldowns();
-                player.openWorkbench(player.getLocation(), true);
-                player.sendMessage(Component.text("Crafting table opened. Your rank cooldown has started.",
-                    net.kyori.adventure.text.format.NamedTextColor.GREEN));
+                openCraftMenu(player);
                 return true;
             }
             case "addplayers" -> {
