@@ -86,7 +86,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     private final Map<UUID, Long> protectedUntil = new HashMap<>();
     private final Map<UUID, Set<String>> ownedRanks = new HashMap<>();
     private final Map<UUID, String> selectedRanks = new HashMap<>();
-    private static final List<String> PLAYER_RANKS = List.of("BOOSTER", "VIP", "BOOSTER+", "VIP+", "CORE", "MEDIA", "CREATOR");
+    private static final List<String> PLAYER_RANKS = List.of("VIP", "VIP+", "MVP", "BOOSTER", "BOOSTER+", "CORE", "MEDIA", "MEDIA+", "CREATOR");
     private static final List<String> STAFF_RANKS = List.of("OWNER", "CO OWNER", "HEAD MANAGEMENT", "MANAGEMENT", "HEAD ADMIN", "TRIAL ADMIN", "SR ADMIN", "ADMIN", "HEAD MOD", "SR MOD", "MODERATOR", "TRIAL MOD", "JR MOD", "JR DEVELOPER", "DEVELOPER");
     private static final List<String> KIT_ORDER = List.of("VIP", "VIP+", "BOOSTER", "CORE");
     private final Map<UUID, Component> tags = new HashMap<>();
@@ -457,7 +457,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     private String normalizeRank(String value) {
         String rank = value.toUpperCase(java.util.Locale.ROOT).replace("_", "").replace("-", "").replace(" ", "");
         return switch (rank) {
-            case "BOOSTER", "VIP", "BOOSTER+", "VIP+", "CORE", "MEDIA", "CREATOR" -> rank;
+            case "BOOSTER", "VIP", "BOOSTER+", "VIP+", "MVP", "CORE", "MEDIA", "MEDIA+", "CREATOR" -> rank;
             case "OWNER" -> "OWNER";
             case "COOWNER" -> "CO OWNER";
             case "HEADMANAGEMENT" -> "HEAD MANAGEMENT";
@@ -479,28 +479,30 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
 
     private String rankTag(String rank) {
         return switch (rank) {
-            case "BOOSTER" -> "<gradient:#8A2BE2:#D8B4FE>[BOOSTER]</gradient>";
-            case "VIP" -> "<gradient:#FFD700:#FFF176>[VIP]</gradient>";
-            case "BOOSTER+" -> "<gradient:#4B0082:#A855F7>[BOOSTER+]</gradient>";
-            case "VIP+" -> "<gradient:#FFD700:#FF8C00>[VIP+]</gradient>";
-            case "CORE" -> "<gradient:#25282D:#555B64:#858B94>[CORE]</gradient>";
-            case "MEDIA" -> "<gradient:#1E88E5:#64B5F6:#BBDEFB>[MEDIA]</gradient>";
-            case "CREATOR" -> "<gradient:#C62828:#EF5350:#FFCDD2>[CREATOR]</gradient>";
-            case "OWNER" -> "<gradient:#FF3030:#FFD700>[OWNER]</gradient>";
-            case "CO OWNER" -> "<gradient:#FF5A36:#FFD700>[CO OWNER]</gradient>";
-            case "HEAD MANAGEMENT" -> "<gradient:#E040FB:#7C4DFF>[HEAD MANAGEMENT]</gradient>";
-            case "MANAGEMENT" -> "<gradient:#9C27B0:#E1BEE7>[MANAGEMENT]</gradient>";
-            case "HEAD ADMIN" -> "<gradient:#D32F2F:#FF8A80>[HEAD ADMIN]</gradient>";
-            case "TRIAL ADMIN" -> "<gradient:#E64A19:#FFAB91>[TRIAL ADMIN]</gradient>";
-            case "DEVELOPER" -> "<gradient:#00BCD4:#80DEEA>[DEVELOPER]</gradient>";
-            case "JR DEVELOPER" -> "<gradient:#0097A7:#B2EBF2>[JR DEVELOPER]</gradient>";
-            case "SR ADMIN" -> "<gradient:#F44336:#FF9800>[SR ADMIN]</gradient>";
-            case "ADMIN" -> "<gradient:#EF5350:#FFCDD2>[ADMIN]</gradient>";
-            case "HEAD MOD" -> "<gradient:#2E7D32:#A5D6A7>[HEAD MOD]</gradient>";
-            case "SR MOD" -> "<gradient:#388E3C:#C8E6C9>[SR MOD]</gradient>";
-            case "MODERATOR" -> "<gradient:#43A047:#C8E6C9>[MODERATOR]</gradient>";
-            case "TRIAL MOD" -> "<gradient:#00897B:#B2DFDB>[TRIAL MOD]</gradient>";
-            case "JR MOD" -> "<gradient:#26A69A:#B2DFDB>[JR MOD]</gradient>";
+            case "OWNER" -> "<bold><gradient:#FFD700:#FFF176>OWNER</gradient></bold>";
+            case "CO OWNER" -> "<bold><gradient:#6A1B9A:#CE93D8>CO OWNER</gradient></bold>";
+            case "HEAD MANAGEMENT" -> "<bold><gradient:#4A0000:#9B1C31>HEAD MANAGEMENT</gradient></bold>";
+            case "MANAGEMENT" -> "<bold><gradient:#B71C1C:#FF5252>MANAGEMENT</gradient></bold>";
+            case "DEVELOPER" -> "<bold><gradient:#311B92:#7E57C2>DEVELOPER</gradient></bold>";
+            case "HEAD ADMIN" -> "<bold><gradient:#0D47A1:#42A5F5>HEAD ADMIN</gradient></bold>";
+            case "SR ADMIN" -> "<bold><gradient:#1B5E20:#66BB6A>SR ADMIN</gradient></bold>";
+            case "ADMIN" -> "<bold><gradient:#616161:#BDBDBD>ADMIN</gradient></bold>";
+            case "TRIAL ADMIN" -> "<bold><gradient:#E65100:#FFB74D>TRIAL ADMIN</gradient></bold>";
+            case "JR DEVELOPER" -> "<bold><gradient:#C2185B:#F48FB1>JR DEVELOPER</gradient></bold>";
+            case "HEAD MOD" -> "<bold><gradient:#AD1457:#F06292>HEAD MOD</gradient></bold>";
+            case "SR MOD" -> "<bold><gradient:#EF6C00:#FFB74D>SR MOD</gradient></bold>";
+            case "MODERATOR" -> "<bold><gradient:#1565C0:#64B5F6>MODERATOR</gradient></bold>";
+            case "JR MOD" -> "<bold><gradient:#5D4037:#A1887F>JR MOD</gradient></bold>";
+            case "TRIAL MOD" -> "<bold><gradient:#0288D1:#81D4FA>TRIAL MOD</gradient></bold>";
+            case "CREATOR" -> "<bold><gradient:#B71C1C:#FF5252>CREATOR</gradient></bold>";
+            case "MEDIA" -> "<bold><gradient:#0D47A1:#64B5F6>MEDIA</gradient></bold>";
+            case "MEDIA+" -> "<bold><gradient:#006064:#4DD0E1>MEDIA+</gradient></bold>";
+            case "CORE" -> "<bold><gradient:#FFD21F:#258BFF>CORE</gradient></bold>";
+            case "VIP" -> "<bold><gradient:#D4A017:#FFF176>VIP</gradient></bold>";
+            case "VIP+" -> "<bold><gradient:#FFB300:#FFE082>VIP+</gradient></bold>";
+            case "MVP" -> "<bold><gradient:#212121:#FFD700>MVP</gradient></bold>";
+            case "BOOSTER" -> "<bold><gradient:#6A1B9A:#CE93D8>BOOSTER</gradient></bold>";
+            case "BOOSTER+" -> "<bold><gradient:#311B92:#AB47BC>BOOSTER+</gradient></bold>";
             default -> null;
         };
     }
