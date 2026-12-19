@@ -480,9 +480,9 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     private String rankTag(String rank) {
         return switch (rank) {
             case "OWNER" -> "<bold><gradient:#FFD700:#FFF176>OWNER</gradient></bold>";
-            case "CO OWNER" -> "<bold><gradient:#6A1B9A:#CE93D8>CO OWNER</gradient></bold>";
+            case "CO OWNER" -> "<bold><gradient:#7B1FA2:#E1BEE7>CO OWNER</gradient></bold>";
             case "HEAD MANAGEMENT" -> "<bold><gradient:#4A0000:#9B1C31>HEAD MANAGEMENT</gradient></bold>";
-            case "MANAGEMENT" -> "<bold><gradient:#B71C1C:#FF5252>MANAGEMENT</gradient></bold>";
+            case "MANAGEMENT" -> "<bold><gradient:#8E0000:#E53935>MANAGEMENT</gradient></bold>";
             case "DEVELOPER" -> "<bold><gradient:#311B92:#7E57C2>DEVELOPER</gradient></bold>";
             case "HEAD ADMIN" -> "<bold><gradient:#0D47A1:#42A5F5>HEAD ADMIN</gradient></bold>";
             case "SR ADMIN" -> "<bold><gradient:#1B5E20:#66BB6A>SR ADMIN</gradient></bold>";
@@ -494,14 +494,14 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             case "MODERATOR" -> "<bold><gradient:#1565C0:#64B5F6>MODERATOR</gradient></bold>";
             case "JR MOD" -> "<bold><gradient:#5D4037:#A1887F>JR MOD</gradient></bold>";
             case "TRIAL MOD" -> "<bold><gradient:#0288D1:#81D4FA>TRIAL MOD</gradient></bold>";
-            case "CREATOR" -> "<bold><gradient:#B71C1C:#FF5252>CREATOR</gradient></bold>";
+            case "CREATOR" -> "<bold><gradient:#C62828:#FF8A80>CREATOR</gradient></bold>";
             case "MEDIA" -> "<bold><gradient:#0D47A1:#64B5F6>MEDIA</gradient></bold>";
             case "MEDIA+" -> "<bold><gradient:#006064:#4DD0E1>MEDIA+</gradient></bold>";
             case "CORE" -> "<bold><gradient:#FFD21F:#258BFF>CORE</gradient></bold>";
             case "VIP" -> "<bold><gradient:#D4A017:#FFF176>VIP</gradient></bold>";
             case "VIP+" -> "<bold><gradient:#FFB300:#FFE082>VIP+</gradient></bold>";
             case "MVP" -> "<bold><gradient:#212121:#FFD700>MVP</gradient></bold>";
-            case "BOOSTER" -> "<bold><gradient:#6A1B9A:#CE93D8>BOOSTER</gradient></bold>";
+            case "BOOSTER" -> "<bold><gradient:#512DA8:#9575CD>BOOSTER</gradient></bold>";
             case "BOOSTER+" -> "<bold><gradient:#311B92:#AB47BC>BOOSTER+</gradient></bold>";
             default -> null;
         };
