@@ -510,8 +510,11 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     private void applySelectedRank(Player player) { updatePlayerTabName(player); }
 
     private String displayedRank(Player player) {
-        int staffIndex = staffLevel(player.getUniqueId());
-        return staffIndex >= 0 ? STAFF_RANKS.get(staffIndex) : selectedRanks.get(player.getUniqueId());
+        UUID id = player.getUniqueId();
+        String selected = selectedRanks.get(id);
+        if (selected != null && ownedRanks.getOrDefault(id, Set.of()).contains(selected)) return selected;
+        int staffIndex = staffLevel(id);
+        return staffIndex >= 0 ? STAFF_RANKS.get(staffIndex) : null;
     }
 
     private void updatePlayerTabName(Player player) {
@@ -528,26 +531,43 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         player.displayName(name);
     }
 
+    private static final String RANK_MENU_TITLE = "CORE Rank Selection";
+
     private void openRankMenu(Player player) {
-        Inventory menu = Bukkit.createInventory(null, 27, Component.text("CORE Rank Selection"));
-        int slot = 10;
-        for (String rank : PLAYER_RANKS) {
-            if (!ownedRanks.getOrDefault(player.getUniqueId(), Set.of()).contains(rank)) continue;
-            ItemStack item = new ItemStack(rank.equals("CORE") ? Material.NETHERITE_INGOT : Material.DIAMOND);
+        Inventory menu = Bukkit.createInventory(null, 27, Component.text(RANK_MENU_TITLE));
+        UUID id = player.getUniqueId();
+        Set<String> owned = ownedRanks.getOrDefault(id, Set.of());
+        String selected = displayedRank(player);
+        int slot = 0;
+        List<String> allRanks = new ArrayList<>();
+        allRanks.addAll(PLAYER_RANKS);
+        allRanks.addAll(STAFF_RANKS);
+        for (String rank : allRanks) {
+            if (!owned.contains(rank) || slot >= menu.getSize()) continue;
+            Material icon = STAFF_RANKS.contains(rank) ? Material.NETHER_STAR
+                : rank.equals("CORE") ? Material.NETHERITE_INGOT : Material.DIAMOND;
+            ItemStack item = new ItemStack(icon);
             org.bukkit.inventory.meta.ItemMeta meta = item.getItemMeta();
             meta.displayName(mini.deserialize(rankTag(rank)));
-            meta.lore(List.of(Component.text(rank.equals(selectedRanks.get(player.getUniqueId()))
-                ? "Currently selected" : "Click to select")));
+            List<Component> lore = new ArrayList<>();
+            lore.add(Component.text(rank.equals(selected) ? "CURRENTLY DISPLAYED" : "Click to display this rank",
+                rank.equals(selected) ? net.kyori.adventure.text.format.NamedTextColor.GREEN
+                    : net.kyori.adventure.text.format.NamedTextColor.YELLOW));
+            if (STAFF_RANKS.contains(rank)) {
+                lore.add(Component.text("Staff permissions remain based on your highest staff rank.",
+                    net.kyori.adventure.text.format.NamedTextColor.GRAY));
+            }
+            meta.lore(lore);
             item.setItemMeta(meta);
             menu.setItem(slot++, item);
         }
-        if (slot == 10) player.sendMessage(Component.text("You have no player ranks to choose yet."));
+        if (slot == 0) player.sendMessage(Component.text("You do not own any ranks yet."));
         else player.openInventory(menu);
     }
 
     @EventHandler
     public void onRankMenuClick(InventoryClickEvent event) {
-        if (!event.getView().title().equals(Component.text("CORE Rank Selection"))) return;
+        if (!event.getView().title().equals(Component.text(RANK_MENU_TITLE))) return;
         event.setCancelled(true);
         if (!(event.getWhoClicked() instanceof Player player)) return;
         if (event.getClickedInventory() == null || event.getClickedInventory() != event.getView().getTopInventory()) return;
@@ -556,7 +576,8 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         String chosen = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
             .serialize(item.getItemMeta().displayName()).replace("[", "").replace("]", "").trim().toUpperCase(java.util.Locale.ROOT);
         String rank = normalizeRank(chosen);
-        if (rank == null || !ownedRanks.getOrDefault(player.getUniqueId(), Set.of()).contains(rank)) return;
+        if (rank == null || !(PLAYER_RANKS.contains(rank) || STAFF_RANKS.contains(rank))
+                || !ownedRanks.getOrDefault(player.getUniqueId(), Set.of()).contains(rank)) return;
         selectedRanks.put(player.getUniqueId(), rank);
         applySelectedRank(player);
         saveRanks(player.getUniqueId());
@@ -1757,9 +1778,9 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                     if (args.length == 1) { openRankMenu(player); return true; }
                     if (args.length == 2) {
                         String rank = normalizeRank(args[1]);
-                        if (rank == null || !PLAYER_RANKS.contains(rank)
+                        if (rank == null || !(PLAYER_RANKS.contains(rank) || STAFF_RANKS.contains(rank))
                                 || !ownedRanks.getOrDefault(player.getUniqueId(), Set.of()).contains(rank)) {
-                            player.sendMessage(Component.text("You do not own that player rank."));
+                            player.sendMessage(Component.text("You do not own that rank."));
                             return true;
                         }
                         selectedRanks.put(player.getUniqueId(), rank);
@@ -1791,19 +1812,16 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                     Set<String> ranks = ownedRanks.computeIfAbsent(id, ignored -> new HashSet<>());
                     boolean giving = args[0].equalsIgnoreCase("give");
                     if (giving) {
-                        List<String> sameCategory = STAFF_RANKS.contains(rank) ? STAFF_RANKS
-                            : (rank.equals("MEDIA") || rank.equals("CREATOR") ? List.of("MEDIA", "CREATOR")
-                                : List.of("CORE", "VIP+", "VIP", "BOOSTER+", "BOOSTER"));
-                        ranks.removeIf(existing -> sameCategory.contains(existing) && !existing.equals(rank));
+                        // Players may own multiple player ranks and one or more staff ranks.
+                        // Staff permissions still use the highest staff rank in STAFF_RANKS.
                         ranks.add(rank);
                     }
                     if (!giving && !ranks.remove(rank)) {
                         sender.sendMessage(Component.text(args[1] + " does not have " + rank + "."));
                         return true;
                     }
-                    // Granting a rank never changes the player's active tag.
-                    // If their selected rank is removed, clear the selection but leave
-                    // their current tag untouched until they explicitly use /rank choose.
+                    // If the active display rank is removed, clear it so the display
+                    // falls back to the highest owned staff rank, or no rank.
                     if (!giving && rank.equals(selectedRanks.get(id))) {
                         selectedRanks.remove(id);
                     }
@@ -1830,15 +1848,25 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                             sender.sendMessage(Component.text("You need MANAGEMENT or higher to list everyone."));
                             return true;
                         }
-                        sender.sendMessage(Component.text("=== ALL STORED PLAYER RANKS ===", net.kyori.adventure.text.format.NamedTextColor.GOLD));
-                        if (ownedRanks.isEmpty()) sender.sendMessage(Component.text("No ranks have been assigned yet."));
-                        ownedRanks.entrySet().stream().sorted(java.util.Comparator.comparing(e -> {
-                            String n = Bukkit.getOfflinePlayer(e.getKey()).getName();
-                            return n == null ? e.getKey().toString() : n.toLowerCase(java.util.Locale.ROOT);
-                        })).forEach(e -> {
-                            String n = Bukkit.getOfflinePlayer(e.getKey()).getName();
-                            sender.sendMessage(Component.text((n == null ? e.getKey().toString() : n) + ": " + String.join(", ", e.getValue())));
-                        });
+                        sender.sendMessage(Component.text("=== ALL PLAYER RANKS ===", net.kyori.adventure.text.format.NamedTextColor.GOLD));
+                        List<Map.Entry<UUID, Set<String>>> entries = ownedRanks.entrySet().stream()
+                            .filter(e -> !e.getValue().isEmpty())
+                            .sorted(java.util.Comparator.comparing(e -> {
+                                String n = Bukkit.getOfflinePlayer(e.getKey()).getName();
+                                return n == null ? e.getKey().toString() : n.toLowerCase(java.util.Locale.ROOT);
+                            })).toList();
+                        if (entries.isEmpty()) sender.sendMessage(Component.text("No ranks have been assigned yet."));
+                        for (Map.Entry<UUID, Set<String>> entry : entries) {
+                            String n = Bukkit.getOfflinePlayer(entry.getKey()).getName();
+                            UUID id = entry.getKey();
+                            List<String> ordered = new ArrayList<>();
+                            for (String rank : PLAYER_RANKS) if (entry.getValue().contains(rank)) ordered.add(rank);
+                            for (String rank : STAFF_RANKS) if (entry.getValue().contains(rank)) ordered.add(rank);
+                            String active = selectedRanks.get(id);
+                            sender.sendMessage(Component.text((n == null ? id.toString() : n) + ": "
+                                + String.join(", ", ordered) + " | Displaying: "
+                                + (active == null || !entry.getValue().contains(active) ? "highest staff/default" : active)));
+                        }
                         return true;
                     } else if (args.length == 2) {
                         if (sender instanceof Player actor && !args[1].equalsIgnoreCase(actor.getName())
@@ -1855,9 +1883,18 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                     }
                     Set<String> ranks = ownedRanks.getOrDefault(targetId, Set.of());
                     sender.sendMessage(Component.text("=== RANKS: " + targetName + " ===", net.kyori.adventure.text.format.NamedTextColor.GOLD));
-                    sender.sendMessage(Component.text(ranks.isEmpty() ? "No ranks assigned." : String.join(", ", ranks)));
+                    List<String> ordered = new ArrayList<>();
+                    for (String rank : PLAYER_RANKS) if (ranks.contains(rank)) ordered.add(rank);
+                    for (String rank : STAFF_RANKS) if (ranks.contains(rank)) ordered.add(rank);
+                    sender.sendMessage(Component.text("Owned: " + (ordered.isEmpty() ? "None" : String.join(", ", ordered))));
                     String selected = selectedRanks.get(targetId);
-                    if (selected != null) sender.sendMessage(Component.text("Selected player rank: " + selected));
+                    if (selected != null && ranks.contains(selected)) {
+                        sender.sendMessage(Component.text("Displaying: " + selected));
+                    } else {
+                        int staffIndex = -1;
+                        for (int i = 0; i < STAFF_RANKS.size(); i++) if (ranks.contains(STAFF_RANKS.get(i))) { staffIndex = i; break; }
+                        sender.sendMessage(Component.text("Displaying: " + (staffIndex >= 0 ? STAFF_RANKS.get(staffIndex) + " (highest staff rank)" : "None")));
+                    }
                     return true;
                 }
                 sender.sendMessage(Component.text("Usage: /rank give <player> <rank> | /rank remove <player> <rank> | /rank choose | /rank list [player|all]"));
@@ -2274,8 +2311,14 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                     if (online.getName().toLowerCase().startsWith(args[1].toLowerCase())) suggestions.add(online.getName());
             } else if ((args.length == 2 && args[0].equalsIgnoreCase("choose"))
                     || (args.length == 3 && (args[0].equalsIgnoreCase("give") || args[0].equalsIgnoreCase("remove")))) {
-                List<String> ranks = args[0].equalsIgnoreCase("choose") ? PLAYER_RANKS
-                    : java.util.stream.Stream.concat(PLAYER_RANKS.stream(), STAFF_RANKS.stream()).toList();
+                List<String> ranks;
+                if (args[0].equalsIgnoreCase("choose") && sender instanceof Player player) {
+                    Set<String> owned = ownedRanks.getOrDefault(player.getUniqueId(), Set.of());
+                    ranks = java.util.stream.Stream.concat(PLAYER_RANKS.stream(), STAFF_RANKS.stream())
+                        .filter(owned::contains).toList();
+                } else {
+                    ranks = java.util.stream.Stream.concat(PLAYER_RANKS.stream(), STAFF_RANKS.stream()).toList();
+                }
                 for (String rank : ranks) if (rank.toLowerCase().startsWith(args[args.length-1].toLowerCase())) suggestions.add(rank);
             }
             return suggestions;
