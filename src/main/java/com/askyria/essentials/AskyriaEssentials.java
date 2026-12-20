@@ -659,10 +659,12 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         if (rank != null && rankTag(rank) != null) {
             prefix = prefix.append(mini.deserialize(rankTag(rank))).append(Component.space());
         }
-        if (manualTag != null && !manualTag.isBlank()) {
-            prefix = prefix.append(mini.deserialize(manualTag)).append(Component.space());
-        }
         team.prefix(prefix);
+        Component suffix = Component.empty();
+        if (manualTag != null && !manualTag.isBlank()) {
+            suffix = Component.space().append(mini.deserialize(manualTag));
+        }
+        team.suffix(suffix);
         team.addEntry(target.getName());
     }
 
