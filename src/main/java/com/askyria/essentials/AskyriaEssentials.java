@@ -1369,8 +1369,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         int realOnlineCount = Bukkit.getOnlinePlayers().size();
         for (Player player : Bukkit.getOnlinePlayers()) {
             Component header = mini.deserialize(
-                "<bold><gradient:#FFD43B:#F4D35E:#69B7F2>CORE SMP</gradient></bold>\n" +
-                "<gradient:#FFD43B:#F4D35E:#69B7F2><bold>C O R E   S M P</bold></gradient>\n" +
+                "<font:core:default>\\uE000</font>\n" +
                 "<yellow>PLAYERS: </yellow><white>" + realOnlineCount + "</white>   " +
                 "<yellow>PING: </yellow><white>" + Math.max(0, player.getPing()) + "ms</white>"
             );
