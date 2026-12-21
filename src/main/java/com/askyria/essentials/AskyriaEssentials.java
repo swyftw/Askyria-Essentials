@@ -1019,7 +1019,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         if (!(event.getWhoClicked() instanceof Player player)) return;
         if (event.getClickedInventory() == null || event.getClickedInventory() != event.getView().getTopInventory()) return;
 
-        int[] slots = {10, 12, 14, 16};
+        int[] slots = {20, 22, 24, 26};
         int index = -1;
         for (int i = 0; i < slots.length; i++) {
             if (slots[i] == event.getSlot()) { index = i; break; }
