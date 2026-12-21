@@ -242,38 +242,45 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         combatTicker = Bukkit.getScheduler().runTaskTimer(this, () -> {
             long nowTick = System.currentTimeMillis();
             for (Player player : Bukkit.getOnlinePlayers()) {
-                if (isInSpawnProtection(player.getLocation())) {
-                    player.sendActionBar(Component.text("SPAWN PROTECTED", net.kyori.adventure.text.format.NamedTextColor.GREEN));
-                    continue;
-                }
-                if (isProtected(player)) {
-                    Long protectionExpiry = protectedUntil.get(player.getUniqueId());
-                    long seconds = protectionExpiry == null ? 0L
-                        : Math.max(0L, (protectionExpiry - nowTick + 999L) / 1000L);
-                    long minutes = seconds / 60L;
-                    long remainder = seconds % 60L;
-                    player.sendActionBar(Component.text("PROTECTED " + minutes + "m " + remainder + "s", net.kyori.adventure.text.format.NamedTextColor.GREEN));
-                    continue;
-                }
+                Component combatStatus = null;
                 Long until = combatUntil.get(player.getUniqueId());
-                if (until == null) continue;
-                long seconds = Math.max(0L, (until - nowTick + 999L) / 1000L);
-                if (seconds <= 0) {
-                    combatUntil.remove(player.getUniqueId());
-                    player.sendActionBar(Component.empty());
-                    player.showTitle(net.kyori.adventure.title.Title.title(
-                        mini.deserialize("<gradient:#14532D:#4ADE80><bold>YOU ARE NO LONGER IN COMBAT!</bold></gradient>"),
-                        mini.deserialize("<green><bold>You are safe to leave.</bold></green>"),
-                        net.kyori.adventure.title.Title.Times.times(
-                            java.time.Duration.ofMillis(250),
-                            java.time.Duration.ofSeconds(2),
-                            java.time.Duration.ofMillis(500)
-                        )
-                    ));
-                } else {
-                    player.sendActionBar(mini.deserialize(
-                        "<gradient:#7F0000:#FF3333><bold>IN COMBAT</bold></gradient> <dark_gray>•</dark_gray> <red><bold>" + seconds + "s</bold></red>"
-                    ));
+                if (until != null) {
+                    long combatSeconds = Math.max(0L, (until - nowTick + 999L) / 1000L);
+                    if (combatSeconds <= 0) {
+                        combatUntil.remove(player.getUniqueId());
+                        player.showTitle(net.kyori.adventure.title.Title.title(
+                            mini.deserialize("<gradient:#14532D:#4ADE80>YOU ARE NO LONGER IN COMBAT!</gradient>").decorate(net.kyori.adventure.text.format.TextDecoration.BOLD),
+                            Component.text("You are safe to leave.", net.kyori.adventure.text.format.NamedTextColor.GREEN).decorate(net.kyori.adventure.text.format.TextDecoration.BOLD),
+                            net.kyori.adventure.title.Title.Times.times(
+                                java.time.Duration.ofMillis(250),
+                                java.time.Duration.ofSeconds(2),
+                                java.time.Duration.ofMillis(500)
+                            )
+                        ));
+                    } else {
+                        combatStatus = mini.deserialize(
+                            "<gradient:#7F0000:#FF3333>IN COMBAT</gradient> <dark_gray>•</dark_gray> <red>" + combatSeconds + "s</red>"
+                        ).decorate(net.kyori.adventure.text.format.TextDecoration.BOLD);
+                    }
+                }
+
+                Component status = null;
+                if (isInSpawnProtection(player.getLocation())) {
+                    status = Component.text("SPAWN PROTECTED", net.kyori.adventure.text.format.NamedTextColor.GREEN);
+                } else if (isProtected(player)) {
+                    Long protectionExpiry = protectedUntil.get(player.getUniqueId());
+                    long protectionSeconds = protectionExpiry == null ? 0L
+                        : Math.max(0L, (protectionExpiry - nowTick + 999L) / 1000L);
+                    status = Component.text("PROTECTED " + (protectionSeconds / 60L) + "m " + (protectionSeconds % 60L) + "s",
+                        net.kyori.adventure.text.format.NamedTextColor.GREEN);
+                }
+
+                if (status != null && combatStatus != null) {
+                    player.sendActionBar(status.append(Component.text("  |  ", net.kyori.adventure.text.format.NamedTextColor.DARK_GRAY)).append(combatStatus));
+                } else if (status != null) {
+                    player.sendActionBar(status);
+                } else if (combatStatus != null) {
+                    player.sendActionBar(combatStatus);
                 }
             }
         }, 0L, 5L);
