@@ -927,6 +927,14 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         return bow;
     }
 
+    private void addCombatPotions(List<ItemStack> items, int healing, int strength, int speed, int weaving) {
+        // Splash potions so they can be used quickly during fights.
+        for (int i = 0; i < healing; i++) items.add(potion(PotionType.STRONG_HEALING));
+        for (int i = 0; i < strength; i++) items.add(potion(PotionType.STRONG_STRENGTH));
+        for (int i = 0; i < speed; i++) items.add(potion(PotionType.STRONG_SWIFTNESS));
+        for (int i = 0; i < weaving; i++) items.add(potion(PotionType.WEAVING));
+    }
+
     private void addTopTierSupplies(List<ItemStack> items) {
         items.add(new ItemStack(Material.COBWEB, 64));
         items.add(new ItemStack(Material.ENDER_PEARL, 64));
@@ -937,9 +945,8 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         items.add(new ItemStack(Material.GOLDEN_APPLE, 64));
         items.add(new ItemStack(Material.EXPERIENCE_BOTTLE, 64));
         items.add(new ItemStack(Material.ARROW, 64));
-        items.add(potion(PotionType.STRONG_STRENGTH));
-        items.add(potion(PotionType.STRONG_SWIFTNESS));
         items.add(potion(PotionType.LONG_FIRE_RESISTANCE));
+        addCombatPotions(items, 8, 2, 2, 4);
     }
 
     private List<ItemStack> buildRankKit(String rank) {
@@ -968,9 +975,8 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 items.add(new ItemStack(Material.COOKED_BEEF, 32));
                 items.add(new ItemStack(Material.GOLDEN_CARROT, 16));
                 items.add(new ItemStack(Material.GOLDEN_APPLE, 8));
-                items.add(potion(PotionType.STRENGTH));
-                items.add(potion(PotionType.SWIFTNESS));
                 items.add(potion(PotionType.FIRE_RESISTANCE));
+                addCombatPotions(items, 4, 1, 1, 2);
             }
             case "VIP" -> {
                 addDiamondArmor(items, 4, false);
@@ -986,9 +992,8 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 items.add(new ItemStack(Material.COOKED_BEEF, 64));
                 items.add(new ItemStack(Material.GOLDEN_CARROT, 32));
                 items.add(new ItemStack(Material.GOLDEN_APPLE, 16));
-                items.add(potion(PotionType.STRENGTH));
-                items.add(potion(PotionType.SWIFTNESS));
                 items.add(potion(PotionType.FIRE_RESISTANCE));
+                addCombatPotions(items, 4, 1, 1, 2);
             }
             case "VIP+" -> {
                 addMaxDiamondArmor(items);
