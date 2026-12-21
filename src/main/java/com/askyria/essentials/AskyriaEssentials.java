@@ -260,9 +260,20 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 long seconds = Math.max(0L, (until - nowTick + 999L) / 1000L);
                 if (seconds <= 0) {
                     combatUntil.remove(player.getUniqueId());
-                    player.sendActionBar(Component.text("You are no longer in combat.", net.kyori.adventure.text.format.NamedTextColor.GREEN));
+                    player.sendActionBar(Component.empty());
+                    player.showTitle(net.kyori.adventure.title.Title.title(
+                        mini.deserialize("<gradient:#14532D:#4ADE80><bold>YOU ARE NO LONGER IN COMBAT!</bold></gradient>"),
+                        mini.deserialize("<green><bold>You are safe to leave.</bold></green>"),
+                        net.kyori.adventure.title.Title.Times.times(
+                            java.time.Duration.ofMillis(250),
+                            java.time.Duration.ofSeconds(2),
+                            java.time.Duration.ofMillis(500)
+                        )
+                    ));
                 } else {
-                    player.sendActionBar(Component.text("COMBAT " + seconds + "s", net.kyori.adventure.text.format.NamedTextColor.RED));
+                    player.sendActionBar(mini.deserialize(
+                        "<gradient:#7F0000:#FF3333><bold>IN COMBAT</bold></gradient> <dark_gray>•</dark_gray> <red><bold>" + seconds + "s</bold></red>"
+                    ));
                 }
             }
         }, 0L, 5L);
@@ -1627,7 +1638,21 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     }
 
     private void tagCombat(Player player) {
-        combatUntil.put(player.getUniqueId(), System.currentTimeMillis() + 30_000L);
+        long now = System.currentTimeMillis();
+        Long previousExpiry = combatUntil.get(player.getUniqueId());
+        boolean newlyTagged = previousExpiry == null || previousExpiry <= now;
+        combatUntil.put(player.getUniqueId(), now + 30_000L);
+        if (newlyTagged) {
+            player.showTitle(net.kyori.adventure.title.Title.title(
+                mini.deserialize("<gradient:#650000:#FF3030><bold>YOU ARE IN COMBAT!</bold></gradient>"),
+                mini.deserialize("<dark_red><bold>Do not log out</bold></dark_red>"),
+                net.kyori.adventure.title.Title.Times.times(
+                    java.time.Duration.ofMillis(250),
+                    java.time.Duration.ofSeconds(2),
+                    java.time.Duration.ofMillis(500)
+                )
+            ));
+        }
     }
 
     @EventHandler
