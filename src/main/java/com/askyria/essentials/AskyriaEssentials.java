@@ -726,38 +726,19 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         player.sendMessage(Component.text("Your active rank is now " + rank + "."));
     }
 
-    private static final String KIT_MENU_TITLE = "CORE SMP | RANK KITS";
+    private static final String KIT_MENU_TITLE = "Player Kits";
 
     private void openKitsMenu(Player player) {
-        Inventory menu = Bukkit.createInventory(null, 36, Component.text(KIT_MENU_TITLE));
+        Inventory menu = Bukkit.createInventory(null, 54, Component.text(KIT_MENU_TITLE));
+        Material[] icons = {
+            Material.DIAMOND,
+            Material.ENCHANTED_GOLDEN_APPLE,
+            Material.FIREWORK_ROCKET,
+            Material.NETHER_STAR
+        };
+        int[] slots = {20, 22, 24, 26};
+        int[] rarity = {3, 5, 6, 9};
 
-        ItemStack bluePane = new ItemStack(Material.BLUE_STAINED_GLASS_PANE);
-        var blueMeta = bluePane.getItemMeta();
-        blueMeta.displayName(Component.text(" "));
-        bluePane.setItemMeta(blueMeta);
-        ItemStack yellowPane = new ItemStack(Material.YELLOW_STAINED_GLASS_PANE);
-        var yellowMeta = yellowPane.getItemMeta();
-        yellowMeta.displayName(Component.text(" "));
-        yellowPane.setItemMeta(yellowMeta);
-
-        for (int slot = 0; slot < menu.getSize(); slot++) {
-            int row = slot / 9, col = slot % 9;
-            if (row == 0 || row == 3 || col == 0 || col == 8) menu.setItem(slot, bluePane);
-            else menu.setItem(slot, yellowPane);
-        }
-
-        ItemStack header = new ItemStack(Material.NETHER_STAR);
-        var headerMeta = header.getItemMeta();
-        headerMeta.displayName(mini.deserialize("<bold><gradient:#FFD21F:#258BFF>CORE SMP KITS</gradient></bold>"));
-        headerMeta.lore(List.of(
-            Component.text("View each kit's contents before claiming.", net.kyori.adventure.text.format.NamedTextColor.GRAY),
-            Component.text("Your rank determines which kits you can claim.", net.kyori.adventure.text.format.NamedTextColor.GRAY)
-        ));
-        header.setItemMeta(headerMeta);
-        menu.setItem(4, header);
-
-        Material[] icons = {Material.DIAMOND, Material.ENCHANTED_GOLDEN_APPLE, Material.FIREWORK_ROCKET, Material.NETHER_STAR};
-        int[] slots = {10, 12, 14, 16};
         for (int i = 0; i < KIT_ORDER.size(); i++) {
             String rank = KIT_ORDER.get(i);
             Set<String> ranks = ownedRanks.getOrDefault(player.getUniqueId(), Set.of());
@@ -768,28 +749,33 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             long readyAt = getConfig().getLong("kit-cooldowns." + player.getUniqueId() + "." + rank, 0L);
             boolean cooling = readyAt > System.currentTimeMillis();
 
-            ItemStack icon = new ItemStack(allowed ? icons[i] : Material.BARRIER);
+            ItemStack icon = new ItemStack(icons[i]);
             var meta = icon.getItemMeta();
-            String title = (rankTag(rank) == null ? "<bold><white>" + rank + "</white></bold>" : rankTag(rank))
-                + " <dark_gray>•</dark_gray> <bold><white>KIT</white></bold>";
-            meta.displayName(mini.deserialize(title));
+            String rankName = rankTag(rank) == null ? "<bold><white>" + rank + "</white></bold>" : rankTag(rank);
+            meta.displayName(mini.deserialize(rankName + " <bold><gold>KIT</gold></bold>"));
 
             List<Component> lore = new ArrayList<>();
-            lore.add(Component.text(allowed ? "ACCESS" : "NO PERMISSION",
-                allowed ? net.kyori.adventure.text.format.NamedTextColor.GREEN
-                        : net.kyori.adventure.text.format.NamedTextColor.RED));
+            lore.add(mini.deserialize("<gray>Description</gray>"));
+            lore.add(Component.empty());
+            lore.add(mini.deserialize("<gold>Information:</gold>"));
+            lore.add(mini.deserialize("<white>Exclusive kit for the <yellow>" + rank + "</yellow> rank.</white>"));
+            lore.add(mini.deserialize("<gold>✿ <white>Rarity</white> ➤ <yellow>"
+                + "★".repeat(rarity[i]) + "</yellow><dark_gray>" + "☆".repeat(10 - rarity[i]) + "</dark_gray>"));
+            lore.add(Component.empty());
+            lore.add(mini.deserialize("<gold>Details</gold>"));
             if (!allowed) {
-                lore.add(Component.text("Requires " + (rank.equals("VIP+") ? "VIP+ or MVP" : rank),
-                    net.kyori.adventure.text.format.NamedTextColor.RED));
+                lore.add(mini.deserialize("<yellow>◷ <white>Status ➤ </white><red><bold>NO PERMISSION</bold></red></yellow>"));
+                lore.add(mini.deserialize("<red>Requires " + (rank.equals("VIP+") ? "VIP+ or MVP" : rank) + "</red>"));
             } else if (cooling) {
-                lore.add(Component.text("COOLDOWN • " + formatRemaining(readyAt - System.currentTimeMillis()),
-                    net.kyori.adventure.text.format.NamedTextColor.YELLOW));
+                lore.add(mini.deserialize("<yellow>◷ <white>Status ➤ </white><yellow><bold>"
+                    + formatRemaining(readyAt - System.currentTimeMillis()) + "</bold></yellow></yellow>"));
+            } else {
+                lore.add(mini.deserialize("<yellow>◷ <white>Status ➤ </white><green><bold>AVAILABLE</bold></green></yellow>"));
             }
-            lore.add(Component.text(" "));
-            lore.add(Component.text("RIGHT-CLICK = PREVIEW", net.kyori.adventure.text.format.NamedTextColor.YELLOW));
-            lore.add(Component.text("LEFT-CLICK = CLAIM", net.kyori.adventure.text.format.NamedTextColor.YELLOW));
-            lore.add(Component.text("Cooldown: " + kitCooldownHours(rank) + " hours",
-                net.kyori.adventure.text.format.NamedTextColor.DARK_GRAY));
+            lore.add(Component.empty());
+            lore.add(mini.deserialize("<yellow>▶ <bold><underlined>RIGHT CLICK</underlined></bold> to Preview</yellow>"));
+            lore.add(mini.deserialize("<yellow>▶ <bold><underlined>LEFT CLICK</underlined></bold> to Claim</yellow>"));
+            lore.add(mini.deserialize("<dark_gray>Cooldown: " + kitCooldownHours(rank) + " hours</dark_gray>"));
             meta.lore(lore);
             meta.addItemFlags(org.bukkit.inventory.ItemFlag.HIDE_ATTRIBUTES);
             icon.setItemMeta(meta);
@@ -806,7 +792,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             Component.text("New-player starter food is given automatically.", net.kyori.adventure.text.format.NamedTextColor.GRAY)
         ));
         info.setItemMeta(infoMeta);
-        menu.setItem(31, info);
+        menu.setItem(49, info);
         player.openInventory(menu);
     }
 
