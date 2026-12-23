@@ -1300,14 +1300,11 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 addTopTierSupplies(items);
             }
             case "CORE" -> {
-                items.add(rankArmor(Material.NETHERITE_HELMET, 4, true));
-                items.add(rankArmor(Material.NETHERITE_CHESTPLATE, 4, true));
-                items.add(rankArmor(Material.NETHERITE_LEGGINGS, 4, true));
-                items.add(rankArmor(Material.NETHERITE_BOOTS, 4, true));
-                items.add(maxSword(Material.DIAMOND_SWORD));
-                items.add(maxPickaxe(Material.DIAMOND_PICKAXE));
-                items.add(maxTool(Material.DIAMOND_AXE));
-                items.add(maxTool(Material.DIAMOND_SHOVEL));
+                addMaxDiamondArmor(items);
+                items.add(maxSword(Material.NETHERITE_SWORD));
+                items.add(maxPickaxe(Material.NETHERITE_PICKAXE));
+                items.add(maxTool(Material.NETHERITE_AXE));
+                items.add(maxTool(Material.NETHERITE_SHOVEL));
                 items.add(rankBow(5));
                 items.add(new ItemStack(Material.SHIELD));
                 items.add(new ItemStack(Material.TNT, 16));
