@@ -1076,8 +1076,20 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         Inventory preview = Bukkit.createInventory(null, 54,
             Component.text(KIT_PREVIEW_PREFIX + rank));
         List<ItemStack> contents = buildRankKit(rank);
-        for (int i = 0; i < contents.size() && i < preview.getSize(); i++) {
-            preview.setItem(i, contents.get(i).clone());
+        for (int slot = 0; slot < 9; slot++) preview.setItem(slot, zonePane(
+            slot % 2 == 0 ? Material.YELLOW_STAINED_GLASS_PANE : Material.BLUE_STAINED_GLASS_PANE));
+        ItemStack heading = new ItemStack(Material.CHEST);
+        var headingMeta = heading.getItemMeta();
+        headingMeta.displayName(mini.deserialize("<bold><gradient:#FFD21F:#258BFF>" + rank + " LOADOUT</gradient></bold>"));
+        headingMeta.lore(List.of(mini.deserialize("<gray>Items are arranged in a clean grid.</gray>"),
+            mini.deserialize("<yellow>" + contents.size() + " loadout items</yellow>")));
+        heading.setItemMeta(headingMeta);
+        preview.setItem(4, heading);
+        for (int slot = 45; slot < 54; slot++) preview.setItem(slot, zonePane(
+            slot % 2 == 0 ? Material.BLUE_STAINED_GLASS_PANE : Material.YELLOW_STAINED_GLASS_PANE));
+        int[] displaySlots = {10,11,12,13,14,15,16,19,20,21,22,23,24,25,28,29,30,31,32,33,34,37,38,39,40,41,42,43};
+        for (int i = 0; i < contents.size() && i < displaySlots.length; i++) {
+            preview.setItem(displaySlots[i], contents.get(i).clone());
         }
         player.openInventory(preview);
     }
@@ -1228,10 +1240,14 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         switch (rank) {
             case "STARTER" -> {
                 // Basic stone tools plus food for every player.
+                items.add(new ItemStack(Material.STONE_SWORD));
                 items.add(new ItemStack(Material.STONE_PICKAXE));
                 items.add(new ItemStack(Material.STONE_AXE));
                 items.add(new ItemStack(Material.STONE_SHOVEL));
                 items.add(new ItemStack(Material.STONE_HOE));
+                items.add(new ItemStack(Material.SHIELD));
+                items.add(new ItemStack(Material.TORCH, 32));
+                items.add(new ItemStack(Material.COBBLESTONE, 64));
                 items.add(new ItemStack(Material.COOKED_BEEF, 32));
                 items.add(new ItemStack(Material.GOLDEN_CARROT, 16));
             }
@@ -1279,12 +1295,19 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 addTopTierSupplies(items);
             }
             case "CORE" -> {
-                addMaxDiamondArmor(items);
+                items.add(rankArmor(Material.NETHERITE_HELMET, 4, true));
+                items.add(rankArmor(Material.NETHERITE_CHESTPLATE, 4, true));
+                items.add(rankArmor(Material.NETHERITE_LEGGINGS, 4, true));
+                items.add(rankArmor(Material.NETHERITE_BOOTS, 4, true));
                 items.add(maxSword(Material.NETHERITE_SWORD));
                 items.add(maxPickaxe(Material.NETHERITE_PICKAXE));
                 items.add(maxTool(Material.NETHERITE_AXE));
                 items.add(maxTool(Material.NETHERITE_SHOVEL));
                 items.add(rankBow(5));
+                items.add(new ItemStack(Material.SHIELD));
+                items.add(new ItemStack(Material.TNT, 16));
+                items.add(new ItemStack(Material.OBSIDIAN, 32));
+                items.add(new ItemStack(Material.GOLDEN_APPLE, 32));
                 addTopTierSupplies(items);
             }
         }
