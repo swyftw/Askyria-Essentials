@@ -297,7 +297,8 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             }
         }, 0L, 5L);
         // Continuous, low-overhead build guide: refresh twice per second.
-        zonesTicker = Bukkit.getScheduler().runTaskTimer(this, this::drawZoneOutlines, 1L, 10L);
+        // Generate the permanent concrete borders once after worlds finish loading.
+        zonesTicker = Bukkit.getScheduler().runTaskLater(this, this::drawZoneOutlines, 40L);
         tabTicker = Bukkit.getScheduler().runTaskTimer(this, this::updateTabLists, 20L, 100L);
         sidebarTicker = Bukkit.getScheduler().runTaskTimer(this, () -> {
             for (Player online : Bukkit.getOnlinePlayers()) updateSidebar(online);
@@ -766,25 +767,36 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     private static final String KIT_MENU_TITLE = "CORE SMP KITS";
 
     private void openKitsMenu(Player player) {
-        Inventory menu = Bukkit.createInventory(null, 36, Component.text(KIT_MENU_TITLE));
+        Inventory menu = Bukkit.createInventory(null, 45, Component.text(KIT_MENU_TITLE));
+        int[] slots = {20, 22, 24, 26};
         Material[] icons = {
-            Material.DIAMOND,
-            Material.ENCHANTED_GOLDEN_APPLE,
+            Material.DIAMOND_CHESTPLATE,
+            Material.DIAMOND_SWORD,
             Material.FIREWORK_ROCKET,
             Material.NETHER_STAR
         };
-        int[] slots = {10, 12, 14, 16};
         int[] rarity = {3, 5, 6, 9};
 
-        // Yellow/blue glass frame matching CORE SMP branding.
+        // Full CORE navy-and-gold frame with blue accents.
         for (int slot = 0; slot < 9; slot++) {
             menu.setItem(slot, zonePane(slot % 2 == 0 ? Material.YELLOW_STAINED_GLASS_PANE : Material.BLUE_STAINED_GLASS_PANE));
-            menu.setItem(27 + slot, zonePane(slot % 2 == 0 ? Material.BLUE_STAINED_GLASS_PANE : Material.YELLOW_STAINED_GLASS_PANE));
+            menu.setItem(36 + slot, zonePane(slot % 2 == 0 ? Material.BLUE_STAINED_GLASS_PANE : Material.YELLOW_STAINED_GLASS_PANE));
         }
-        for (int row = 1; row <= 2; row++) {
+        for (int row = 1; row <= 3; row++) {
             menu.setItem(row * 9, zonePane(Material.BLUE_STAINED_GLASS_PANE));
             menu.setItem(row * 9 + 8, zonePane(Material.YELLOW_STAINED_GLASS_PANE));
         }
+
+        ItemStack header = new ItemStack(Material.NETHER_STAR);
+        var headerMeta = header.getItemMeta();
+        headerMeta.displayName(mini.deserialize("<bold><gradient:#FFD21F:#FFD21F:#258BFF>✦ CORE SMP KITS ✦</gradient></bold>"));
+        headerMeta.lore(List.of(
+            mini.deserialize("<gray>Choose your loadout.</gray>"),
+            mini.deserialize("<yellow>Four ranks. Four different kits.</yellow>")
+        ));
+        headerMeta.addItemFlags(org.bukkit.inventory.ItemFlag.HIDE_ATTRIBUTES);
+        header.setItemMeta(headerMeta);
+        menu.setItem(4, header);
 
         for (int i = 0; i < KIT_ORDER.size(); i++) {
             String rank = KIT_ORDER.get(i);
@@ -799,48 +811,69 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             ItemStack icon = new ItemStack(icons[i]);
             var meta = icon.getItemMeta();
             String rankName = rankTag(rank) == null ? "<bold><white>" + rank + "</white></bold>" : rankTag(rank);
-            meta.displayName(mini.deserialize(rankName + " <bold><gold>KIT</gold></bold>"));
+            meta.displayName(mini.deserialize("<bold>" + rankName + " <gradient:#FFD21F:#258BFF>KIT</gradient></bold>"));
 
             List<Component> lore = new ArrayList<>();
-            lore.add(mini.deserialize("<gray>Description</gray>"));
+            lore.add(mini.deserialize("<dark_gray>━━━━━━━━━━━━━━━━━━━━"));
+            lore.add(mini.deserialize("<gold><bold>LOADOUT DETAILS</bold></gold>"));
+            lore.add(mini.deserialize("<white>Exclusive gear and supplies</white>"));
+            lore.add(mini.deserialize("<white>for the <yellow>" + rank + "</yellow> rank.</white>"));
             lore.add(Component.empty());
-            lore.add(mini.deserialize("<gold>Information:</gold>"));
-            lore.add(mini.deserialize("<white>Exclusive kit for the <yellow>" + rank + "</yellow> rank.</white>"));
-            lore.add(mini.deserialize("<gold>✿ <white>Rarity</white> ➤ <yellow>"
-                + "★".repeat(rarity[i]) + "</yellow><dark_gray>" + "☆".repeat(10 - rarity[i]) + "</dark_gray>"));
+            lore.add(mini.deserialize("<gold>RARITY</gold> <yellow>" + "★".repeat(rarity[i])
+                + "</yellow><dark_gray>" + "☆".repeat(10 - rarity[i]) + "</dark_gray>"));
             lore.add(Component.empty());
-            lore.add(mini.deserialize("<gold>Details</gold>"));
+            lore.add(mini.deserialize("<gold>ACCESS</gold>"));
             if (!allowed) {
-                lore.add(mini.deserialize("<yellow>◷ <white>Status ➤ </white><red><bold>NO PERMISSION</bold></red></yellow>"));
-                lore.add(mini.deserialize("<red>Requires " + (rank.equals("VIP+") ? "VIP+ or MVP" : rank) + "</red>"));
+                lore.add(mini.deserialize("<red><bold>✖ NO PERMISSION</bold></red>"));
+                lore.add(mini.deserialize("<gray>Requires " + (rank.equals("VIP+") ? "VIP+ or MVP" : rank) + "</gray>"));
             } else if (cooling) {
-                lore.add(mini.deserialize("<yellow>◷ <white>Status ➤ </white><yellow><bold>"
-                    + formatRemaining(readyAt - System.currentTimeMillis()) + "</bold></yellow></yellow>"));
+                lore.add(mini.deserialize("<yellow><bold>◷ " + formatRemaining(readyAt - System.currentTimeMillis()) + "</bold></yellow>"));
+                lore.add(mini.deserialize("<gray>Until your next claim</gray>"));
             } else {
-                lore.add(mini.deserialize("<yellow>◷ <white>Status ➤ </white><green><bold>AVAILABLE</bold></green></yellow>"));
+                lore.add(mini.deserialize("<green><bold>✔ AVAILABLE TO CLAIM</bold></green>"));
             }
             lore.add(Component.empty());
-            lore.add(mini.deserialize("<yellow>▶ <bold><underlined>RIGHT CLICK</underlined></bold> to Preview</yellow>"));
-            lore.add(mini.deserialize("<yellow>▶ <bold><underlined>LEFT CLICK</underlined></bold> to Claim</yellow>"));
-            lore.add(mini.deserialize("<dark_gray>Cooldown: " + kitCooldownHours(rank) + " hours</dark_gray>"));
+            lore.add(mini.deserialize("<yellow><bold>LEFT CLICK</bold></yellow> <gray>— Claim kit</gray>"));
+            lore.add(mini.deserialize("<aqua><bold>RIGHT CLICK</bold></aqua> <gray>— Preview items</gray>"));
+            lore.add(mini.deserialize("<dark_gray>Cooldown: " + kitCooldownHours(rank) + " hours"));
+            lore.add(mini.deserialize("<dark_gray>━━━━━━━━━━━━━━━━━━━━"));
             meta.lore(lore);
             meta.addItemFlags(org.bukkit.inventory.ItemFlag.HIDE_ATTRIBUTES);
             icon.setItemMeta(meta);
+            if (allowed) {
+                icon.addUnsafeEnchantment(Enchantment.UNBREAKING, 1);
+                var glintMeta = icon.getItemMeta();
+                glintMeta.addItemFlags(org.bukkit.inventory.ItemFlag.HIDE_ENCHANTS);
+                icon.setItemMeta(glintMeta);
+            }
             menu.setItem(slots[i], icon);
+            menu.setItem(slots[i] - 9, zonePane(i % 2 == 0 ? Material.LIGHT_BLUE_STAINED_GLASS_PANE : Material.YELLOW_STAINED_GLASS_PANE));
         }
 
         ItemStack info = new ItemStack(Material.WRITABLE_BOOK);
         var infoMeta = info.getItemMeta();
-        infoMeta.displayName(mini.deserialize("<bold><gradient:#FFD21F:#258BFF>HOW KITS WORK</gradient></bold>"));
+        infoMeta.displayName(mini.deserialize("<bold><gradient:#FFD21F:#258BFF>✦ KIT GUIDE ✦</gradient></bold>"));
         infoMeta.lore(List.of(
-            mini.deserialize("<yellow>MVP</yellow><gray> receives the VIP+ kit.</gray>"),
-            mini.deserialize("<yellow>BOOSTER+</yellow><gray> receives the regular BOOSTER kit.</gray>"),
-            mini.deserialize("<gray>Right-click to preview; left-click to claim.</gray>"),
-            mini.deserialize("<gray>Cooldowns apply separately to each kit.</gray>"),
-            mini.deserialize("<gray>Starter food is given automatically.</gray>")
+            mini.deserialize("<gold>RANK EQUIVALENTS</gold>"),
+            mini.deserialize("<yellow>MVP</yellow><gray> → VIP+ kit</gray>"),
+            mini.deserialize("<yellow>BOOSTER+</yellow><gray> → BOOSTER kit</gray>"),
+            Component.empty(),
+            mini.deserialize("<gold>HOW TO USE</gold>"),
+            mini.deserialize("<yellow>Left-click</yellow><gray> to claim your kit.</gray>"),
+            mini.deserialize("<aqua>Right-click</aqua><gray> to inspect every item.</gray>"),
+            Component.empty(),
+            mini.deserialize("<gray>Starter food is given automatically.</gray>"),
+            mini.deserialize("<gray>Each kit has its own cooldown.</gray>")
         ));
         info.setItemMeta(infoMeta);
-        menu.setItem(31, info);
+        menu.setItem(40, info);
+
+        ItemStack footer = new ItemStack(Material.GOLD_INGOT);
+        var footerMeta = footer.getItemMeta();
+        footerMeta.displayName(mini.deserialize("<bold><gradient:#FFD21F:#258BFF>CORE SMP</gradient></bold>"));
+        footerMeta.lore(List.of(mini.deserialize("<gray>Built for survival. Ready for battle.</gray>")));
+        footer.setItemMeta(footerMeta);
+        menu.setItem(44, footer);
         player.openInventory(menu);
     }
 
@@ -1081,7 +1114,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         if (!(event.getWhoClicked() instanceof Player player)) return;
         if (event.getClickedInventory() == null || event.getClickedInventory() != event.getView().getTopInventory()) return;
 
-        int[] slots = {10, 12, 14, 16};
+        int[] slots = {20, 22, 24, 26};
         int index = -1;
         for (int i = 0; i < slots.length; i++) {
             if (slots[i] == event.getSlot()) { index = i; break; }
@@ -1555,38 +1588,67 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             Math.max(1, getConfig().getInt("spawn-red-zone-width", 20)));
     }
 
-    private void drawZoneOutlines() {
-        int redWidth = Math.max(1, getConfig().getInt("spawn-red-zone-width", 20));
-        int greenBuffer = Math.max(0, getConfig().getInt("spawn-green-zone-buffer", 50));
-        for (World world : Bukkit.getWorlds()) {
-            if (world.getEnvironment() != World.Environment.NORMAL) continue;
-            Location spawn = world.getSpawnLocation();
-            int y = spawn.getBlockY();
-            int redMinX = spawn.getBlockX() - redWidth / 2;
-            int redMinZ = spawn.getBlockZ() - redWidth / 2;
-            drawSquareOutline(world, redMinX, redMinZ, redWidth, y, Color.RED);
-            int outerWidth = redWidth + greenBuffer * 2;
-            int greenMinX = spawn.getBlockX() - outerWidth / 2;
-            int greenMinZ = spawn.getBlockZ() - outerWidth / 2;
-            drawSquareOutline(world, greenMinX, greenMinZ, outerWidth, y, Color.LIME);
+    private void clearPreviousZoneOutlineBlocks() {
+        List<String> previous = getConfig().getStringList("zones.generated-outline-blocks");
+        for (String entry : previous) {
+            String[] parts = entry.split(";");
+            if (parts.length != 5) continue;
+            World world = Bukkit.getWorld(parts[0]);
+            if (world == null) continue;
+            try {
+                int x = Integer.parseInt(parts[1]);
+                int y = Integer.parseInt(parts[2]);
+                int z = Integer.parseInt(parts[3]);
+                Material expected = Material.valueOf(parts[4]);
+                var block = world.getBlockAt(x, y, z);
+                // Only remove blocks that are still the concrete placed by this feature.
+                if (block.getType() == expected) block.setType(Material.AIR, false);
+            } catch (IllegalArgumentException ignored) { }
+        }
+        getConfig().set("zones.generated-outline-blocks", null);
+    }
+
+    private void placeZoneOutlineBlock(World world, int x, int y, int z, Material material, Set<String> placed) {
+        var block = world.getBlockAt(x, y, z);
+        block.setType(material, false);
+        placed.add(world.getName() + ";" + x + ";" + y + ";" + z + ";" + material.name());
+    }
+
+    private void drawConcreteSquare(World world, int minX, int minZ, int width, int y,
+                                    Material material, Set<String> placed) {
+        if (width <= 0) return;
+        int maxX = minX + width - 1;
+        int maxZ = minZ + width - 1;
+        for (int x = minX; x <= maxX; x++) {
+            placeZoneOutlineBlock(world, x, y, minZ, material, placed);
+            placeZoneOutlineBlock(world, x, y, maxZ, material, placed);
+        }
+        for (int z = minZ + 1; z < maxZ; z++) {
+            placeZoneOutlineBlock(world, minX, y, z, material, placed);
+            placeZoneOutlineBlock(world, maxX, y, z, material, placed);
         }
     }
 
-    private void drawSquareOutline(World world, int minX, int minZ, int width, int y, Color color) {
-        if (width <= 0) return;
-        Particle.DustOptions dust = new Particle.DustOptions(color, 1.25f);
-        double minEdgeX = minX - 0.5;
-        double maxEdgeX = minX + width - 0.5;
-        double minEdgeZ = minZ - 0.5;
-        double maxEdgeZ = minZ + width - 0.5;
-        double particleY = y + 0.15;
-        for (int offset = 0; offset <= width; offset++) {
-            double along = offset;
-            world.spawnParticle(Particle.DUST, minEdgeX + along, particleY, minEdgeZ, 1, 0, 0, 0, 0, dust);
-            world.spawnParticle(Particle.DUST, minEdgeX + along, particleY, maxEdgeZ, 1, 0, 0, 0, 0, dust);
-            world.spawnParticle(Particle.DUST, minEdgeX, particleY, minEdgeZ + along, 1, 0, 0, 0, 0, dust);
-            world.spawnParticle(Particle.DUST, maxEdgeX, particleY, minEdgeZ + along, 1, 0, 0, 0, 0, dust);
+    private void drawZoneOutlines() {
+        int redWidth = Math.max(1, getConfig().getInt("spawn-red-zone-width", 20));
+        int greenBuffer = Math.max(0, getConfig().getInt("spawn-green-zone-buffer", 50));
+        clearPreviousZoneOutlineBlocks();
+        Set<String> placed = new HashSet<>();
+        for (World world : Bukkit.getWorlds()) {
+            if (world.getEnvironment() != World.Environment.NORMAL) continue;
+            Location spawn = world.getSpawnLocation();
+            int y = spawn.getBlockY() - 1; // Concrete replaces the ground surface directly beneath spawn height.
+            int redMinX = spawn.getBlockX() - redWidth / 2;
+            int redMinZ = spawn.getBlockZ() - redWidth / 2;
+            drawConcreteSquare(world, redMinX, redMinZ, redWidth, y, Material.RED_CONCRETE, placed);
+
+            int outerWidth = redWidth + greenBuffer * 2;
+            int greenMinX = spawn.getBlockX() - outerWidth / 2;
+            int greenMinZ = spawn.getBlockZ() - outerWidth / 2;
+            drawConcreteSquare(world, greenMinX, greenMinZ, outerWidth, y, Material.GREEN_CONCRETE, placed);
         }
+        getConfig().set("zones.generated-outline-blocks", new ArrayList<>(placed));
+        saveConfig();
     }
 
     private boolean isInBuildProtection(Location location) {
