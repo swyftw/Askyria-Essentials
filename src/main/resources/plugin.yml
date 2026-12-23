@@ -13,6 +13,9 @@ commands:
   kits:
     description: Open the rank kit selection menu
     usage: /kits
+  zones:
+    description: View and manage CORE SMP spawn zones
+    usage: /zones [info|setspawn|outline|reload]
   craft:
     description: Open rank-locked virtual workstations with a rank-based cooldown
     usage: /craft
