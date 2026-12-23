@@ -145,8 +145,13 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         int configuredRedWidth = getConfig().getInt("spawn-red-zone-width", 50);
         if (configuredRedWidth == 20 || configuredRedWidth == 50) {
             getConfig().set("spawn-red-zone-width", 75);
-            saveConfig();
         }
+        // Expand the GREEN PvP ring to a 100-block buffer beyond RED on every side.
+        int configuredGreenBuffer = getConfig().getInt("spawn-green-zone-buffer", 50);
+        if (configuredGreenBuffer == 50) {
+            getConfig().set("spawn-green-zone-buffer", 100);
+        }
+        saveConfig();
         long now = System.currentTimeMillis();
         if (getConfig().isConfigurationSection("protected-players")) {
             for (String key : getConfig().getConfigurationSection("protected-players").getKeys(false)) {
