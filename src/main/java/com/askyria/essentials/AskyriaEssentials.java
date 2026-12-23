@@ -268,9 +268,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 }
 
                 Component status = null;
-                if (isInSpawnProtection(player.getLocation())) {
-                    status = Component.text("SPAWN PROTECTED", net.kyori.adventure.text.format.NamedTextColor.GREEN);
-                } else if (isProtected(player)) {
+                if (isProtected(player)) {
                     Long protectionExpiry = protectedUntil.get(player.getUniqueId());
                     long protectionSeconds = protectionExpiry == null ? 0L
                         : Math.max(0L, (protectionExpiry - nowTick + 999L) / 1000L);
@@ -287,7 +285,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 }
             }
         }, 0L, 5L);
-        zonesTicker = Bukkit.getScheduler().runTaskTimer(this, this::drawZoneOutlines, 20L, 20L);
+        zonesTicker = Bukkit.getScheduler().runTaskTimer(this, this::drawZoneOutlines, 1L, 5L);
         tabTicker = Bukkit.getScheduler().runTaskTimer(this, this::updateTabLists, 20L, 100L);
         sidebarTicker = Bukkit.getScheduler().runTaskTimer(this, () -> {
             for (Player online : Bukkit.getOnlinePlayers()) updateSidebar(online);
@@ -1560,16 +1558,17 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     private void drawSquareOutline(World world, int minX, int minZ, int width, int y, Color color) {
         if (width <= 0) return;
         Particle.DustOptions dust = new Particle.DustOptions(color, 1.25f);
-        int maxX = minX + width - 1;
-        int maxZ = minZ + width - 1;
+        double minEdgeX = minX - 0.5;
+        double maxEdgeX = minX + width - 0.5;
+        double minEdgeZ = minZ - 0.5;
+        double maxEdgeZ = minZ + width - 0.5;
         double particleY = y + 0.15;
-        for (int offset = 0; offset < width; offset++) {
-            double x1 = minX + offset + 0.5;
-            double z1 = minZ + offset + 0.5;
-            world.spawnParticle(Particle.DUST, x1, particleY, minZ + 0.5, 1, 0, 0, 0, 0, dust);
-            world.spawnParticle(Particle.DUST, x1, particleY, maxZ + 0.5, 1, 0, 0, 0, 0, dust);
-            world.spawnParticle(Particle.DUST, minX + 0.5, particleY, z1, 1, 0, 0, 0, 0, dust);
-            world.spawnParticle(Particle.DUST, maxX + 0.5, particleY, z1, 1, 0, 0, 0, 0, dust);
+        for (int offset = 0; offset <= width; offset++) {
+            double along = offset;
+            world.spawnParticle(Particle.DUST, minEdgeX + along, particleY, minEdgeZ, 1, 0, 0, 0, 0, dust);
+            world.spawnParticle(Particle.DUST, minEdgeX + along, particleY, maxEdgeZ, 1, 0, 0, 0, 0, dust);
+            world.spawnParticle(Particle.DUST, minEdgeX, particleY, minEdgeZ + along, 1, 0, 0, 0, 0, dust);
+            world.spawnParticle(Particle.DUST, maxEdgeX, particleY, minEdgeZ + along, 1, 0, 0, 0, 0, dust);
         }
     }
 
@@ -1582,7 +1581,8 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     }
 
     private void denySpawnAction(Player player) {
-        player.sendActionBar(Component.text("SPAWN IS PROTECTED", net.kyori.adventure.text.format.NamedTextColor.GREEN));
+        player.sendMessage(Component.text("You cannot do that inside the red safe zone.",
+            net.kyori.adventure.text.format.NamedTextColor.RED));
     }
 
     @EventHandler
