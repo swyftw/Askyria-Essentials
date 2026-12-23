@@ -289,21 +289,35 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                     }
                 }
 
-                Component status = null;
+                List<Component> actionParts = new ArrayList<>();
                 if (isProtected(player)) {
                     Long protectionExpiry = protectedUntil.get(player.getUniqueId());
                     long protectionSeconds = protectionExpiry == null ? 0L
                         : Math.max(0L, (protectionExpiry - nowTick + 999L) / 1000L);
-                    status = Component.text("PROTECTED " + (protectionSeconds / 60L) + "m " + (protectionSeconds % 60L) + "s",
-                        net.kyori.adventure.text.format.NamedTextColor.GREEN);
+                    actionParts.add(mini.deserialize("<green><bold>🛡 PROTECTED</bold></green> <white>"
+                        + (protectionSeconds / 60L) + "m " + (protectionSeconds % 60L) + "s</white>"));
                 }
 
-                if (status != null && combatStatus != null) {
-                    player.sendActionBar(status.append(Component.text("  |  ", net.kyori.adventure.text.format.NamedTextColor.DARK_GRAY)).append(combatStatus));
-                } else if (status != null) {
-                    player.sendActionBar(status);
-                } else if (combatStatus != null) {
-                    player.sendActionBar(combatStatus);
+                // One compact, persistent zone indicator; never send separate competing action bars.
+                if (player.getWorld().getEnvironment() == World.Environment.NORMAL) {
+                    if (isInSpawnProtection(player.getLocation())) {
+                        actionParts.add(mini.deserialize("<red><bold>🔴 SAFE ZONE</bold></red> <dark_gray>•</dark_gray> <gray>PVP OFF</gray>"));
+                    } else if (isInGreenZone(player.getLocation())) {
+                        actionParts.add(mini.deserialize("<green><bold>🟢 PVP ZONE</bold></green> <dark_gray>•</dark_gray> <gray>BUILD OFF</gray>"));
+                    } else {
+                        actionParts.add(mini.deserialize("<gradient:#FFD21F:#258BFF><bold>✦ SURVIVAL</bold></gradient>"));
+                    }
+                }
+
+                if (combatStatus != null) actionParts.add(combatStatus);
+                if (!actionParts.isEmpty()) {
+                    Component actionBar = Component.empty();
+                    for (int i = 0; i < actionParts.size(); i++) {
+                        if (i > 0) actionBar = actionBar.append(Component.text("  |  ",
+                            net.kyori.adventure.text.format.NamedTextColor.DARK_GRAY));
+                        actionBar = actionBar.append(actionParts.get(i));
+                    }
+                    player.sendActionBar(actionBar);
                 }
             }
         }, 0L, 5L);
@@ -778,7 +792,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     private static final String KIT_MENU_TITLE = "CORE SMP KITS";
 
     private void openKitsMenu(Player player) {
-        Inventory menu = Bukkit.createInventory(null, 45, Component.text(KIT_MENU_TITLE));
+        Inventory menu = Bukkit.createInventory(null, 54, Component.text(KIT_MENU_TITLE));
         int[] slots = {20, 22, 24, 26};
         Material[] icons = {
             Material.DIAMOND_CHESTPLATE,
@@ -802,8 +816,8 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         var headerMeta = header.getItemMeta();
         headerMeta.displayName(mini.deserialize("<bold><gradient:#FFD21F:#FFD21F:#258BFF>✦ CORE SMP KITS ✦</gradient></bold>"));
         headerMeta.lore(List.of(
-            mini.deserialize("<gray>Choose your loadout.</gray>"),
-            mini.deserialize("<yellow>Four ranks. Four different kits.</yellow>")
+            mini.deserialize("<gray>Choose the kit unlocked by your rank.</gray>"),
+            mini.deserialize("<yellow>Left-click</yellow><gray> to claim</gray> <dark_gray>•</dark_gray> <aqua>Right-click</aqua><gray> to preview</gray>")
         ));
         headerMeta.addItemFlags(org.bukkit.inventory.ItemFlag.HIDE_ATTRIBUTES);
         header.setItemMeta(headerMeta);
@@ -861,6 +875,23 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             menu.setItem(slots[i] - 9, zonePane(i % 2 == 0 ? Material.LIGHT_BLUE_STAINED_GLASS_PANE : Material.YELLOW_STAINED_GLASS_PANE));
         }
 
+        // Dedicated bottom guide row keeps the four kit cards uncluttered.
+        for (int slot = 45; slot < 54; slot++) {
+            menu.setItem(slot, zonePane(slot % 2 == 0
+                ? Material.BLUE_STAINED_GLASS_PANE : Material.YELLOW_STAINED_GLASS_PANE));
+        }
+
+        ItemStack cooldownInfo = new ItemStack(Material.CLOCK);
+        var cooldownMeta = cooldownInfo.getItemMeta();
+        cooldownMeta.displayName(mini.deserialize("<bold><yellow>⏳ KIT COOLDOWNS</yellow></bold>"));
+        cooldownMeta.lore(List.of(
+            mini.deserialize("<gray>VIP / BOOSTER: <white>24 hours</white></gray>"),
+            mini.deserialize("<gray>VIP+ / CORE: <white>42 hours</white></gray>"),
+            mini.deserialize("<dark_gray>Each kit has its own timer.</dark_gray>")
+        ));
+        cooldownInfo.setItemMeta(cooldownMeta);
+        menu.setItem(47, cooldownInfo);
+
         ItemStack info = new ItemStack(Material.WRITABLE_BOOK);
         var infoMeta = info.getItemMeta();
         infoMeta.displayName(mini.deserialize("<bold><gradient:#FFD21F:#258BFF>✦ KIT GUIDE ✦</gradient></bold>"));
@@ -869,22 +900,22 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             mini.deserialize("<yellow>MVP</yellow><gray> → VIP+ kit</gray>"),
             mini.deserialize("<yellow>BOOSTER+</yellow><gray> → BOOSTER kit</gray>"),
             Component.empty(),
-            mini.deserialize("<gold>HOW TO USE</gold>"),
-            mini.deserialize("<yellow>Left-click</yellow><gray> to claim your kit.</gray>"),
-            mini.deserialize("<aqua>Right-click</aqua><gray> to inspect every item.</gray>"),
-            Component.empty(),
-            mini.deserialize("<gray>Starter food is given automatically.</gray>"),
-            mini.deserialize("<gray>Each kit has its own cooldown.</gray>")
+            mini.deserialize("<yellow>LEFT CLICK</yellow><gray> Claim your kit</gray>"),
+            mini.deserialize("<aqua>RIGHT CLICK</aqua><gray> Preview every item</gray>"),
+            mini.deserialize("<dark_gray>Starter supplies are separate.</dark_gray>")
         ));
         info.setItemMeta(infoMeta);
-        menu.setItem(40, info);
+        menu.setItem(49, info);
 
         ItemStack footer = new ItemStack(Material.GOLD_INGOT);
         var footerMeta = footer.getItemMeta();
         footerMeta.displayName(mini.deserialize("<bold><gradient:#FFD21F:#258BFF>CORE SMP</gradient></bold>"));
-        footerMeta.lore(List.of(mini.deserialize("<gray>Built for survival. Ready for battle.</gray>")));
+        footerMeta.lore(List.of(
+            mini.deserialize("<gray>Survival-ready loadouts.</gray>"),
+            mini.deserialize("<gray>Choose carefully. Fight smart.</gray>")
+        ));
         footer.setItemMeta(footerMeta);
-        menu.setItem(44, footer);
+        menu.setItem(51, footer);
         player.openInventory(menu);
     }
 
