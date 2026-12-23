@@ -87,6 +87,12 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class AskyriaEssentials extends JavaPlugin implements Listener, CommandExecutor, TabCompleter {
     private final Map<UUID, Long> protectedUntil = new HashMap<>();
     private final Map<UUID, Long> craftCooldowns = new HashMap<>();
+    // CORE ROLL is manually started by staff; entries and claims are handled from chat.
+    private volatile long coreRollEntryUntil = 0L;
+    private final Set<UUID> coreRollEntered = ConcurrentHashMap.newKeySet();
+    private final Set<UUID> coreRollAnimating = ConcurrentHashMap.newKeySet();
+    private final Map<UUID, List<ItemStack>> coreRollPending = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> coreRollClaimUntil = new ConcurrentHashMap<>();
     private final Map<UUID, Set<String>> ownedRanks = new HashMap<>();
     private final Map<UUID, String> selectedRanks = new HashMap<>();
     private static final List<String> PLAYER_RANKS = List.of("VIP", "VIP+", "MVP", "BOOSTER", "BOOSTER+", "CORE", "MEDIA", "MEDIA+", "CREATOR");
@@ -421,6 +427,124 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 timeoutReasons.getOrDefault(id, "No reason provided"),
                 net.kyori.adventure.text.format.NamedTextColor.RED));
         });
+    }
+
+    @EventHandler(priority = org.bukkit.event.EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onCoreRollChat(AsyncChatEvent event) {
+        String message = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
+            .serialize(event.message()).trim();
+        if (!message.equalsIgnoreCase("W")) return;
+        UUID id = event.getPlayer().getUniqueId();
+        long now = System.currentTimeMillis();
+        boolean entering = now < coreRollEntryUntil && !coreRollEntered.contains(id);
+        boolean claiming = coreRollPending.containsKey(id) && coreRollClaimUntil.getOrDefault(id, 0L) >= now;
+        if (!entering && !claiming) return;
+        event.setCancelled(true);
+        Bukkit.getScheduler().runTask(this, () -> {
+            Player player = Bukkit.getPlayer(id);
+            if (player == null || !player.isOnline()) return;
+            if (now < coreRollEntryUntil && coreRollEntered.add(id)) {
+                player.sendMessage(mini.deserialize("<gradient:#FACC15:#3B82F6><bold>CORE ROLL</bold></gradient> <gray>Entry confirmed! Your roll is coming...</gray>"));
+                return;
+            }
+            List<ItemStack> reward = coreRollPending.remove(id);
+            Long expiry = coreRollClaimUntil.remove(id);
+            if (reward == null || expiry == null || expiry < System.currentTimeMillis()) {
+                player.sendMessage(mini.deserialize("<red>Your CORE ROLL claim expired.</red>"));
+                return;
+            }
+            for (ItemStack item : reward) {
+                Map<Integer, ItemStack> overflow = player.getInventory().addItem(item);
+                overflow.values().forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
+            }
+            player.playSound(player.getLocation(), org.bukkit.Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.4f);
+            player.sendMessage(mini.deserialize("<gradient:#FACC15:#3B82F6><bold>CORE ROLL</bold></gradient> <green>Reward claimed!</green>"));
+        });
+    }
+
+    private void beginCoreRollAnimation(Player player) {
+        if (!player.isOnline() || !coreRollAnimating.add(player.getUniqueId())) return;
+        List<ItemStack> reward = chooseCoreRollReward();
+        String rarity = coreRollRarity(reward);
+        final int[] ticks = {0};
+        BukkitTask animation = Bukkit.getScheduler().runTaskTimer(this, () -> {
+            if (!player.isOnline()) return;
+            ticks[0] += 2;
+            String[] spin = {"COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "EPIC", "RARE"};
+            String shown = spin[(ticks[0] / 2) % spin.length];
+            player.showTitle(net.kyori.adventure.title.Title.title(
+                mini.deserialize("<gradient:#FACC15:#3B82F6><bold>CORE ROLL</bold></gradient>"),
+                mini.deserialize("<gray>Rolling...</gray> <yellow><bold>" + shown + "</bold></yellow>"),
+                net.kyori.adventure.title.Title.Times.times(java.time.Duration.ZERO,
+                    java.time.Duration.ofMillis(250), java.time.Duration.ZERO)));
+            player.playSound(player.getLocation(), org.bukkit.Sound.UI_BUTTON_CLICK, 0.35f, 0.8f + (ticks[0] * 0.025f));
+            if (ticks[0] >= 60) {
+                coreRollAnimating.remove(player.getUniqueId());
+                coreRollPending.put(player.getUniqueId(), reward);
+                long expires = System.currentTimeMillis() + 10_000L;
+                coreRollClaimUntil.put(player.getUniqueId(), expires);
+                player.showTitle(net.kyori.adventure.title.Title.title(
+                    mini.deserialize("<gradient:#FACC15:#3B82F6><bold>" + rarity + "</bold></gradient>"),
+                    mini.deserialize("<yellow><bold>TYPE W TO CLAIM!</bold></yellow>"),
+                    net.kyori.adventure.title.Title.Times.times(java.time.Duration.ofMillis(100),
+                        java.time.Duration.ofSeconds(2), java.time.Duration.ofMillis(200))));
+                player.sendMessage(mini.deserialize("<gradient:#FACC15:#3B82F6><bold>CORE ROLL</bold></gradient> <white>You rolled <bold>" + rarity + "</bold>! Type <yellow>W</yellow> within 10 seconds to claim."));
+                Bukkit.getScheduler().runTaskLater(this, () -> {
+                    if (coreRollPending.remove(player.getUniqueId()) != null) {
+                        coreRollClaimUntil.remove(player.getUniqueId());
+                        if (player.isOnline()) player.sendMessage(mini.deserialize("<red>CORE ROLL expired. You didn't claim in time.</red>"));
+                    }
+                }, 200L);
+            }
+        }, 0L, 2L);
+        Bukkit.getScheduler().runTaskLater(this, () -> { if (!animation.isCancelled()) animation.cancel(); }, 61L);
+    }
+
+    private List<ItemStack> chooseCoreRollReward() {
+        int roll = java.util.concurrent.ThreadLocalRandom.current().nextInt(100);
+        Material material;
+        int amount = 1;
+        if (roll < 55) {
+            Material[] pool = {Material.GOLDEN_CARROT, Material.EXPERIENCE_BOTTLE, Material.GOLDEN_APPLE,
+                Material.ARROW, Material.COOKED_BEEF, Material.SPLASH_POTION};
+            material = pool[java.util.concurrent.ThreadLocalRandom.current().nextInt(pool.length)];
+            amount = switch (material) { case GOLDEN_CARROT -> 16; case EXPERIENCE_BOTTLE, ARROW -> 8; case GOLDEN_APPLE -> 4; case COOKED_BEEF -> 8; default -> 2; };
+        } else if (roll < 80) {
+            Material[] pool = {Material.DIAMOND, Material.ENDER_PEARL, Material.EXPERIENCE_BOTTLE, Material.GOLDEN_APPLE};
+            material = pool[java.util.concurrent.ThreadLocalRandom.current().nextInt(pool.length)];
+            amount = switch (material) { case DIAMOND -> 8; case ENDER_PEARL -> 4; case EXPERIENCE_BOTTLE -> 16; default -> 4; };
+        } else if (roll < 93) {
+            Material[] pool = {Material.DIAMOND, Material.NETHERITE_INGOT, Material.ENCHANTED_GOLDEN_APPLE,
+                Material.TOTEM_OF_UNDYING, Material.DIAMOND_CHESTPLATE};
+            material = pool[java.util.concurrent.ThreadLocalRandom.current().nextInt(pool.length)];
+            amount = material == Material.DIAMOND ? 12 : 1;
+        } else if (roll < 99) {
+            Material[] pool = {Material.NETHERITE_INGOT, Material.TOTEM_OF_UNDYING, Material.DIAMOND,
+                Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE};
+            material = pool[java.util.concurrent.ThreadLocalRandom.current().nextInt(pool.length)];
+            amount = material == Material.NETHERITE_INGOT ? 2 : material == Material.DIAMOND ? 16 : 1;
+        } else {
+            Material[] pool = {Material.NETHERITE_INGOT, Material.TOTEM_OF_UNDYING, Material.DIAMOND,
+                Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE};
+            material = pool[java.util.concurrent.ThreadLocalRandom.current().nextInt(pool.length)];
+            amount = material == Material.NETHERITE_INGOT ? 4 : material == Material.TOTEM_OF_UNDYING ? 3 : material == Material.DIAMOND ? 32 : 1;
+        }
+        return List.of(new ItemStack(material, amount));
+    }
+
+    private String coreRollRarity(List<ItemStack> reward) {
+        // The chosen reward's rarity is derived from the same weighted tier roll encoded in its reward table.
+        Material type = reward.get(0).getType();
+        if (type == Material.NETHERITE_INGOT && reward.get(0).getAmount() >= 4
+                || type == Material.TOTEM_OF_UNDYING && reward.get(0).getAmount() >= 3
+                || type == Material.DIAMOND && reward.get(0).getAmount() >= 32) return "LEGENDARY";
+        if (type == Material.NETHERITE_INGOT && reward.get(0).getAmount() == 2
+                || type == Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE && reward.get(0).getAmount() == 1) return "EPIC";
+        if (type == Material.ENCHANTED_GOLDEN_APPLE || type == Material.DIAMOND_CHESTPLATE
+                || type == Material.TOTEM_OF_UNDYING || type == Material.NETHERITE_INGOT
+                || type == Material.DIAMOND && reward.get(0).getAmount() == 12) return "RARE";
+        if (type == Material.DIAMOND || type == Material.ENDER_PEARL || type == Material.EXPERIENCE_BOTTLE) return "UNCOMMON";
+        return "COMMON";
     }
 
     private void loadCombatFriendData() {
@@ -1900,6 +2024,31 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         switch (command.getName().toLowerCase()) {
+            case "coreroll" -> {
+                if (!requireOp(sender)) return true;
+                if (coreRollEntryUntil > System.currentTimeMillis()) {
+                    sender.sendMessage(Component.text("A CORE ROLL event is already accepting entries."));
+                    return true;
+                }
+                coreRollEntered.clear();
+                coreRollAnimating.clear();
+                coreRollPending.clear();
+                coreRollClaimUntil.clear();
+                coreRollEntryUntil = System.currentTimeMillis() + 10_000L;
+                for (Player online : Bukkit.getOnlinePlayers()) {
+                    online.sendMessage(mini.deserialize("<gradient:#FACC15:#3B82F6><bold>✦ CORE ROLL ✦</bold></gradient> <white>Type <yellow><bold>W</bold></yellow> in chat within 10 seconds to enter!</white>"));
+                    online.playSound(online.getLocation(), org.bukkit.Sound.BLOCK_NOTE_BLOCK_PLING, 0.8f, 1.2f);
+                }
+                Bukkit.getScheduler().runTaskLater(this, () -> {
+                    coreRollEntryUntil = 0L;
+                    for (UUID id : Set.copyOf(coreRollEntered)) {
+                        Player participant = Bukkit.getPlayer(id);
+                        if (participant != null && participant.isOnline()) beginCoreRollAnimation(participant);
+                    }
+                    Bukkit.broadcast(mini.deserialize("<gradient:#FACC15:#3B82F6><bold>CORE ROLL</bold></gradient> <gray>Entry closed! Rolling rewards for " + coreRollEntered.size() + " players.</gray>"));
+                }, 200L);
+                return true;
+            }
             case "announcement" -> {
                 if (!requireOp(sender)) return true;
                 if (args.length < 2 || !args[0].equalsIgnoreCase("send")) {
