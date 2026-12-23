@@ -1228,7 +1228,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
 
     private void addTopTierSupplies(List<ItemStack> items) {
         items.add(new ItemStack(Material.COBWEB, 64));
-        items.add(new ItemStack(Material.ENDER_PEARL, 64));
+        items.add(new ItemStack(Material.COBWEB, 32));
         items.add(new ItemStack(Material.BREEZE_ROD, 64));
         items.add(new ItemStack(Material.WATER_BUCKET));
         items.add(new ItemStack(Material.COOKED_BEEF, 64));
@@ -1264,7 +1264,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 items.add(gear(Material.DIAMOND_SHOVEL, Enchantment.EFFICIENCY, 2, false));
                 items.add(rankBow(2));
                 items.add(new ItemStack(Material.ARROW, 32));
-                items.add(new ItemStack(Material.ENDER_PEARL, 32));
+                items.add(new ItemStack(Material.COBWEB, 16));
                 items.add(new ItemStack(Material.BREEZE_ROD, 16));
                 items.add(new ItemStack(Material.WATER_BUCKET));
                 items.add(new ItemStack(Material.COOKED_BEEF, 32));
@@ -1281,7 +1281,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 items.add(gear(Material.DIAMOND_SHOVEL, Enchantment.EFFICIENCY, 3, false));
                 items.add(rankBow(3));
                 items.add(new ItemStack(Material.ARROW, 64));
-                items.add(new ItemStack(Material.ENDER_PEARL, 48));
+                items.add(new ItemStack(Material.COBWEB, 24));
                 items.add(new ItemStack(Material.BREEZE_ROD, 24));
                 items.add(new ItemStack(Material.WATER_BUCKET, 2));
                 items.add(new ItemStack(Material.COOKED_BEEF, 64));
@@ -1335,7 +1335,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             }
             case "BOOSTER" -> {
                 extras.add(new ItemStack(Material.GOLDEN_APPLE, 8));
-                extras.add(new ItemStack(Material.ENDER_PEARL, 16));
+                extras.add(new ItemStack(Material.COOKED_BEEF, 32));
                 extras.add(new ItemStack(Material.COBWEB, 8));
                 extras.add(new ItemStack(Material.BREEZE_ROD, 8));
                 extras.add(new ItemStack(Material.ARROW, 32));
@@ -1343,7 +1343,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             }
             case "VIP" -> {
                 extras.add(new ItemStack(Material.GOLDEN_APPLE, 16));
-                extras.add(new ItemStack(Material.ENDER_PEARL, 32));
+                extras.add(new ItemStack(Material.EXPERIENCE_BOTTLE, 32));
                 extras.add(new ItemStack(Material.COBWEB, 16));
                 extras.add(new ItemStack(Material.BREEZE_ROD, 16));
                 extras.add(new ItemStack(Material.ARROW, 64));
@@ -1353,7 +1353,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             }
             default -> {
                 extras.add(new ItemStack(Material.GOLDEN_APPLE, 32));
-                extras.add(new ItemStack(Material.ENDER_PEARL, 64));
+                extras.add(new ItemStack(Material.OBSIDIAN, 32));
                 extras.add(new ItemStack(Material.COBWEB, 32));
                 extras.add(new ItemStack(Material.BREEZE_ROD, 32));
                 extras.add(new ItemStack(Material.ARROW, 64));
