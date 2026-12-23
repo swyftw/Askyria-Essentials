@@ -1,5 +1,5 @@
 end-closed: false
-spawn-protection-half-size: 35
+spawn-red-zone-width: 20
 spawn-green-zone-buffer: 50
 protected-players: {}
 player-tags: {}
