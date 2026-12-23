@@ -478,7 +478,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 net.kyori.adventure.title.Title.Times.times(java.time.Duration.ZERO,
                     java.time.Duration.ofMillis(250), java.time.Duration.ZERO)));
             player.playSound(player.getLocation(), org.bukkit.Sound.UI_BUTTON_CLICK, 0.35f, 0.8f + (ticks[0] * 0.025f));
-            if (ticks[0] >= 120) {
+            if (ticks[0] >= 60) {
                 coreRollAnimating.remove(player.getUniqueId());
                 coreRollPending.put(player.getUniqueId(), reward);
                 long expires = System.currentTimeMillis() + 10_000L;
@@ -489,6 +489,9 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                     net.kyori.adventure.title.Title.Times.times(java.time.Duration.ofMillis(100),
                         java.time.Duration.ofSeconds(2), java.time.Duration.ofMillis(200))));
                 player.sendMessage(mini.deserialize("<gradient:#FACC15:#3B82F6><bold>CORE ROLL</bold></gradient> <white>You rolled <bold>" + rarity + "</bold>! Type <yellow>W</yellow> within 10 seconds to claim."));
+                if (rarity.equals("LEGENDARY")) {
+                    Bukkit.broadcast(mini.deserialize("<gradient:#FACC15:#3B82F6><bold>✦ LEGENDARY CORE ROLL! ✦</bold></gradient> <yellow>" + player.getName() + "</yellow> <white>rolled the jackpot!</white>"));
+                }
                 Bukkit.getScheduler().runTaskLater(this, () -> {
                     if (coreRollPending.remove(player.getUniqueId()) != null) {
                         coreRollClaimUntil.remove(player.getUniqueId());
@@ -497,7 +500,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 }, 200L);
             }
         }, 0L, 2L);
-        Bukkit.getScheduler().runTaskLater(this, () -> { if (!animation.isCancelled()) animation.cancel(); }, 121L);
+        Bukkit.getScheduler().runTaskLater(this, () -> { if (!animation.isCancelled()) animation.cancel(); }, 61L);
     }
 
     private List<ItemStack> chooseCoreRollReward() {
@@ -506,28 +509,41 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         int amount = 1;
         if (roll < 55) {
             Material[] pool = {Material.GOLDEN_CARROT, Material.EXPERIENCE_BOTTLE, Material.GOLDEN_APPLE,
-                Material.ARROW, Material.COOKED_BEEF, Material.SPLASH_POTION};
+                Material.ARROW, Material.COOKED_BEEF, Material.COBWEB, Material.ENDER_PEARL,
+                Material.BLAZE_ROD, Material.COOKED_PORKCHOP};
             material = pool[java.util.concurrent.ThreadLocalRandom.current().nextInt(pool.length)];
-            amount = switch (material) { case GOLDEN_CARROT -> 16; case EXPERIENCE_BOTTLE, ARROW -> 8; case GOLDEN_APPLE -> 4; case COOKED_BEEF -> 8; default -> 2; };
+            amount = switch (material) {
+                case GOLDEN_CARROT -> 16; case EXPERIENCE_BOTTLE, ARROW -> 12;
+                case GOLDEN_APPLE -> 3; case COOKED_BEEF, COOKED_PORKCHOP -> 16;
+                case COBWEB -> 4; case ENDER_PEARL -> 2; default -> 4;
+            };
         } else if (roll < 80) {
-            Material[] pool = {Material.DIAMOND, Material.ENDER_PEARL, Material.EXPERIENCE_BOTTLE, Material.GOLDEN_APPLE};
+            Material[] pool = {Material.DIAMOND, Material.ENDER_PEARL, Material.EXPERIENCE_BOTTLE,
+                Material.GOLDEN_APPLE, Material.BREEZE_ROD, Material.GOLDEN_CARROT};
             material = pool[java.util.concurrent.ThreadLocalRandom.current().nextInt(pool.length)];
-            amount = switch (material) { case DIAMOND -> 8; case ENDER_PEARL -> 4; case EXPERIENCE_BOTTLE -> 16; default -> 4; };
+            amount = switch (material) {
+                case DIAMOND -> 8; case ENDER_PEARL -> 6; case EXPERIENCE_BOTTLE -> 24;
+                case GOLDEN_APPLE -> 5; case BREEZE_ROD -> 8; default -> 32;
+            };
         } else if (roll < 93) {
             Material[] pool = {Material.DIAMOND, Material.NETHERITE_INGOT, Material.ENCHANTED_GOLDEN_APPLE,
-                Material.TOTEM_OF_UNDYING, Material.DIAMOND_CHESTPLATE};
+                Material.TOTEM_OF_UNDYING, Material.DIAMOND_CHESTPLATE, Material.DIAMOND_SWORD,
+                Material.DIAMOND_PICKAXE, Material.GOLDEN_APPLE};
             material = pool[java.util.concurrent.ThreadLocalRandom.current().nextInt(pool.length)];
-            amount = material == Material.DIAMOND ? 12 : 1;
+            amount = material == Material.DIAMOND ? 12 : material == Material.GOLDEN_APPLE ? 12 : 1;
         } else if (roll < 99) {
             Material[] pool = {Material.NETHERITE_INGOT, Material.TOTEM_OF_UNDYING, Material.DIAMOND,
-                Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE};
+                Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE, Material.ENCHANTED_GOLDEN_APPLE,
+                Material.DIAMOND_BLOCK};
             material = pool[java.util.concurrent.ThreadLocalRandom.current().nextInt(pool.length)];
-            amount = material == Material.NETHERITE_INGOT ? 2 : material == Material.DIAMOND ? 16 : 1;
+            amount = material == Material.NETHERITE_INGOT ? 2 : material == Material.DIAMOND ? 16
+                : material == Material.DIAMOND_BLOCK ? 2 : material == Material.TOTEM_OF_UNDYING ? 2 : 1;
         } else {
             Material[] pool = {Material.NETHERITE_INGOT, Material.TOTEM_OF_UNDYING, Material.DIAMOND,
-                Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE};
+                Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE, Material.ENCHANTED_GOLDEN_APPLE};
             material = pool[java.util.concurrent.ThreadLocalRandom.current().nextInt(pool.length)];
-            amount = material == Material.NETHERITE_INGOT ? 4 : material == Material.TOTEM_OF_UNDYING ? 3 : material == Material.DIAMOND ? 32 : 1;
+            amount = material == Material.NETHERITE_INGOT ? 4 : material == Material.TOTEM_OF_UNDYING ? 3
+                : material == Material.DIAMOND ? 32 : material == Material.ENCHANTED_GOLDEN_APPLE ? 8 : 1;
         }
         return List.of(new ItemStack(material, amount));
     }
@@ -539,10 +555,14 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 || type == Material.TOTEM_OF_UNDYING && reward.get(0).getAmount() >= 3
                 || type == Material.DIAMOND && reward.get(0).getAmount() >= 32) return "LEGENDARY";
         if (type == Material.NETHERITE_INGOT && reward.get(0).getAmount() == 2
+                || type == Material.DIAMOND_BLOCK
+                || type == Material.TOTEM_OF_UNDYING && reward.get(0).getAmount() == 2
                 || type == Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE && reward.get(0).getAmount() == 1) return "EPIC";
         if (type == Material.ENCHANTED_GOLDEN_APPLE || type == Material.DIAMOND_CHESTPLATE
+                || type == Material.DIAMOND_SWORD || type == Material.DIAMOND_PICKAXE
                 || type == Material.TOTEM_OF_UNDYING || type == Material.NETHERITE_INGOT
-                || type == Material.DIAMOND && reward.get(0).getAmount() == 12) return "RARE";
+                || type == Material.DIAMOND && reward.get(0).getAmount() == 12
+                || type == Material.GOLDEN_APPLE && reward.get(0).getAmount() == 12) return "RARE";
         if (type == Material.DIAMOND || type == Material.ENDER_PEARL || type == Material.EXPERIENCE_BOTTLE) return "UNCOMMON";
         return "COMMON";
     }
@@ -915,7 +935,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
 
     private void openKitsMenu(Player player) {
         Inventory menu = Bukkit.createInventory(null, 54, Component.text(KIT_MENU_TITLE));
-        int[] slots = {20, 22, 24, 26};
+        int[] slots = {19, 21, 23, 25};
         Material[] icons = {
             Material.DIAMOND_CHESTPLATE,
             Material.DIAMOND_SWORD,
@@ -1278,7 +1298,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         if (!(event.getWhoClicked() instanceof Player player)) return;
         if (event.getClickedInventory() == null || event.getClickedInventory() != event.getView().getTopInventory()) return;
 
-        int[] slots = {20, 22, 24, 26};
+        int[] slots = {19, 21, 23, 25};
         int index = -1;
         for (int i = 0; i < slots.length; i++) {
             if (slots[i] == event.getSlot()) { index = i; break; }
@@ -2004,11 +2024,14 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     public void onChat(AsyncChatEvent event) {
         Component tag = tags.get(event.getPlayer().getUniqueId());
         String ignRaw = rawIgnColors.get(event.getPlayer().getUniqueId());
-        if (tag != null || ignRaw != null) {
+        String rank = displayedRank(event.getPlayer());
+        String rankMarkup = rank == null ? null : rankTag(rank);
+        if (tag != null || ignRaw != null || rankMarkup != null) {
             Component ign = ignRaw == null ? event.getPlayer().displayName() : mini.deserialize(ignRaw);
             event.renderer((source, sourceDisplayName, message, viewer) -> {
                 Component name = ignRaw == null ? sourceDisplayName : ign;
                 Component line = Component.empty();
+                if (rankMarkup != null) line = line.append(mini.deserialize(rankMarkup)).append(Component.space());
                 if (tag != null) line = line.append(tag).append(Component.space());
                 return line.append(name).append(Component.text(": ")).append(message);
             });
