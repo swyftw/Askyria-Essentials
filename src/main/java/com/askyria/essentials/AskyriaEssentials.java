@@ -1624,6 +1624,13 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         }
     }
 
+    @EventHandler(ignoreCancelled = true)
+    public void onSpawnEntityInteract(org.bukkit.event.player.PlayerInteractEntityEvent event) {
+        if (!event.getPlayer().isOp() && isInSpawnProtection(event.getPlayer().getLocation())) {
+            event.setCancelled(true);
+        }
+    }
+
     @EventHandler
     public void onSpawnEntityExplosion(EntityExplodeEvent event) {
         // Filter affected blocks individually so TNT cannot damage protected blocks,
@@ -2149,7 +2156,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                     sender.sendMessage(Component.text("Staff commands: /zones setspawn, /zones outline, /zones reload"));
                     return true;
                 }
-                if (!hasStaffRank(sender instanceof Player p ? p : null) && !sender.isOp()) {
+                if (!(sender.isOp() || (sender instanceof Player p && hasStaffRank(p)))) {
                     sender.sendMessage(Component.text("You need a staff rank to edit zones.", net.kyori.adventure.text.format.NamedTextColor.RED));
                     return true;
                 }
