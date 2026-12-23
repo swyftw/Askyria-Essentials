@@ -152,10 +152,10 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         if (configuredRedWidth == 20 || configuredRedWidth == 50) {
             getConfig().set("spawn-red-zone-width", 75);
         }
-        // Expand the GREEN PvP ring to a 100-block buffer beyond RED on every side.
+        // Set the GREEN PvP ring to a slightly smaller 75-block buffer beyond RED.
         int configuredGreenBuffer = getConfig().getInt("spawn-green-zone-buffer", 50);
-        if (configuredGreenBuffer == 50) {
-            getConfig().set("spawn-green-zone-buffer", 100);
+        if (configuredGreenBuffer == 50 || configuredGreenBuffer == 100) {
+            getConfig().set("spawn-green-zone-buffer", 75);
         }
         saveConfig();
         long now = System.currentTimeMillis();
@@ -1833,10 +1833,10 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         return isWithinSpawnSquare(location, World.Environment.NORMAL, redWidth);
     }
 
-    // GREEN PvP ring: begins immediately outside RED and extends 100 blocks outward on every side.
+    // GREEN PvP ring: begins immediately outside RED and extends 75 blocks outward on every side.
     private boolean isInGreenZone(Location location) {
         int redWidth = Math.max(1, getConfig().getInt("spawn-red-zone-width", 50));
-        int greenBuffer = Math.max(0, getConfig().getInt("spawn-green-zone-buffer", 100));
+        int greenBuffer = Math.max(0, getConfig().getInt("spawn-green-zone-buffer", 75));
         return isWithinSpawnSquare(location, World.Environment.NORMAL, redWidth + greenBuffer * 2)
             && !isInSpawnProtection(location);
     }
@@ -2509,7 +2509,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             case "zones" -> {
                 if (args.length == 0 || args[0].equalsIgnoreCase("info")) {
                     sender.sendMessage(mini.deserialize("<bold><gradient:#FF3030:#FF7777>RED ZONE</gradient></bold> <white>20 x 20 - no PvP or interactions.</white>"));
-                    sender.sendMessage(mini.deserialize("<bold><gradient:#22C55E:#86EFAC>GREEN ZONE</gradient></bold> <white>50 blocks outward - PvP allowed, building disabled.</white>"));
+                    sender.sendMessage(mini.deserialize("<bold><gradient:#22C55E:#86EFAC>GREEN ZONE</gradient></bold> <white>75 blocks outward - PvP allowed, building disabled.</white>"));
                     sender.sendMessage(Component.text("Outside both zones: normal survival."));
                     sender.sendMessage(Component.text("Boundary particles are always visible."));
                     sender.sendMessage(Component.text("Staff commands: /zones setspawn, /zones outline, /zones reload"));
