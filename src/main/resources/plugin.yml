@@ -6,6 +6,9 @@ depend: [packetevents]
 author: Askyria
 description: Askyria server essentials
 commands:
+  coreroll:
+    description: Start a server-wide CORE ROLL loot event (OP only)
+    usage: /coreroll
   announcement:
     description: Display a full-screen announcement to every online player (OP only)
     usage: /announcement send <message>
