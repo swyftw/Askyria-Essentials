@@ -1568,16 +1568,16 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             && location.getBlockZ() >= minZ && location.getBlockZ() < minZ + width;
     }
 
-    // RED safe zone: exactly 20 x 20 blocks around the world spawn.
+    // RED safe zone: 50 x 50 blocks around the world spawn.
     private boolean isInSpawnProtection(Location location) {
-        int redWidth = Math.max(1, getConfig().getInt("spawn-red-zone-width", 20));
+        int redWidth = Math.max(1, getConfig().getInt("spawn-red-zone-width", 50));
         return isWithinSpawnSquare(location, World.Environment.NORMAL, redWidth);
     }
 
-    // GREEN PvP ring: begins immediately outside RED and extends 50 blocks outward on every side.
+    // GREEN PvP ring: begins immediately outside RED and extends 100 blocks outward on every side.
     private boolean isInGreenZone(Location location) {
-        int redWidth = Math.max(1, getConfig().getInt("spawn-red-zone-width", 20));
-        int greenBuffer = Math.max(0, getConfig().getInt("spawn-green-zone-buffer", 50));
+        int redWidth = Math.max(1, getConfig().getInt("spawn-red-zone-width", 50));
+        int greenBuffer = Math.max(0, getConfig().getInt("spawn-green-zone-buffer", 100));
         return isWithinSpawnSquare(location, World.Environment.NORMAL, redWidth + greenBuffer * 2)
             && !isInSpawnProtection(location);
     }
@@ -1585,7 +1585,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     // Keep a 20 x 20 build-protected square around the Nether world spawn.
     private boolean isInNetherBuildProtection(Location location) {
         return isWithinSpawnSquare(location, World.Environment.NETHER,
-            Math.max(1, getConfig().getInt("spawn-red-zone-width", 20)));
+            Math.max(1, getConfig().getInt("spawn-red-zone-width", 50)));
     }
 
     private void clearPreviousZoneOutlineBlocks() {
@@ -1630,8 +1630,8 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     }
 
     private void drawZoneOutlines() {
-        int redWidth = Math.max(1, getConfig().getInt("spawn-red-zone-width", 20));
-        int greenBuffer = Math.max(0, getConfig().getInt("spawn-green-zone-buffer", 50));
+        int redWidth = Math.max(1, getConfig().getInt("spawn-red-zone-width", 50));
+        int greenBuffer = Math.max(0, getConfig().getInt("spawn-green-zone-buffer", 100));
         clearPreviousZoneOutlineBlocks();
         Set<String> placed = new HashSet<>();
         for (World world : Bukkit.getWorlds()) {
