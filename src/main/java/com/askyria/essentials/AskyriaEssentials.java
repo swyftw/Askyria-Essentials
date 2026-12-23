@@ -478,7 +478,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 net.kyori.adventure.title.Title.Times.times(java.time.Duration.ZERO,
                     java.time.Duration.ofMillis(250), java.time.Duration.ZERO)));
             player.playSound(player.getLocation(), org.bukkit.Sound.UI_BUTTON_CLICK, 0.35f, 0.8f + (ticks[0] * 0.025f));
-            if (ticks[0] >= 60) {
+            if (ticks[0] >= 120) {
                 coreRollAnimating.remove(player.getUniqueId());
                 coreRollPending.put(player.getUniqueId(), reward);
                 long expires = System.currentTimeMillis() + 10_000L;
@@ -497,7 +497,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 }, 200L);
             }
         }, 0L, 2L);
-        Bukkit.getScheduler().runTaskLater(this, () -> { if (!animation.isCancelled()) animation.cancel(); }, 61L);
+        Bukkit.getScheduler().runTaskLater(this, () -> { if (!animation.isCancelled()) animation.cancel(); }, 121L);
     }
 
     private List<ItemStack> chooseCoreRollReward() {
