@@ -296,7 +296,8 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 }
             }
         }, 0L, 5L);
-        zonesTicker = Bukkit.getScheduler().runTaskTimer(this, this::drawZoneOutlines, 1L, 5L);
+        // Continuous, low-overhead build guide: refresh twice per second.
+        zonesTicker = Bukkit.getScheduler().runTaskTimer(this, this::drawZoneOutlines, 1L, 10L);
         tabTicker = Bukkit.getScheduler().runTaskTimer(this, this::updateTabLists, 20L, 100L);
         sidebarTicker = Bukkit.getScheduler().runTaskTimer(this, () -> {
             for (Player online : Bukkit.getOnlinePlayers()) updateSidebar(online);
@@ -1603,7 +1604,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
 
     @EventHandler
     public void onSpawnBlockBreak(BlockBreakEvent event) {
-        if (!event.getPlayer().isOp() && isInBuildProtection(event.getBlock().getLocation())) {
+        if (!event.getPlayer().isOp() && isInPlacementProtection(event.getBlock().getLocation())) {
             event.setCancelled(true);
             denySpawnAction(event.getPlayer());
         }
@@ -1627,7 +1628,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
 
     @EventHandler
     public void onSpawnBucketFill(PlayerBucketFillEvent event) {
-        if (!event.getPlayer().isOp() && isInBuildProtection(event.getBlock().getLocation())) {
+        if (!event.getPlayer().isOp() && isInPlacementProtection(event.getBlock().getLocation())) {
             event.setCancelled(true);
             denySpawnAction(event.getPlayer());
         }
@@ -1635,14 +1636,17 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
 
     @EventHandler(ignoreCancelled = true)
     public void onSpawnInteract(PlayerInteractEvent event) {
-        if (!event.getPlayer().isOp() && isInSpawnProtection(event.getPlayer().getLocation())) {
+        if (!event.getPlayer().isOp() && (isInSpawnProtection(event.getPlayer().getLocation())
+                || (event.getClickedBlock() != null && (isInSpawnProtection(event.getClickedBlock().getLocation())
+                || isInGreenZone(event.getClickedBlock().getLocation()))))) {
             event.setCancelled(true);
         }
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onSpawnEntityInteract(org.bukkit.event.player.PlayerInteractEntityEvent event) {
-        if (!event.getPlayer().isOp() && isInSpawnProtection(event.getPlayer().getLocation())) {
+        if (!event.getPlayer().isOp() && (isInSpawnProtection(event.getPlayer().getLocation())
+                || isInSpawnProtection(event.getRightClicked().getLocation()))) {
             event.setCancelled(true);
         }
     }
@@ -1651,7 +1655,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     public void onSpawnEntityExplosion(EntityExplodeEvent event) {
         // Filter affected blocks individually so TNT cannot damage protected blocks,
         // even when the TNT itself explodes outside the protected radius.
-        event.blockList().removeIf(block -> isInBuildProtection(block.getLocation()));
+        event.blockList().removeIf(block -> isInPlacementProtection(block.getLocation()));
     }
 
     @EventHandler
@@ -2182,9 +2186,14 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                             sender.sendMessage(Component.text("Only players can set the zone centre."));
                             return true;
                         }
+                        if (player.getWorld().getEnvironment() != World.Environment.NORMAL) {
+                            player.sendMessage(Component.text("Set the zone centre from the Overworld, not the Nether or End.",
+                                net.kyori.adventure.text.format.NamedTextColor.RED));
+                            return true;
+                        }
                         Location at = player.getLocation();
                         player.getWorld().setSpawnLocation(at.getBlockX(), at.getBlockY(), at.getBlockZ());
-                        player.sendMessage(Component.text("Zone centre set to your current block. Red and green outlines will update."));
+                        player.sendMessage(Component.text("Overworld spawn and zone centre set to your current block. Red and green outlines will update."));
                         drawZoneOutlines();
                     }
                     case "outline", "show" -> {
