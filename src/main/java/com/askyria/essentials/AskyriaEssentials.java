@@ -29,6 +29,8 @@ import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.Particle;
+import org.bukkit.Color;
 import org.bukkit.World;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -107,6 +109,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     private final Map<UUID, Scoreboard> previousScoreboards = new HashMap<>();
     private BukkitTask sidebarTicker;
     private BukkitTask combatTicker;
+    private BukkitTask zonesTicker;
     private BukkitTask tabTicker;
     private BukkitTask simulatedPlayersTicker;
     private boolean simulatedPlayersEnabled = false;
@@ -284,6 +287,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 }
             }
         }, 0L, 5L);
+        zonesTicker = Bukkit.getScheduler().runTaskTimer(this, this::drawZoneOutlines, 20L, 20L);
         tabTicker = Bukkit.getScheduler().runTaskTimer(this, this::updateTabLists, 20L, 100L);
         sidebarTicker = Bukkit.getScheduler().runTaskTimer(this, () -> {
             for (Player online : Bukkit.getOnlinePlayers()) updateSidebar(online);
@@ -294,6 +298,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     @Override
     public void onDisable() {
         if (combatTicker != null) combatTicker.cancel();
+        if (zonesTicker != null) zonesTicker.cancel();
         for (BukkitTask task : spawnTeleportTasks.values()) task.cancel();
         spawnTeleportTasks.clear();
         if (tabTicker != null) tabTicker.cancel();
@@ -744,18 +749,28 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         player.sendMessage(Component.text("Your active rank is now " + rank + "."));
     }
 
-    private static final String KIT_MENU_TITLE = "Player Kits";
+    private static final String KIT_MENU_TITLE = "CORE SMP KITS";
 
     private void openKitsMenu(Player player) {
-        Inventory menu = Bukkit.createInventory(null, 54, Component.text(KIT_MENU_TITLE));
+        Inventory menu = Bukkit.createInventory(null, 36, Component.text(KIT_MENU_TITLE));
         Material[] icons = {
             Material.DIAMOND,
             Material.ENCHANTED_GOLDEN_APPLE,
             Material.FIREWORK_ROCKET,
             Material.NETHER_STAR
         };
-        int[] slots = {20, 22, 24, 26};
+        int[] slots = {10, 12, 14, 16};
         int[] rarity = {3, 5, 6, 9};
+
+        // Yellow/blue glass frame matching CORE SMP branding.
+        for (int slot = 0; slot < 9; slot++) {
+            menu.setItem(slot, zonePane(slot % 2 == 0 ? Material.YELLOW_STAINED_GLASS_PANE : Material.BLUE_STAINED_GLASS_PANE));
+            menu.setItem(27 + slot, zonePane(slot % 2 == 0 ? Material.BLUE_STAINED_GLASS_PANE : Material.YELLOW_STAINED_GLASS_PANE));
+        }
+        for (int row = 1; row <= 2; row++) {
+            menu.setItem(row * 9, zonePane(Material.BLUE_STAINED_GLASS_PANE));
+            menu.setItem(row * 9 + 8, zonePane(Material.YELLOW_STAINED_GLASS_PANE));
+        }
 
         for (int i = 0; i < KIT_ORDER.size(); i++) {
             String rank = KIT_ORDER.get(i);
@@ -802,16 +817,26 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
 
         ItemStack info = new ItemStack(Material.WRITABLE_BOOK);
         var infoMeta = info.getItemMeta();
-        infoMeta.displayName(mini.deserialize("<bold><gradient:#FFD21F:#258BFF>RANK ACCESS</gradient></bold>"));
+        infoMeta.displayName(mini.deserialize("<bold><gradient:#FFD21F:#258BFF>HOW KITS WORK</gradient></bold>"));
         infoMeta.lore(List.of(
-            Component.text("MVP receives the VIP+ kit.", net.kyori.adventure.text.format.NamedTextColor.GRAY),
-            Component.text("BOOSTER+ receives the normal BOOSTER kit.", net.kyori.adventure.text.format.NamedTextColor.GRAY),
-            Component.text("Kits are claimable once per cooldown.", net.kyori.adventure.text.format.NamedTextColor.GRAY),
-            Component.text("New-player starter food is given automatically.", net.kyori.adventure.text.format.NamedTextColor.GRAY)
+            mini.deserialize("<yellow>MVP</yellow><gray> receives the VIP+ kit.</gray>"),
+            mini.deserialize("<yellow>BOOSTER+</yellow><gray> receives the regular BOOSTER kit.</gray>"),
+            mini.deserialize("<gray>Right-click to preview; left-click to claim.</gray>"),
+            mini.deserialize("<gray>Cooldowns apply separately to each kit.</gray>"),
+            mini.deserialize("<gray>Starter food is given automatically.</gray>")
         ));
         info.setItemMeta(infoMeta);
-        menu.setItem(49, info);
+        menu.setItem(31, info);
         player.openInventory(menu);
+    }
+
+    private ItemStack zonePane(Material material) {
+        ItemStack pane = new ItemStack(material);
+        var meta = pane.getItemMeta();
+        meta.displayName(Component.text(" "));
+        meta.addItemFlags(org.bukkit.inventory.ItemFlag.HIDE_ATTRIBUTES);
+        pane.setItemMeta(meta);
+        return pane;
     }
 
     private static final String KIT_PREVIEW_PREFIX = "CORE KIT PREVIEW: ";
@@ -1042,7 +1067,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         if (!(event.getWhoClicked() instanceof Player player)) return;
         if (event.getClickedInventory() == null || event.getClickedInventory() != event.getView().getTopInventory()) return;
 
-        int[] slots = {20, 22, 24, 26};
+        int[] slots = {10, 12, 14, 16};
         int index = -1;
         for (int i = 0; i < slots.length; i++) {
             if (slots[i] == event.getSlot()) { index = i; break; }
@@ -1485,32 +1510,67 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         }
     }
 
-    private boolean isWithinSpawnSquare(Location location, World.Environment environment, int halfSize) {
+    private boolean isWithinSpawnSquare(Location location, World.Environment environment, int width) {
         if (location == null || location.getWorld() == null
                 || location.getWorld().getEnvironment() != environment) return false;
         Location spawn = location.getWorld().getSpawnLocation();
-        return Math.abs(location.getBlockX() - spawn.getBlockX()) <= halfSize
-            && Math.abs(location.getBlockZ() - spawn.getBlockZ()) <= halfSize;
+        int minX = spawn.getBlockX() - width / 2;
+        int minZ = spawn.getBlockZ() - width / 2;
+        return location.getBlockX() >= minX && location.getBlockX() < minX + width
+            && location.getBlockZ() >= minZ && location.getBlockZ() < minZ + width;
     }
 
-    // RED safe zone: a 35-block square outward from the world spawn.
+    // RED safe zone: exactly 20 x 20 blocks around the world spawn.
     private boolean isInSpawnProtection(Location location) {
-        int redHalfSize = Math.max(0, getConfig().getInt("spawn-protection-half-size", 35));
-        return isWithinSpawnSquare(location, World.Environment.NORMAL, redHalfSize);
+        int redWidth = Math.max(1, getConfig().getInt("spawn-red-zone-width", 20));
+        return isWithinSpawnSquare(location, World.Environment.NORMAL, redWidth);
     }
 
-    // GREEN PvP zone: extends 50 blocks beyond the red square.
+    // GREEN PvP ring: begins immediately outside RED and extends 50 blocks outward on every side.
     private boolean isInGreenZone(Location location) {
-        int redHalfSize = Math.max(0, getConfig().getInt("spawn-protection-half-size", 35));
+        int redWidth = Math.max(1, getConfig().getInt("spawn-red-zone-width", 20));
         int greenBuffer = Math.max(0, getConfig().getInt("spawn-green-zone-buffer", 50));
-        return isWithinSpawnSquare(location, World.Environment.NORMAL, redHalfSize + greenBuffer)
+        return isWithinSpawnSquare(location, World.Environment.NORMAL, redWidth + greenBuffer * 2)
             && !isInSpawnProtection(location);
     }
 
-    // In the Nether, retain the existing block protection around that world's spawn.
+    // Keep a 20 x 20 build-protected square around the Nether world spawn.
     private boolean isInNetherBuildProtection(Location location) {
         return isWithinSpawnSquare(location, World.Environment.NETHER,
-            Math.max(0, getConfig().getInt("spawn-protection-half-size", 35)));
+            Math.max(1, getConfig().getInt("spawn-red-zone-width", 20)));
+    }
+
+    private void drawZoneOutlines() {
+        int redWidth = Math.max(1, getConfig().getInt("spawn-red-zone-width", 20));
+        int greenBuffer = Math.max(0, getConfig().getInt("spawn-green-zone-buffer", 50));
+        for (World world : Bukkit.getWorlds()) {
+            if (world.getEnvironment() != World.Environment.NORMAL) continue;
+            Location spawn = world.getSpawnLocation();
+            int y = spawn.getBlockY();
+            int redMinX = spawn.getBlockX() - redWidth / 2;
+            int redMinZ = spawn.getBlockZ() - redWidth / 2;
+            drawSquareOutline(world, redMinX, redMinZ, redWidth, y, Color.RED);
+            int outerWidth = redWidth + greenBuffer * 2;
+            int greenMinX = spawn.getBlockX() - outerWidth / 2;
+            int greenMinZ = spawn.getBlockZ() - outerWidth / 2;
+            drawSquareOutline(world, greenMinX, greenMinZ, outerWidth, y, Color.LIME);
+        }
+    }
+
+    private void drawSquareOutline(World world, int minX, int minZ, int width, int y, Color color) {
+        if (width <= 0) return;
+        Particle.DustOptions dust = new Particle.DustOptions(color, 1.25f);
+        int maxX = minX + width - 1;
+        int maxZ = minZ + width - 1;
+        double particleY = y + 0.15;
+        for (int offset = 0; offset < width; offset++) {
+            double x1 = minX + offset + 0.5;
+            double z1 = minZ + offset + 0.5;
+            world.spawnParticle(Particle.DUST, x1, particleY, minZ + 0.5, 1, 0, 0, 0, 0, dust);
+            world.spawnParticle(Particle.DUST, x1, particleY, maxZ + 0.5, 1, 0, 0, 0, 0, dust);
+            world.spawnParticle(Particle.DUST, minX + 0.5, particleY, z1, 1, 0, 0, 0, 0, dust);
+            world.spawnParticle(Particle.DUST, maxX + 0.5, particleY, z1, 1, 0, 0, 0, 0, dust);
+        }
     }
 
     private boolean isInBuildProtection(Location location) {
@@ -1554,6 +1614,13 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         if (!event.getPlayer().isOp() && isInBuildProtection(event.getBlock().getLocation())) {
             event.setCancelled(true);
             denySpawnAction(event.getPlayer());
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onSpawnInteract(PlayerInteractEvent event) {
+        if (!event.getPlayer().isOp() && isInSpawnProtection(event.getPlayer().getLocation())) {
+            event.setCancelled(true);
         }
     }
 
@@ -2073,6 +2140,42 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 sender.sendMessage(Component.text("Usage: /rank give <player> <rank> | /rank remove <player> <rank> | /rank choose | /rank list [player|all]"));
                 return true;
             }
+            case "zones" -> {
+                if (args.length == 0 || args[0].equalsIgnoreCase("info")) {
+                    sender.sendMessage(mini.deserialize("<bold><gradient:#FF3030:#FF7777>RED ZONE</gradient></bold> <white>20 x 20 - no PvP or interactions.</white>"));
+                    sender.sendMessage(mini.deserialize("<bold><gradient:#22C55E:#86EFAC>GREEN ZONE</gradient></bold> <white>50 blocks outward - PvP allowed, building disabled.</white>"));
+                    sender.sendMessage(Component.text("Outside both zones: normal survival."));
+                    sender.sendMessage(Component.text("Boundary particles are always visible."));
+                    sender.sendMessage(Component.text("Staff commands: /zones setspawn, /zones outline, /zones reload"));
+                    return true;
+                }
+                if (!hasStaffRank(sender instanceof Player p ? p : null) && !sender.isOp()) {
+                    sender.sendMessage(Component.text("You need a staff rank to edit zones.", net.kyori.adventure.text.format.NamedTextColor.RED));
+                    return true;
+                }
+                switch (args[0].toLowerCase(java.util.Locale.ROOT)) {
+                    case "setspawn" -> {
+                        if (!(sender instanceof Player player)) {
+                            sender.sendMessage(Component.text("Only players can set the zone centre."));
+                            return true;
+                        }
+                        Location at = player.getLocation();
+                        player.getWorld().setSpawnLocation(at.getBlockX(), at.getBlockY(), at.getBlockZ());
+                        player.sendMessage(Component.text("Zone centre set to your current block. Red and green outlines will update."));
+                        drawZoneOutlines();
+                    }
+                    case "outline", "show" -> {
+                        drawZoneOutlines();
+                        sender.sendMessage(Component.text("Red and green zone outlines refreshed. They remain visible automatically."));
+                    }
+                    case "reload" -> {
+                        reloadConfig();
+                        sender.sendMessage(Component.text("Zone settings reloaded."));
+                    }
+                    default -> sender.sendMessage(Component.text("Usage: /zones [info|setspawn|outline|reload]"));
+                }
+                return true;
+            }
             case "kits" -> {
                 if (!(sender instanceof Player player)) {
                     sender.sendMessage(Component.text("Only players can open the kits menu."));
@@ -2483,6 +2586,14 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             return suggestions;
         }
 
+        if (command.getName().equalsIgnoreCase("zones")) {
+            if (args.length == 1) {
+                for (String action : List.of("info", "setspawn", "outline", "reload")) {
+                    if (action.startsWith(args[0].toLowerCase(java.util.Locale.ROOT))) suggestions.add(action);
+                }
+            }
+            return suggestions;
+        }
         if (command.getName().equalsIgnoreCase("rank")) {
             if (args.length == 1) {
                 List<String> actions = sender instanceof Player p && hasStaffRank(p)
