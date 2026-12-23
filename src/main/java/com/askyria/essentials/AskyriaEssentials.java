@@ -118,6 +118,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     private final Map<String, List<TextureProperty>> simulatedPlayerSkins = new HashMap<>();
     private volatile List<List<TextureProperty>> randomSkinPool = List.of();
     private PacketListenerAbstract fakePlayerPacketListener;
+    private boolean packetEventsReady = false;
     private volatile List<String> statusPlayerNames = List.of();
     private volatile int statusOnlineCount = 0;
     // Skins used by simulated TAB player entries.
@@ -211,33 +212,43 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             }
         }
         Bukkit.getScheduler().runTask(this, this::cleanupRetiredFeatureData);
-        fakePlayerPacketListener = new PacketListenerAbstract(PacketListenerPriority.NORMAL) {
-            @Override
-            public void onPacketSend(com.github.retrooper.packetevents.event.PacketSendEvent event) {
-                if (event.getPacketType() != PacketType.Status.Server.RESPONSE) return;
-                WrapperStatusServerResponse wrapper = new WrapperStatusServerResponse(event);
-                JsonObject response = wrapper.getComponent();
-                JsonObject players = response.has("players") && response.get("players").isJsonObject()
-                    ? response.getAsJsonObject("players") : new JsonObject();
-                players.addProperty("max", Bukkit.getMaxPlayers());
-                players.addProperty("online", statusOnlineCount);
-                JsonArray sample = new JsonArray();
-                int added = 0;
-                for (String name : statusPlayerNames) {
-                    if (added >= 12) break;
-                    JsonObject profile = new JsonObject();
-                    profile.addProperty("name", name);
-                    profile.addProperty("id", fakeProfileId(name).toString());
-                    sample.add(profile);
-                    added++;
+        // PacketEvents is used only for simulated player entries and the server-list sample.
+        // Never let an optional packet integration failure prevent the entire essentials
+        // plugin (including the real TAB list, ranks, zones and commands) from enabling.
+        try {
+            fakePlayerPacketListener = new PacketListenerAbstract(PacketListenerPriority.NORMAL) {
+                @Override
+                public void onPacketSend(com.github.retrooper.packetevents.event.PacketSendEvent event) {
+                    if (event.getPacketType() != PacketType.Status.Server.RESPONSE) return;
+                    WrapperStatusServerResponse wrapper = new WrapperStatusServerResponse(event);
+                    JsonObject response = wrapper.getComponent();
+                    JsonObject players = response.has("players") && response.get("players").isJsonObject()
+                        ? response.getAsJsonObject("players") : new JsonObject();
+                    players.addProperty("max", Bukkit.getMaxPlayers());
+                    players.addProperty("online", statusOnlineCount);
+                    JsonArray sample = new JsonArray();
+                    int added = 0;
+                    for (String name : statusPlayerNames) {
+                        if (added >= 12) break;
+                        JsonObject profile = new JsonObject();
+                        profile.addProperty("name", name);
+                        profile.addProperty("id", fakeProfileId(name).toString());
+                        sample.add(profile);
+                        added++;
+                    }
+                    players.add("sample", sample);
+                    response.add("players", players);
+                    wrapper.setComponent(response);
+                    event.setLastUsedWrapper(wrapper);
                 }
-                players.add("sample", sample);
-                response.add("players", players);
-                wrapper.setComponent(response);
-                event.setLastUsedWrapper(wrapper);
-            }
-        };
-        PacketEvents.getAPI().getEventManager().registerListener(fakePlayerPacketListener);
+            };
+            PacketEvents.getAPI().getEventManager().registerListener(fakePlayerPacketListener);
+            packetEventsReady = true;
+        } catch (Throwable error) {
+            fakePlayerPacketListener = null;
+            packetEventsReady = false;
+            getLogger().severe("PacketEvents integration unavailable; continuing with real player TAB entries only: " + error.getMessage());
+        }
         loadRandomSkinPool();
         OrbitalManager orbitalManager = new OrbitalManager(this);
         Bukkit.getPluginManager().registerEvents(orbitalManager, this);
@@ -308,8 +319,12 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         sidebarBoards.clear();
         previousScoreboards.clear();
         if (simulatedPlayersTicker != null) simulatedPlayersTicker.cancel();
-        if (fakePlayerPacketListener != null) {
-            PacketEvents.getAPI().getEventManager().unregisterListener(fakePlayerPacketListener);
+        if (fakePlayerPacketListener != null && packetEventsReady) {
+            try {
+                PacketEvents.getAPI().getEventManager().unregisterListener(fakePlayerPacketListener);
+            } catch (Throwable error) {
+                getLogger().warning("Could not unregister PacketEvents listener cleanly: " + error.getMessage());
+            }
         }
         saveProtectionData();
         saveCombatFriendData();
@@ -1365,6 +1380,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     }
 
     private void sendFakeEntries(Player viewer, List<String> names) {
+        if (!packetEventsReady) return;
         Set<UUID> previous = sentFakeEntries.getOrDefault(viewer.getUniqueId(), Set.of());
         Set<UUID> current = new HashSet<>();
         List<WrapperPlayServerPlayerInfoUpdate.PlayerInfo> additions = new ArrayList<>();
