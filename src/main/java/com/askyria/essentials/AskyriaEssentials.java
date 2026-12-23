@@ -304,8 +304,6 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                         actionParts.add(mini.deserialize("<red><bold>🔴 SAFE ZONE</bold></red> <dark_gray>•</dark_gray> <gray>PVP OFF</gray>"));
                     } else if (isInGreenZone(player.getLocation())) {
                         actionParts.add(mini.deserialize("<green><bold>🟢 PVP ZONE</bold></green> <dark_gray>•</dark_gray> <gray>BUILD OFF</gray>"));
-                    } else {
-                        actionParts.add(mini.deserialize("<gradient:#FFD21F:#258BFF><bold>✦ SURVIVAL</bold></gradient>"));
                     }
                 }
 
