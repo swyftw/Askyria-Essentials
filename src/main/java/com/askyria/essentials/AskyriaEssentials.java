@@ -141,6 +141,12 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         Bukkit.removeRecipe(new org.bukkit.NamespacedKey(this, "god_mace"));
         Bukkit.removeRecipe(new org.bukkit.NamespacedKey(this, "god_spear_recipe"));
         saveDefaultConfig();
+        // Migrate the previous default red-zone sizes to the newly requested 75 x 75 area.
+        int configuredRedWidth = getConfig().getInt("spawn-red-zone-width", 50);
+        if (configuredRedWidth == 20 || configuredRedWidth == 50) {
+            getConfig().set("spawn-red-zone-width", 75);
+            saveConfig();
+        }
         long now = System.currentTimeMillis();
         if (getConfig().isConfigurationSection("protected-players")) {
             for (String key : getConfig().getConfigurationSection("protected-players").getKeys(false)) {
@@ -1568,7 +1574,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             && location.getBlockZ() >= minZ && location.getBlockZ() < minZ + width;
     }
 
-    // RED safe zone: 50 x 50 blocks around the world spawn.
+    // RED safe zone: 75 x 75 blocks around the world spawn.
     private boolean isInSpawnProtection(Location location) {
         int redWidth = Math.max(1, getConfig().getInt("spawn-red-zone-width", 50));
         return isWithinSpawnSquare(location, World.Environment.NORMAL, redWidth);
