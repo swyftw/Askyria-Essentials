@@ -6,6 +6,7 @@ depend: [packetevents]
 author: Askyria
 description: Askyria server essentials
 commands:
+  # Manually triggered, server-wide loot roll event.
   coreroll:
     description: Start a server-wide CORE ROLL loot event (OP only)
     usage: /coreroll
