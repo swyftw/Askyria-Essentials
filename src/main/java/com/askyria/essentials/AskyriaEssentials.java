@@ -1087,7 +1087,12 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         preview.setItem(4, heading);
         for (int slot = 45; slot < 54; slot++) preview.setItem(slot, zonePane(
             slot % 2 == 0 ? Material.BLUE_STAINED_GLASS_PANE : Material.YELLOW_STAINED_GLASS_PANE));
-        int[] displaySlots = {10,11,12,13,14,15,16,19,20,21,22,23,24,25,28,29,30,31,32,33,34,37,38,39,40,41,42,43};
+        int[] displaySlots = {
+            9,10,11,12,13,14,15,16,17,
+            18,19,20,21,22,23,24,25,26,
+            27,28,29,30,31,32,33,34,35,
+            36,37,38,39,40,41,42,43,44
+        };
         for (int i = 0; i < contents.size() && i < displaySlots.length; i++) {
             preview.setItem(displaySlots[i], contents.get(i).clone());
         }
@@ -1311,7 +1316,57 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 addTopTierSupplies(items);
             }
         }
+        // Every kit is a complete 36-slot inventory loadout. Higher tiers receive
+        // stronger gear and better quantities; VIP is deliberately above Booster.
+        fillKitSlots(items, rank);
         return items;
+    }
+
+    private void fillKitSlots(List<ItemStack> items, String rank) {
+        List<ItemStack> extras = new ArrayList<>();
+        switch (rank) {
+            case "STARTER" -> {
+                extras.add(new ItemStack(Material.COOKED_BEEF, 16));
+                extras.add(new ItemStack(Material.TORCH, 32));
+                extras.add(new ItemStack(Material.COBBLESTONE, 64));
+                extras.add(new ItemStack(Material.OAK_LOG, 32));
+                extras.add(new ItemStack(Material.ARROW, 16));
+                extras.add(new ItemStack(Material.BREAD, 16));
+            }
+            case "BOOSTER" -> {
+                extras.add(new ItemStack(Material.GOLDEN_APPLE, 8));
+                extras.add(new ItemStack(Material.ENDER_PEARL, 16));
+                extras.add(new ItemStack(Material.COBWEB, 8));
+                extras.add(new ItemStack(Material.BREEZE_ROD, 8));
+                extras.add(new ItemStack(Material.ARROW, 32));
+                extras.add(new ItemStack(Material.GOLDEN_CARROT, 24));
+            }
+            case "VIP" -> {
+                extras.add(new ItemStack(Material.GOLDEN_APPLE, 16));
+                extras.add(new ItemStack(Material.ENDER_PEARL, 32));
+                extras.add(new ItemStack(Material.COBWEB, 16));
+                extras.add(new ItemStack(Material.BREEZE_ROD, 16));
+                extras.add(new ItemStack(Material.ARROW, 64));
+                extras.add(new ItemStack(Material.GOLDEN_CARROT, 48));
+                extras.add(new ItemStack(Material.EXPERIENCE_BOTTLE, 32));
+                extras.add(new ItemStack(Material.TOTEM_OF_UNDYING, 1));
+            }
+            default -> {
+                extras.add(new ItemStack(Material.GOLDEN_APPLE, 32));
+                extras.add(new ItemStack(Material.ENDER_PEARL, 64));
+                extras.add(new ItemStack(Material.COBWEB, 32));
+                extras.add(new ItemStack(Material.BREEZE_ROD, 32));
+                extras.add(new ItemStack(Material.ARROW, 64));
+                extras.add(new ItemStack(Material.GOLDEN_CARROT, 64));
+                extras.add(new ItemStack(Material.EXPERIENCE_BOTTLE, 64));
+                extras.add(new ItemStack(Material.OBSIDIAN, 32));
+            }
+        }
+        int index = 0;
+        while (items.size() < 36 && !extras.isEmpty()) {
+            items.add(extras.get(index % extras.size()).clone());
+            index++;
+        }
     }
 
     @EventHandler
