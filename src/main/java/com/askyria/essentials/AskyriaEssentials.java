@@ -269,12 +269,12 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                     if (combatSeconds <= 0) {
                         combatUntil.remove(player.getUniqueId());
                         player.showTitle(net.kyori.adventure.title.Title.title(
-                            mini.deserialize("<gradient:#14532D:#4ADE80>YOU ARE NO LONGER IN COMBAT!</gradient>").decorate(net.kyori.adventure.text.format.TextDecoration.BOLD),
-                            Component.text("You are safe to leave.", net.kyori.adventure.text.format.NamedTextColor.GREEN).decorate(net.kyori.adventure.text.format.TextDecoration.BOLD),
+                            Component.empty(),
+                            mini.deserialize("<gradient:#14532D:#4ADE80><bold>NOT IN COMBAT</bold></gradient>"),
                             net.kyori.adventure.title.Title.Times.times(
-                                java.time.Duration.ofMillis(250),
-                                java.time.Duration.ofSeconds(2),
-                                java.time.Duration.ofMillis(500)
+                                java.time.Duration.ofMillis(150),
+                                java.time.Duration.ofMillis(1200),
+                                java.time.Duration.ofMillis(250)
                             )
                         ));
                     } else {
@@ -1811,17 +1811,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         Long previousExpiry = combatUntil.get(player.getUniqueId());
         boolean newlyTagged = previousExpiry == null || previousExpiry <= now;
         combatUntil.put(player.getUniqueId(), now + 30_000L);
-        if (newlyTagged) {
-            player.showTitle(net.kyori.adventure.title.Title.title(
-                mini.deserialize("<gradient:#650000:#FF3030><bold>YOU ARE IN COMBAT!</bold></gradient>"),
-                mini.deserialize("<dark_red><bold>Do not log out</bold></dark_red>"),
-                net.kyori.adventure.title.Title.Times.times(
-                    java.time.Duration.ofMillis(250),
-                    java.time.Duration.ofSeconds(2),
-                    java.time.Duration.ofMillis(500)
-                )
-            ));
-        }
+        // Keep the live combat timer in the actionbar; no oversized tag notification.
     }
 
     @EventHandler
