@@ -1811,7 +1811,8 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         rawTags.put(id, boldRaw);
         getConfig().set("player-tags." + id, boldRaw);
         tags.put(id, mini.deserialize(boldRaw));
-        applyTagToOnlinePlayer(id, raw);
+        // Keep the square brackets and bold formatting when applying the tag to TAB/chat.
+        applyTagToOnlinePlayer(id, boldRaw);
         saveConfig();
         updateTabLists();
     }
@@ -3267,13 +3268,22 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 ? getConfig().getString("ign-colors." + id, "<#22C55E>" + player.getName() + "</#22C55E>")
                 : getConfig().getString("chat-colors." + id, "<#22C55E>" + player.getName() + "</#22C55E>");
             pm.displayName(mini.deserialize("<yellow><bold>LIVE PREVIEW</bold></yellow>"));
+            String previewName = getConfig().getString("ign-colors." + id,
+                "<#FFFFFF>" + player.getName() + "</#FFFFFF>");
+            String previewChat = getConfig().getString("chat-colors." + id,
+                "<#22C55E>Wow, so cool!</#22C55E>");
+            Component previewLine = shop.equals("namecolors")
+                ? mini.deserialize(previewName.replace("PlayerName", player.getName()))
+                    .append(mini.deserialize(" <gray>» </gray><white>Wow, so cool!</white>"))
+                : mini.deserialize("<white>" + player.getName() + "</white><gray>: </gray>")
+                    .append(mini.deserialize(previewChat.replace("PlayerName", "Wow, so cool!")));
             pm.lore(List.of(
                 mini.deserialize("<gray>Example display:</gray>"),
-                mini.deserialize("<white>" + player.getName() + "</white> <gray>» </gray><green>Wow, so cool!</green>"),
+                previewLine,
                 mini.deserialize(shop.equals("namecolors")
                     ? "<gray>Changes your name in TAB and overhead displays.</gray>"
-                    : "<gray>Changes only your name colour in chat.</gray>"),
-                mini.deserialize("<dark_gray>Selected style is shown on your player name.</dark_gray>")
+                    : "<gray>Changes the message text colour in chat.</gray>"),
+                mini.deserialize("<dark_gray>Preview uses your currently equipped style.</dark_gray>")
             ));
             preview.setItemMeta(pm);
             inv.setItem(40, preview);
