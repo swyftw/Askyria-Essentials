@@ -3145,44 +3145,133 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     private String cosmeticOwnedPath(String shop, UUID id) { return cosmeticConfigPath(shop,id)+".owned"; }
     private String cosmeticSelectedPath(String shop, UUID id) { return cosmeticConfigPath(shop,id)+".selected"; }
 
+    private static final String COSMETIC_CATEGORY_ACTION = "COSMETIC_CATEGORY:";
+    private static final String COSMETIC_BACK_ACTION = "COSMETIC_BACK";
+
+    // Categories remain browsable while locked. Buying the first item permanently unlocks that category.
     private void openCosmeticMenu(Player player, String shop) {
-        String title = shop.equals("tags") ? "DSMP Tags" : shop.equals("namecolors") ? "DSMP Name Colours" : "DSMP Chat Colours";
+        String title = shop.equals("tags") ? "DSMP Tags Categories"
+            : shop.equals("namecolors") ? "DSMP Name Colour Categories" : "DSMP Chat Colour Categories";
         Inventory inv = Bukkit.createInventory(null, 54, Component.text(title));
-        Material[] frame = {Material.YELLOW_STAINED_GLASS_PANE,Material.BLUE_STAINED_GLASS_PANE};
-        for (int x=0;x<9;x++) { inv.setItem(x, cosmeticPane(frame[x%2])); inv.setItem(45+x, cosmeticPane(frame[(x+1)%2])); }
-        for (int row=1;row<5;row++) { inv.setItem(row*9,cosmeticPane(Material.BLUE_STAINED_GLASS_PANE)); inv.setItem(row*9+8,cosmeticPane(Material.YELLOW_STAINED_GLASS_PANE)); }
-        ItemStack header=new ItemStack(Material.NETHER_STAR);
-        var hm=header.getItemMeta();
-        hm.displayName(mini.deserialize("<bold><gradient:#FACC15:#3B82F6>✦ "+(shop.equals("tags")?"TAG COLLECTION":shop.equals("namecolors")?"NAME COLOURS":"CHAT COLOURS")+" ✦</gradient></bold>"));
-        hm.lore(List.of(mini.deserialize("<gray>Diamonds unlock permanent cosmetics.</gray>"),mini.deserialize("<yellow>Click to buy or equip</yellow> <dark_gray>•</dark_gray> <aqua>Custom designs are store-only</aqua>")));
-        header.setItemMeta(hm); inv.setItem(4,header);
-        UUID id=player.getUniqueId();
-        List<CosmeticOption> options=cosmeticOptions(shop);
-        int[] slots={10,11,12,13,14,15,16,19,20,21,22,23,24,25,28,29,30,31,32,33,34};
-        int idx=0;
-        for (CosmeticOption option:options) {
-            if (idx>=slots.length) break;
-            boolean owned=getConfig().getStringList(cosmeticOwnedPath(shop,id)).contains(option.id());
-            boolean selected=option.id().equals(getConfig().getString(cosmeticSelectedPath(shop,id),""));
-            ItemStack item=new ItemStack(option.icon());
-            var meta=item.getItemMeta();
-            String preview=shop.equals("tags")?option.raw():option.raw().replace("PlayerName",player.getName());
-            meta.displayName(mini.deserialize(preview));
-            List<Component> lore=new ArrayList<>();
-            lore.add(mini.deserialize("<gray>"+option.category()+"</gray>"));
-            lore.add(mini.deserialize(owned?"<green>UNLOCKED</green>":"<yellow>Price: "+option.price()+" diamonds</yellow>"));
-            lore.add(mini.deserialize(selected?"<aqua>✓ EQUIPPED</aqua>":owned?"<yellow>Click to equip</yellow>":"<gray>Click to purchase</gray>"));
-            lore.add(Component.text(COSMETIC_ACTION+option.id(),net.kyori.adventure.text.format.NamedTextColor.BLACK));
-            meta.lore(lore); meta.addItemFlags(org.bukkit.inventory.ItemFlag.HIDE_ATTRIBUTES); item.setItemMeta(meta);
-            inv.setItem(slots[idx++],item);
+        fillCosmeticFrame(inv);
+        ItemStack header = new ItemStack(Material.NETHER_STAR);
+        var hm = header.getItemMeta();
+        hm.displayName(mini.deserialize("<bold><gradient:#FACC15:#3B82F6>✦ "
+            + (shop.equals("tags") ? "TAG COLLECTION" : shop.equals("namecolors") ? "NAME COLOURS" : "CHAT COLOURS")
+            + " ✦</gradient></bold>"));
+        hm.lore(List.of(
+            mini.deserialize("<gray>Every category starts locked.</gray>"),
+            mini.deserialize("<yellow>Buy one cosmetic in a category to unlock it permanently.</yellow>"),
+            mini.deserialize("<aqua>Click any category to browse its items.</aqua>")
+        ));
+        header.setItemMeta(hm);
+        inv.setItem(4, header);
+
+        UUID id = player.getUniqueId();
+        java.util.LinkedHashMap<String, List<CosmeticOption>> groups = new java.util.LinkedHashMap<>();
+        for (CosmeticOption option : cosmeticOptions(shop)) groups.computeIfAbsent(option.category(), ignored -> new ArrayList<>()).add(option);
+        int[] slots = {10,11,12,13,14,15,16,19,20,21,22,23,24,25,28,29,30,31,32,33,34};
+        int index = 0;
+        for (Map.Entry<String, List<CosmeticOption>> entry : groups.entrySet()) {
+            if (index >= slots.length) break;
+            String category = entry.getKey();
+            List<String> owned = getConfig().getStringList(cosmeticOwnedPath(shop, id));
+            long ownedCount = entry.getValue().stream().filter(o -> owned.contains(o.id())).count();
+            boolean unlocked = ownedCount > 0;
+            Material icon = shop.equals("tags") ? entry.getValue().get(0).icon()
+                : category.equals("SOLID") ? Material.LEATHER_CHESTPLATE
+                : category.equals("2-COLOUR FADE") ? Material.FIREWORK_STAR : Material.NETHER_STAR;
+            ItemStack item = new ItemStack(unlocked ? icon : Material.GRAY_DYE);
+            var meta = item.getItemMeta();
+            meta.displayName(mini.deserialize((unlocked ? "<green>✓ " : "<red>🔒 ") + "<bold>" + category + "</bold>"));
+            meta.lore(List.of(
+                mini.deserialize(unlocked ? "<green>CATEGORY UNLOCKED</green>" : "<red>CATEGORY LOCKED</red>"),
+                mini.deserialize("<gray>Cosmetics owned: " + ownedCount + "/" + entry.getValue().size() + "</gray>"),
+                mini.deserialize("<yellow>Buy any one item to unlock permanently.</yellow>"),
+                mini.deserialize("<aqua>Click to browse</aqua>"),
+                Component.text(COSMETIC_CATEGORY_ACTION + category, NamedTextColor.BLACK)
+            ));
+            item.setItemMeta(meta);
+            inv.setItem(slots[index++], item);
         }
-        ItemStack custom=new ItemStack(Material.EMERALD);
-        var cm=custom.getItemMeta();
-        cm.displayName(mini.deserialize("<gradient:#FACC15:#3B82F6><bold>✦ CUSTOM "+(shop.equals("tags")?"TAG":shop.equals("namecolors")?"NAME COLOUR":"CHAT COLOUR")+" ✦</bold></gradient>"));
-        cm.lore(List.of(mini.deserialize("<gray>Made-to-order cosmetic</gray>"),mini.deserialize("<yellow>Real-money store purchase</yellow>"),mini.deserialize("<gray>Staff approval/fulfilment required.</gray>"),Component.text(COSMETIC_ACTION+"custom",net.kyori.adventure.text.format.NamedTextColor.BLACK)));
-        custom.setItemMeta(cm); inv.setItem(40,custom);
-        ItemStack close=new ItemStack(Material.BARRIER); var cl=close.getItemMeta(); cl.displayName(mini.deserialize("<red>Close</red>")); close.setItemMeta(cl); inv.setItem(49,close);
+        ItemStack custom = new ItemStack(Material.EMERALD);
+        var cm = custom.getItemMeta();
+        cm.displayName(mini.deserialize("<gradient:#FACC15:#3B82F6><bold>✦ CUSTOM COSMETIC ✦</bold></gradient>"));
+        cm.lore(List.of(
+            mini.deserialize("<gray>Made-to-order cosmetic</gray>"),
+            mini.deserialize("<yellow>Real-money store purchase</yellow>"),
+            mini.deserialize("<gray>Staff approval/fulfilment required.</gray>"),
+            Component.text(COSMETIC_ACTION + "custom", NamedTextColor.BLACK)
+        ));
+        custom.setItemMeta(cm);
+        inv.setItem(40, custom);
+        setCosmeticClose(inv);
         player.openInventory(inv);
+    }
+
+    private void openCosmeticCategoryMenu(Player player, String shop, String category) {
+        String title = shop.equals("tags") ? "DSMP Tags"
+            : shop.equals("namecolors") ? "DSMP Name Colours" : "DSMP Chat Colours";
+        Inventory inv = Bukkit.createInventory(null, 54, Component.text(title));
+        fillCosmeticFrame(inv);
+        ItemStack header = new ItemStack(Material.NETHER_STAR);
+        var hm = header.getItemMeta();
+        hm.displayName(mini.deserialize("<bold><gradient:#FACC15:#3B82F6>✦ " + category + " ✦</gradient></bold>"));
+        hm.lore(List.of(mini.deserialize("<gray>Buy any one item here to unlock this category permanently.</gray>")));
+        header.setItemMeta(hm);
+        inv.setItem(4, header);
+
+        UUID id = player.getUniqueId();
+        List<String> owned = getConfig().getStringList(cosmeticOwnedPath(shop, id));
+        List<CosmeticOption> options = cosmeticOptions(shop).stream().filter(o -> o.category().equals(category)).toList();
+        int[] slots = {10,11,12,13,14,15,16,19,20,21,22,23,24,25,28,29,30,31,32,33,34};
+        int index = 0;
+        for (CosmeticOption option : options) {
+            if (index >= slots.length) break;
+            boolean isOwned = owned.contains(option.id());
+            boolean selected = option.id().equals(getConfig().getString(cosmeticSelectedPath(shop, id), ""));
+            ItemStack item = new ItemStack(option.icon());
+            var meta = item.getItemMeta();
+            String preview = shop.equals("tags") ? option.raw() : option.raw().replace("PlayerName", player.getName());
+            meta.displayName(mini.deserialize(preview));
+            List<Component> lore = new ArrayList<>();
+            lore.add(mini.deserialize("<gray>" + option.category() + "</gray>"));
+            lore.add(mini.deserialize(isOwned ? "<green>OWNED</green>" : "<yellow>Price: " + option.price() + " diamonds</yellow>"));
+            lore.add(mini.deserialize(selected ? "<aqua>✓ EQUIPPED</aqua>" : isOwned ? "<yellow>Click to equip</yellow>" : "<gray>Click to purchase</gray>"));
+            lore.add(Component.text(COSMETIC_ACTION + option.id(), NamedTextColor.BLACK));
+            meta.lore(lore);
+            meta.addItemFlags(org.bukkit.inventory.ItemFlag.HIDE_ATTRIBUTES);
+            item.setItemMeta(meta);
+            inv.setItem(slots[index++], item);
+        }
+        ItemStack back = new ItemStack(Material.ARROW);
+        var bm = back.getItemMeta();
+        bm.displayName(mini.deserialize("<yellow>← Back to categories</yellow>"));
+        bm.lore(List.of(Component.text(COSMETIC_BACK_ACTION, NamedTextColor.BLACK)));
+        back.setItemMeta(bm);
+        inv.setItem(48, back);
+        setCosmeticClose(inv);
+        player.openInventory(inv);
+    }
+
+    private void fillCosmeticFrame(Inventory inv) {
+        Material[] frame = {Material.YELLOW_STAINED_GLASS_PANE, Material.BLUE_STAINED_GLASS_PANE};
+        for (int x = 0; x < 9; x++) {
+            inv.setItem(x, cosmeticPane(frame[x % 2]));
+            inv.setItem(45 + x, cosmeticPane(frame[(x + 1) % 2]));
+        }
+        for (int row = 1; row < 5; row++) {
+            inv.setItem(row * 9, cosmeticPane(Material.BLUE_STAINED_GLASS_PANE));
+            inv.setItem(row * 9 + 8, cosmeticPane(Material.YELLOW_STAINED_GLASS_PANE));
+        }
+    }
+
+    private void setCosmeticClose(Inventory inv) {
+        ItemStack close = new ItemStack(Material.BARRIER);
+        var meta = close.getItemMeta();
+        meta.displayName(mini.deserialize("<red>Close</red>"));
+        close.setItemMeta(meta);
+        inv.setItem(49, close);
     }
     private ItemStack cosmeticPane(Material material) {
         ItemStack pane=new ItemStack(material); var meta=pane.getItemMeta(); meta.displayName(Component.text(" ")); pane.setItemMeta(meta); return pane;
@@ -3190,53 +3279,76 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
 
     @EventHandler
     public void onCosmeticMenuClick(InventoryClickEvent event) {
-        String title=net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(event.getView().title());
-        String shop=title.contains("TAG")?"tags":title.contains("NAME")?"namecolors":title.contains("CHAT")?"chatcolors":null;
-        if (shop==null || !title.startsWith("DSMP")) return;
+        String title = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(event.getView().title());
+        if (!title.startsWith("DSMP ") || !(title.contains("Tags") || title.contains("Name Colour") || title.contains("Chat Colour"))) return;
+        String shop = title.contains("Tags") ? "tags" : title.contains("Name Colour") ? "namecolors" : "chatcolors";
         event.setCancelled(true);
-        if (!(event.getWhoClicked() instanceof Player player) || event.getClickedInventory()!=event.getView().getTopInventory()) return;
-        ItemStack item=event.getCurrentItem(); if (item==null || !item.hasItemMeta() || item.getItemMeta().lore()==null) return;
-        String action=null;
-        for (Component line:item.getItemMeta().lore()) {
-            String plain=net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(line);
-            if (plain.startsWith(COSMETIC_ACTION)) action=plain.substring(COSMETIC_ACTION.length());
+        if (!(event.getWhoClicked() instanceof Player player) || event.getClickedInventory() != event.getView().getTopInventory()) return;
+        ItemStack item = event.getCurrentItem();
+        if (item == null || !item.hasItemMeta() || item.getItemMeta().lore() == null) return;
+
+        String action = null;
+        for (Component line : item.getItemMeta().lore()) {
+            String plain = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(line);
+            if (plain.startsWith(COSMETIC_ACTION)) action = plain.substring(COSMETIC_ACTION.length());
+            else if (plain.startsWith(COSMETIC_CATEGORY_ACTION)) action = COSMETIC_CATEGORY_ACTION + plain.substring(COSMETIC_CATEGORY_ACTION.length());
+            else if (plain.equals(COSMETIC_BACK_ACTION)) action = COSMETIC_BACK_ACTION;
         }
-        if (action==null) { if (item.getType()==Material.BARRIER) player.closeInventory(); return; }
+        if (action == null) {
+            if (item.getType() == Material.BARRIER) player.closeInventory();
+            return;
+        }
+        if (action.equals(COSMETIC_BACK_ACTION)) { openCosmeticMenu(player, shop); return; }
+        if (action.startsWith(COSMETIC_CATEGORY_ACTION)) {
+            openCosmeticCategoryMenu(player, shop, action.substring(COSMETIC_CATEGORY_ACTION.length()));
+            return;
+        }
         if (action.equals("custom")) {
             player.sendMessage(mini.deserialize("<yellow>Custom cosmetics are real-money store items. Visit the DSMP store and submit your design for staff approval.</yellow>"));
             return;
         }
-        final String actionId=action;
-        CosmeticOption option=cosmeticOptions(shop).stream().filter(o->o.id().equals(actionId)).findFirst().orElse(null);
-        if (option==null) return;
-        UUID id=player.getUniqueId();
-        String ownedPath=cosmeticOwnedPath(shop,id);
-        List<String> owned=new ArrayList<>(getConfig().getStringList(ownedPath));
+
+        CosmeticOption option = cosmeticOptions(shop).stream().filter(o -> o.id().equals(action)).findFirst().orElse(null);
+        if (option == null) return;
+        UUID id = player.getUniqueId();
+        String ownedPath = cosmeticOwnedPath(shop, id);
+        List<String> owned = new ArrayList<>(getConfig().getStringList(ownedPath));
         if (!owned.contains(option.id())) {
-            int diamonds=0; for (ItemStack stack:player.getInventory().getStorageContents()) if (stack!=null && stack.getType()==Material.DIAMOND) diamonds+=stack.getAmount();
-            if (diamonds<option.price()) { player.sendMessage(Component.text("You need "+option.price()+" diamonds to unlock this cosmetic.")); return; }
-            int remaining=option.price();
-            for (int slot=0;slot<player.getInventory().getStorageContents().length && remaining>0;slot++) {
-                ItemStack stack=player.getInventory().getItem(slot);
-                if (stack==null || stack.getType()!=Material.DIAMOND) continue;
-                int take=Math.min(remaining,stack.getAmount()); stack.setAmount(stack.getAmount()-take); remaining-=take;
-                if (stack.getAmount()<=0) player.getInventory().setItem(slot,null);
+            int diamonds = 0;
+            for (ItemStack stack : player.getInventory().getStorageContents())
+                if (stack != null && stack.getType() == Material.DIAMOND) diamonds += stack.getAmount();
+            if (diamonds < option.price()) {
+                player.sendMessage(Component.text("You need " + option.price() + " diamonds to unlock this cosmetic."));
+                return;
             }
-            owned.add(option.id()); getConfig().set(ownedPath,owned);
+            int remaining = option.price();
+            for (int slot = 0; slot < player.getInventory().getStorageContents().length && remaining > 0; slot++) {
+                ItemStack stack = player.getInventory().getItem(slot);
+                if (stack == null || stack.getType() != Material.DIAMOND) continue;
+                int take = Math.min(remaining, stack.getAmount());
+                stack.setAmount(stack.getAmount() - take);
+                remaining -= take;
+                if (stack.getAmount() <= 0) player.getInventory().setItem(slot, null);
+            }
+            owned.add(option.id());
+            getConfig().set(ownedPath, owned);
         }
-        getConfig().set(cosmeticSelectedPath(shop,id),option.id());
+        getConfig().set(cosmeticSelectedPath(shop, id), option.id());
         if (shop.equals("tags")) {
-            setStoredTag(player,option.raw());
+            setStoredTag(player, option.raw());
         } else if (shop.equals("namecolors")) {
-            String raw=option.raw().replace("PlayerName",player.getName());
-            rawIgnColors.put(id,raw); getConfig().set("ign-colors."+id,raw); updatePlayerTabName(player);
+            String raw = option.raw().replace("PlayerName", player.getName());
+            rawIgnColors.put(id, raw);
+            getConfig().set("ign-colors." + id, raw);
+            updatePlayerTabName(player);
         } else {
-            String raw=option.raw().replace("PlayerName",player.getName());
-            rawChatColors.put(id,raw); getConfig().set("chat-colors."+id,raw);
+            String raw = option.raw().replace("PlayerName", player.getName());
+            rawChatColors.put(id, raw);
+            getConfig().set("chat-colors." + id, raw);
         }
         saveConfig();
-        player.sendMessage(mini.deserialize("<green>Equipped "+option.label()+"!</green>"));
-        openCosmeticMenu(player,shop);
+        player.sendMessage(mini.deserialize("<green>Equipped " + option.label() + "! Category " + option.category() + " is now permanently unlocked.</green>"));
+        openCosmeticCategoryMenu(player, shop, option.category());
     }
 
     private void applyIgnColor(Player player) { updatePlayerTabName(player); }
