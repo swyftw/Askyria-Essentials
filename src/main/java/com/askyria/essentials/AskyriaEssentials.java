@@ -3308,7 +3308,8 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             return;
         }
 
-        CosmeticOption option = cosmeticOptions(shop).stream().filter(o -> o.id().equals(action)).findFirst().orElse(null);
+        final String selectedAction = action;
+        CosmeticOption option = cosmeticOptions(shop).stream().filter(o -> o.id().equals(selectedAction)).findFirst().orElse(null);
         if (option == null) return;
         UUID id = player.getUniqueId();
         String ownedPath = cosmeticOwnedPath(shop, id);
