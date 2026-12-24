@@ -2142,6 +2142,16 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         switch (command.getName().toLowerCase()) {
+            case "tags", "namecolors", "chatcolors" -> {
+                if (!(sender instanceof Player player)) {
+                    sender.sendMessage("Only players can open this menu.");
+                    return true;
+                }
+                String shop = command.getName().equalsIgnoreCase("tags") ? "tags"
+                    : command.getName().equalsIgnoreCase("namecolors") ? "namecolors" : "chatcolors";
+                openCosmeticMenu(player, shop);
+                return true;
+            }
             case "coreroll" -> {
                 if (!requireOp(sender)) return true;
                 if (coreRollEntryUntil > System.currentTimeMillis()) {
@@ -3136,7 +3146,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     private String cosmeticSelectedPath(String shop, UUID id) { return cosmeticConfigPath(shop,id)+".selected"; }
 
     private void openCosmeticMenu(Player player, String shop) {
-        String title = shop.equals("tags") ? COSMETIC_TAGS : shop.equals("namecolors") ? COSMETIC_NAMES : COSMETIC_CHAT;
+        String title = shop.equals("tags") ? "DSMP Tags" : shop.equals("namecolors") ? "DSMP Name Colours" : "DSMP Chat Colours";
         Inventory inv = Bukkit.createInventory(null, 54, Component.text(title));
         Material[] frame = {Material.YELLOW_STAINED_GLASS_PANE,Material.BLUE_STAINED_GLASS_PANE};
         for (int x=0;x<9;x++) { inv.setItem(x, cosmeticPane(frame[x%2])); inv.setItem(45+x, cosmeticPane(frame[(x+1)%2])); }
