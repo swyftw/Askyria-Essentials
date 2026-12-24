@@ -1807,7 +1807,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
 
     private void setStoredTag(Player player, String raw) {
         UUID id = player.getUniqueId();
-        String boldRaw = "<bold>" + raw + "</bold>";
+        String boldRaw = "<bold>[" + raw + "]</bold>";
         rawTags.put(id, boldRaw);
         getConfig().set("player-tags." + id, boldRaw);
         tags.put(id, mini.deserialize(boldRaw));
@@ -3233,12 +3233,16 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             boolean selected = option.id().equals(getConfig().getString(cosmeticSelectedPath(shop, id), ""));
             ItemStack item = new ItemStack(option.icon());
             var meta = item.getItemMeta();
-            String preview = shop.equals("tags") ? "<bold>" + option.raw() + "</bold>" : option.raw().replace("PlayerName", player.getName());
+            String preview = shop.equals("tags")
+                ? "<bold>[" + option.raw() + "]</bold>"
+                : option.raw().replace("PlayerName", player.getName());
             meta.displayName(mini.deserialize(preview));
             List<Component> lore = new ArrayList<>();
-            lore.add(mini.deserialize("<gray>" + option.category() + "</gray>"));
-            lore.add(mini.deserialize(isOwned ? "<green>OWNED</green>" : "<yellow>Price: " + option.price() + " diamonds</yellow>"));
-            lore.add(mini.deserialize(selected ? "<aqua>✓ EQUIPPED</aqua>" : isOwned ? "<yellow>Click to equip</yellow>" : "<gray>Click to purchase</gray>"));
+            lore.add(mini.deserialize("<gray>Category: " + option.category() + "</gray>"));
+            lore.add(mini.deserialize(isOwned ? "<green>✓ UNLOCKED</green>" : "<yellow>Price: " + option.price() + " diamonds</yellow>"));
+            lore.add(mini.deserialize(selected ? "<aqua>✦ CURRENTLY EQUIPPED</aqua>" : isOwned ? "<yellow>Click to equip</yellow>" : "<gray>Click to unlock and equip</gray>"));
+            if (shop.equals("tags")) lore.add(mini.deserialize("<gray>Preview: <bold>[" + option.raw() + "]</bold> " + player.getName() + "</gray>"));
+            else lore.add(mini.deserialize("<gray>Preview: " + option.raw().replace("PlayerName", player.getName()) + "</gray>"));
             lore.add(Component.text(COSMETIC_ACTION + option.id(), NamedTextColor.BLACK));
             meta.lore(lore);
             meta.addItemFlags(org.bukkit.inventory.ItemFlag.HIDE_ATTRIBUTES);
@@ -3251,6 +3255,37 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         bm.lore(List.of(Component.text(COSMETIC_BACK_ACTION, NamedTextColor.BLACK)));
         back.setItemMeta(bm);
         inv.setItem(48, back);
+        if (!shop.equals("tags")) {
+            ItemStack preview = new ItemStack(Material.PAPER);
+            var pm = preview.getItemMeta();
+            String previewRaw = shop.equals("namecolors")
+                ? getConfig().getString("ign-colors." + id, "<#22C55E>" + player.getName() + "</#22C55E>")
+                : getConfig().getString("chat-colors." + id, "<#22C55E>" + player.getName() + "</#22C55E>");
+            pm.displayName(mini.deserialize("<yellow><bold>LIVE PREVIEW</bold></yellow>"));
+            pm.lore(List.of(
+                mini.deserialize("<gray>Example display:</gray>"),
+                mini.deserialize("<white>" + player.getName() + "</white> <gray>» </gray><green>Wow, so cool!</green>"),
+                mini.deserialize(shop.equals("namecolors")
+                    ? "<gray>Changes your name in TAB and overhead displays.</gray>"
+                    : "<gray>Changes only your name colour in chat.</gray>"),
+                mini.deserialize("<dark_gray>Selected style is shown on your player name.</dark_gray>")
+            ));
+            preview.setItemMeta(pm);
+            inv.setItem(40, preview);
+
+            ItemStack unequip = new ItemStack(Material.BARRIER);
+            var um = unequip.getItemMeta();
+            um.displayName(mini.deserialize(shop.equals("namecolors")
+                ? "<red><bold>UNEQUIP NAME COLOUR</bold></red>"
+                : "<red><bold>UNEQUIP CHAT COLOUR</bold></red>"));
+            um.lore(List.of(
+                mini.deserialize("<gray>Return your name to its default colour.</gray>"),
+                mini.deserialize("<yellow>Your purchased colours stay unlocked.</yellow>"),
+                Component.text(shop.equals("namecolors") ? "COSMETIC_UNEQUIP_NAME" : "COSMETIC_UNEQUIP_CHAT", NamedTextColor.BLACK)
+            ));
+            unequip.setItemMeta(um);
+            inv.setItem(42, unequip);
+        }
         if (shop.equals("tags")) {
             ItemStack unequip = new ItemStack(Material.BARRIER);
             var um = unequip.getItemMeta();
@@ -3307,6 +3342,8 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             else if (plain.startsWith(COSMETIC_CATEGORY_ACTION)) action = COSMETIC_CATEGORY_ACTION + plain.substring(COSMETIC_CATEGORY_ACTION.length());
             else if (plain.equals(COSMETIC_BACK_ACTION)) action = COSMETIC_BACK_ACTION;
             else if (plain.equals("COSMETIC_UNEQUIP_TAG")) action = "COSMETIC_UNEQUIP_TAG";
+            else if (plain.equals("COSMETIC_UNEQUIP_NAME")) action = "COSMETIC_UNEQUIP_NAME";
+            else if (plain.equals("COSMETIC_UNEQUIP_CHAT")) action = "COSMETIC_UNEQUIP_CHAT";
         }
         if (action == null) {
             if (item.getType() == Material.BARRIER) player.closeInventory();
@@ -3319,6 +3356,27 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             saveConfig();
             player.sendMessage(mini.deserialize("<green>Your tag has been unequipped. Your purchased tags are still unlocked.</green>"));
             openCosmeticMenu(player, "tags");
+            return;
+        }
+        if (action.equals("COSMETIC_UNEQUIP_NAME") && shop.equals("namecolors")) {
+            UUID id = player.getUniqueId();
+            rawIgnColors.remove(id);
+            getConfig().set("ign-colors." + id, null);
+            getConfig().set(cosmeticSelectedPath(shop, id), null);
+            applyIgnColor(player);
+            saveConfig();
+            player.sendMessage(mini.deserialize("<green>Your name colour has been reset. Purchased colours remain unlocked.</green>"));
+            openCosmeticMenu(player, shop);
+            return;
+        }
+        if (action.equals("COSMETIC_UNEQUIP_CHAT") && shop.equals("chatcolors")) {
+            UUID id = player.getUniqueId();
+            rawChatColors.remove(id);
+            getConfig().set("chat-colors." + id, null);
+            getConfig().set(cosmeticSelectedPath(shop, id), null);
+            saveConfig();
+            player.sendMessage(mini.deserialize("<green>Your chat colour has been reset. Purchased colours remain unlocked.</green>"));
+            openCosmeticMenu(player, shop);
             return;
         }
         if (action.startsWith(COSMETIC_CATEGORY_ACTION)) {
