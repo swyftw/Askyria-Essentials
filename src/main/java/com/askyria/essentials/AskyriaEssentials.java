@@ -1739,13 +1739,13 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         int realOnlineCount = Bukkit.getOnlinePlayers().size();
         for (Player player : Bukkit.getOnlinePlayers()) {
             Component header = mini.deserialize(
-                "<font:core:default>\uE000</font>\n" +
-                "<yellow>PLAYERS: </yellow><white>" + realOnlineCount + "</white>   " +
-                "<yellow>PING: </yellow><white>" + Math.max(0, player.getPing()) + "ms</white>"
+                "<font:core:default>\uE000</font>\n\n" +
+                "<yellow><bold>PLAYERS</bold></yellow>   <white>" + realOnlineCount + "</white>\n\n" +
+                "<yellow><bold>PING</bold></yellow>   <white>" + Math.max(0, player.getPing()) + "ms</white>"
             );
             Component footer = mini.deserialize(
-                "<#65BFFF>/discord</#65BFFF>   <white>/store</white>   <#65BFFF>/tutorial</#65BFFF>\n" +
-                "<gradient:#FFD43B:#F4D35E:#69B7F2>cores1.smp.quest</gradient>"
+                "<#65BFFF>/discord</#65BFFF>     <white>/store</white>     <#65BFFF>/tutorial</#65BFFF>\n\n" +
+                "<bold><gradient:#FFD43B:#F4D35E:#69B7F2>coreplaysmp.org</gradient></bold>"
             );
             player.sendPlayerListHeaderAndFooter(header, footer);
             sendFakeEntries(player, fakeNames);
@@ -1795,7 +1795,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             mini.deserialize("<green>◉</green> <white>Ping:</white> <#55DD77>" + ping + "ms</#55DD77>"),
             Component.text(" "),
             mini.deserialize("<green>✚</green> <white>" + online + " online</white>"),
-            mini.deserialize("<gradient:#FFD43B:#F4D35E:#69B7F2>cores1.smp.quest</gradient>")
+            mini.deserialize("<gradient:#FFD43B:#F4D35E:#69B7F2>coreplaysmp.org</gradient>")
         );
 
         for (int i = 0; i < lines.size(); i++) {
