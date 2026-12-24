@@ -653,7 +653,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         removeRetiredShopEntities(java.util.Arrays.asList(event.getChunk().getEntities()));
     }
 
-    private static final String CRAFT_MENU_TITLE = "DIAMONDS SMP • CRAFT";
+    private static final String CRAFT_MENU_TITLE = "CORE SMP • CRAFT";
 
     private int craftTier(UUID id) {
         Set<String> ranks = ownedRanks.getOrDefault(id, Set.of());
@@ -951,7 +951,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         player.sendMessage(Component.text("Your active rank is now " + rank + "."));
     }
 
-    private static final String KIT_MENU_TITLE = "DIAMONDS SMP KITS";
+    private static final String KIT_MENU_TITLE = "CORE SMP KITS";
 
     private void openKitsMenu(Player player) {
         Inventory menu = Bukkit.createInventory(null, 54, Component.text(KIT_MENU_TITLE));
@@ -976,7 +976,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
 
         ItemStack header = new ItemStack(Material.NETHER_STAR);
         var headerMeta = header.getItemMeta();
-        headerMeta.displayName(mini.deserialize("<bold><gradient:#FFD21F:#FFD21F:#258BFF>✦ DIAMONDS SMP KITS ✦</gradient></bold>"));
+        headerMeta.displayName(mini.deserialize("<bold><gradient:#FFD21F:#FFD21F:#258BFF>✦ CORE SMP KITS ✦</gradient></bold>"));
         headerMeta.lore(List.of(
             mini.deserialize("<gray>Choose the kit unlocked by your rank.</gray>"),
             mini.deserialize("<yellow>Left-click</yellow><gray> to claim</gray> <dark_gray>•</dark_gray> <aqua>Right-click</aqua><gray> to preview</gray>")
@@ -1071,7 +1071,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
 
         ItemStack footer = new ItemStack(Material.GOLD_INGOT);
         var footerMeta = footer.getItemMeta();
-        footerMeta.displayName(mini.deserialize("<bold><gradient:#FFD21F:#258BFF>DIAMONDS SMP</gradient></bold>"));
+        footerMeta.displayName(mini.deserialize("<bold><gradient:#FFD21F:#258BFF>CORE SMP</gradient></bold>"));
         footerMeta.lore(List.of(
             mini.deserialize("<gray>Survival-ready loadouts.</gray>"),
             mini.deserialize("<gray>Choose carefully. Fight smart.</gray>")
@@ -1551,7 +1551,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             getConfig().set("seen-player." + id, true);
             getConfig().set("protected-players." + id, expiry);
 
-            // One-time DIAMONDS SMP starter kit: food only.
+            // One-time CORE SMP starter kit: food only.
             List<ItemStack> starterItems = List.of(
                 new ItemStack(Material.COOKED_BEEF, 32),
                 new ItemStack(Material.BREAD, 16)
@@ -1739,7 +1739,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         int realOnlineCount = Bukkit.getOnlinePlayers().size();
         for (Player player : Bukkit.getOnlinePlayers()) {
             Component header = mini.deserialize(
-                "<bold><gradient:#FFD21F:#FFD21F:#258BFF>DIAMONDS SMP</gradient></bold>\n" +
+                "<bold><gradient:#FFD21F:#FFD21F:#258BFF>CORE SMP</gradient></bold>\n" +
                 "<gray>━━━━━━━━━━━━━━━━━━━━━━━━━━━━</gray>\n\n" +
                 "<yellow><bold>PLAYERS</bold></yellow>     <white>" + realOnlineCount + "</white>\n\n" +
                 "<yellow><bold>PING</bold></yellow>          <white>" + Math.max(0, player.getPing()) + "ms</white>"
@@ -1762,7 +1762,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             board = Bukkit.getScoreboardManager().getNewScoreboard();
             Objective objective = board.registerNewObjective(
                 "core_sidebar", "dummy",
-                mini.deserialize("<bold><gradient:#FFD43B:#F4D35E:#69B7F2>DIAMONDS SMP</gradient></bold>")
+                mini.deserialize("<bold><gradient:#FFD43B:#F4D35E:#69B7F2>CORE SMP</gradient></bold>")
             );
             objective.setDisplaySlot(DisplaySlot.SIDEBAR);
             for (int i = 0; i < 8; i++) {
@@ -2247,7 +2247,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 String reason = args.length > 1
                     ? String.join(" ", java.util.Arrays.copyOfRange(args, 1, args.length))
                     : "Kicked by a staff member";
-                target.kick(Component.text("You have been kicked from DIAMONDS SMP.\nReason: " + reason));
+                target.kick(Component.text("You have been kicked from CORE SMP.\nReason: " + reason));
                 sender.sendMessage(Component.text("KICKED • " + target.getName() + " • " + reason,
                     net.kyori.adventure.text.format.NamedTextColor.GREEN));
                 return true;
@@ -2316,7 +2316,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 java.util.Date expires = duration.isZero() ? null : java.util.Date.from(java.time.Instant.now().plus(duration));
                 Bukkit.getBanList(org.bukkit.BanList.Type.NAME).addBan(targetName, reason, expires, sender.getName());
                 Player onlineTarget = Bukkit.getPlayerExact(targetName);
-                if (onlineTarget != null) onlineTarget.kick(Component.text("You are banned from DIAMONDS SMP. Reason: " + reason));
+                if (onlineTarget != null) onlineTarget.kick(Component.text("You are banned from CORE SMP. Reason: " + reason));
                 sender.sendMessage(Component.text("TEMPBAN APPLIED • " + targetName + " • "
                     + (duration.isZero() ? "Permanent" : args[1]) + " • " + reason, net.kyori.adventure.text.format.NamedTextColor.GREEN));
                 return true;
@@ -2627,7 +2627,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 return true;
             }
             case "discord" -> {
-                sender.sendMessage(mini.deserialize("<gold><bold>DIAMONDS SMP Discord:</bold></gold> <aqua><underlined>https://discord.gg/CyyhRqTZVE</underlined></aqua>"));
+                sender.sendMessage(mini.deserialize("<gold><bold>CORE SMP Discord:</bold></gold> <aqua><underlined>https://discord.gg/CyyhRqTZVE</underlined></aqua>"));
                 return true;
             }
             case "spawn" -> {
