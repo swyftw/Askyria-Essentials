@@ -1742,7 +1742,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 "<bold><gradient:#FFD21F:#FFD21F:#258BFF>DIAMONDS SMP</gradient></bold>\n" +
                 "<gray>━━━━━━━━━━━━━━━━━━━━━━━━━━━━</gray>\n\n" +
                 "<yellow><bold>PLAYERS</bold></yellow>     <white>" + realOnlineCount + "</white>\n\n" +
-                "<yellow><bold>PING</bold></yellow>          <white>" + Math.max(0, player.getPing()) + "ms</white>
+                "<yellow><bold>PING</bold></yellow>          <white>" + Math.max(0, player.getPing()) + "ms</white>"
             );
             Component footer = mini.deserialize(
                 "<#65BFFF>/discord</#65BFFF>     <white>/store</white>     <#65BFFF>/tutorial</#65BFFF>\n\n" +
