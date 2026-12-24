@@ -433,11 +433,12 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     public void onCoreRollChat(AsyncChatEvent event) {
         String message = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
             .serialize(event.message()).trim();
-        if (!message.equalsIgnoreCase("W")) return;
         UUID id = event.getPlayer().getUniqueId();
         long now = System.currentTimeMillis();
-        boolean entering = now < coreRollEntryUntil && !coreRollEntered.contains(id);
-        boolean claiming = coreRollPending.containsKey(id) && coreRollClaimUntil.getOrDefault(id, 0L) >= now;
+        boolean enteringMessage = message.equalsIgnoreCase("W");
+        boolean claimingMessage = message.equalsIgnoreCase("CORE");
+        boolean entering = enteringMessage && now < coreRollEntryUntil && !coreRollEntered.contains(id);
+        boolean claiming = claimingMessage && coreRollPending.containsKey(id) && coreRollClaimUntil.getOrDefault(id, 0L) >= now;
         if (!entering && !claiming) return;
         event.setCancelled(true);
         Bukkit.getScheduler().runTask(this, () -> {
@@ -485,10 +486,10 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 coreRollClaimUntil.put(player.getUniqueId(), expires);
                 player.showTitle(net.kyori.adventure.title.Title.title(
                     mini.deserialize("<gradient:#FACC15:#3B82F6><bold>" + rarity + "</bold></gradient>"),
-                    mini.deserialize("<yellow><bold>TYPE W TO CLAIM!</bold></yellow>"),
+                    mini.deserialize("<yellow><bold>TYPE CORE TO CLAIM!</bold></yellow>"),
                     net.kyori.adventure.title.Title.Times.times(java.time.Duration.ofMillis(100),
                         java.time.Duration.ofSeconds(2), java.time.Duration.ofMillis(200))));
-                player.sendMessage(mini.deserialize("<gradient:#FACC15:#3B82F6><bold>CORE ROLL</bold></gradient> <white>You rolled <bold>" + rarity + "</bold>! Type <yellow>W</yellow> within 10 seconds to claim."));
+                player.sendMessage(mini.deserialize("<gradient:#FACC15:#3B82F6><bold>CORE ROLL</bold></gradient> <white>You rolled <bold>" + rarity + "</bold>! Type <yellow>CORE</yellow> within 10 seconds to claim."));
                 if (rarity.equals("LEGENDARY")) {
                     Bukkit.broadcast(mini.deserialize("<gradient:#FACC15:#3B82F6><bold>✦ LEGENDARY CORE ROLL! ✦</bold></gradient> <yellow>" + player.getName() + "</yellow> <white>rolled the jackpot!</white>"));
                 }
