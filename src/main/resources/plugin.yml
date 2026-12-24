@@ -6,6 +6,15 @@ depend: [packetevents]
 author: Askyria
 description: Askyria server essentials
 commands:
+  tags:
+    description: Open the tag cosmetics menu
+    usage: /tags
+  namecolors:
+    description: Open the name colour cosmetics menu
+    usage: /namecolors
+  chatcolors:
+    description: Open the chat colour cosmetics menu
+    usage: /chatcolors
   # Manually triggered, server-wide loot roll event.
   coreroll:
     description: Start a server-wide CORE ROLL loot event (OP only)
