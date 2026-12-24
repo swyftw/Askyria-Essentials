@@ -25,6 +25,8 @@ import java.util.HashSet;
 import java.util.Set;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
@@ -877,10 +879,10 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             // Scoreboard nametag entries support solid team colours; gradients remain in TAB.
             String firstHex = nameRaw.matches("(?is).*#[0-9a-f]{6}.*")
                 ? nameRaw.replaceAll("(?is).*?(#[0-9a-fA-F]{6}).*", "$1") : "";
-            org.bukkit.ChatColor legacy = firstHex.isEmpty() ? null : org.bukkit.ChatColor.of(firstHex);
-            if (legacy != null) team.color(legacy);
+            if (!firstHex.isEmpty()) team.color(NamedTextColor.nearestTo(TextColor.fromHexString(firstHex)));
+            else team.color(NamedTextColor.WHITE);
         } else {
-            team.color(org.bukkit.ChatColor.WHITE);
+            team.color(NamedTextColor.WHITE);
         }
         Component suffix = Component.empty();
         if (manualTag != null && !manualTag.isBlank()) {
