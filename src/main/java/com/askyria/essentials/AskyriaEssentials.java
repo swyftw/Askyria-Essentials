@@ -2124,12 +2124,17 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         String rank = displayedRank(event.getPlayer());
         String rankMarkup = rank == null ? null : rankTag(rank);
         if (tag != null || chatRaw != null || rankMarkup != null) {
-            Component chatName = chatRaw == null ? Component.text(event.getPlayer().getName()) : mini.deserialize(chatRaw);
+            Component chatName = Component.text(event.getPlayer().getName());
             event.renderer((source, sourceDisplayName, message, viewer) -> {
                 Component line = Component.empty();
                 if (rankMarkup != null) line = line.append(mini.deserialize(rankMarkup)).append(Component.space());
                 if (tag != null) line = line.append(tag).append(Component.space());
-                return line.append(chatName).append(Component.text(": ")).append(message);
+                Component chatMessage = message;
+                if (chatRaw != null) {
+                    String plainMessage = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(message);
+                    chatMessage = mini.deserialize(chatRaw.replace("PlayerName", plainMessage));
+                }
+                return line.append(chatName).append(Component.text(": ")).append(chatMessage);
             });
         }
     }
