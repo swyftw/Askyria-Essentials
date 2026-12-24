@@ -1807,9 +1807,10 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
 
     private void setStoredTag(Player player, String raw) {
         UUID id = player.getUniqueId();
-        rawTags.put(id, raw);
-        getConfig().set("player-tags." + id, raw);
-        tags.put(id, mini.deserialize(raw));
+        String boldRaw = "<bold>" + raw + "</bold>";
+        rawTags.put(id, boldRaw);
+        getConfig().set("player-tags." + id, boldRaw);
+        tags.put(id, mini.deserialize(boldRaw));
         applyTagToOnlinePlayer(id, raw);
         saveConfig();
         updateTabLists();
@@ -3232,7 +3233,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             boolean selected = option.id().equals(getConfig().getString(cosmeticSelectedPath(shop, id), ""));
             ItemStack item = new ItemStack(option.icon());
             var meta = item.getItemMeta();
-            String preview = shop.equals("tags") ? option.raw() : option.raw().replace("PlayerName", player.getName());
+            String preview = shop.equals("tags") ? "<bold>" + option.raw() + "</bold>" : option.raw().replace("PlayerName", player.getName());
             meta.displayName(mini.deserialize(preview));
             List<Component> lore = new ArrayList<>();
             lore.add(mini.deserialize("<gray>" + option.category() + "</gray>"));
@@ -3250,6 +3251,18 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         bm.lore(List.of(Component.text(COSMETIC_BACK_ACTION, NamedTextColor.BLACK)));
         back.setItemMeta(bm);
         inv.setItem(48, back);
+        if (shop.equals("tags")) {
+            ItemStack unequip = new ItemStack(Material.BARRIER);
+            var um = unequip.getItemMeta();
+            um.displayName(mini.deserialize("<red><bold>UNEQUIP TAG</bold></red>"));
+            um.lore(List.of(
+                mini.deserialize("<gray>Remove your currently displayed tag.</gray>"),
+                mini.deserialize("<yellow>Your purchased tags stay unlocked.</yellow>"),
+                Component.text("COSMETIC_UNEQUIP_TAG", NamedTextColor.BLACK)
+            ));
+            unequip.setItemMeta(um);
+            inv.setItem(40, unequip);
+        }
         setCosmeticClose(inv);
         player.openInventory(inv);
     }
@@ -3293,12 +3306,21 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             if (plain.startsWith(COSMETIC_ACTION)) action = plain.substring(COSMETIC_ACTION.length());
             else if (plain.startsWith(COSMETIC_CATEGORY_ACTION)) action = COSMETIC_CATEGORY_ACTION + plain.substring(COSMETIC_CATEGORY_ACTION.length());
             else if (plain.equals(COSMETIC_BACK_ACTION)) action = COSMETIC_BACK_ACTION;
+            else if (plain.equals("COSMETIC_UNEQUIP_TAG")) action = "COSMETIC_UNEQUIP_TAG";
         }
         if (action == null) {
             if (item.getType() == Material.BARRIER) player.closeInventory();
             return;
         }
         if (action.equals(COSMETIC_BACK_ACTION)) { openCosmeticMenu(player, shop); return; }
+        if (action.equals("COSMETIC_UNEQUIP_TAG") && shop.equals("tags")) {
+            clearStoredTag(player);
+            getConfig().set(cosmeticSelectedPath("tags", player.getUniqueId()), null);
+            saveConfig();
+            player.sendMessage(mini.deserialize("<green>Your tag has been unequipped. Your purchased tags are still unlocked.</green>"));
+            openCosmeticMenu(player, "tags");
+            return;
+        }
         if (action.startsWith(COSMETIC_CATEGORY_ACTION)) {
             openCosmeticCategoryMenu(player, shop, action.substring(COSMETIC_CATEGORY_ACTION.length()));
             return;
