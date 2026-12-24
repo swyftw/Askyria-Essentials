@@ -1739,16 +1739,15 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         int realOnlineCount = Bukkit.getOnlinePlayers().size();
         for (Player player : Bukkit.getOnlinePlayers()) {
             Component header = mini.deserialize(
-                "<bold><gradient:#FFF0A6:#FFD700:#C99700>CORE</gradient> <gradient:#8EDBFF:#258BFF:#1457C5>SMP</gradient></bold>\n" +
+                "<bold><gradient:#FFF200:#FFD000:#F4B400>CORE</gradient> <gradient:#42E8FF:#00B7FF:#1677FF>SMP</gradient></bold>\n" +
                 "\n" +
-                "<white>PLAYERS</white> <bold><gradient:#FFE58A:#D99A00:#FFD700>" + realOnlineCount + "</gradient></bold>\n" +
-                "<gray>[" + Math.max(0, player.getPing()) + "ms]</gray>\n" +
+                "<bold><gradient:#FFF200:#FFD000:#F4B400>PLAYERS</gradient></bold> <bold><gradient:#42E8FF:#00B7FF:#1677FF>" + realOnlineCount + "</gradient></bold> <gray>[</gray><gradient:#42E8FF:#00B7FF:#1677FF>" + Math.max(0, player.getPing()) + "ms</gradient><gray>]</gray>\n" +
                 "\n"
             );
             Component footer = mini.deserialize(
                 "\n" +
-                "<#65BFFF>/discord</#65BFFF> <gray>|</gray> <white>/store</white> <gray>|</gray> <#65BFFF>/tutorial</#65BFFF>\n" +
-                "<gradient:#FFD43B:#F4D35E:#69B7F2>coreplaysmp.org</gradient>"
+                "<gradient:#42E8FF:#00B7FF:#1677FF>/discord</gradient> <gray>|</gray> <gradient:#FFF200:#FFD000:#F4B400>/store</gradient> <gray>|</gray> <gradient:#42E8FF:#00B7FF:#1677FF>/tutorial</gradient>\n" +
+                "<bold><gradient:#FFF200:#FFD000:#F4B400>core</gradient><gradient:#42E8FF:#00B7FF:#1677FF>playsmp.org</gradient></bold>"
             );
             player.sendPlayerListHeaderAndFooter(header, footer);
             sendFakeEntries(player, fakeNames);
