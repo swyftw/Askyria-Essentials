@@ -102,7 +102,8 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     private static final List<String> KIT_ORDER = List.of("VIP", "VIP+", "BOOSTER", "CORE");
     private final Map<UUID, Component> tags = new HashMap<>();
     private final Map<UUID, String> rawTags = new HashMap<>();
-    private final Map<UUID, String> rawIgnColors = new HashMap<>(); // username colour: TAB + overhead (solid overhead; gradients in TAB)\n    private final Map<UUID, String> rawChatColors = new HashMap<>();
+    private final Map<UUID, String> rawIgnColors = new HashMap<>(); // username colour: TAB + overhead (solid overhead; gradients in TAB)
+    private final Map<UUID, String> rawChatColors = new HashMap<>();
     private final Map<UUID, Long> combatUntil = new HashMap<>();
     private final Map<UUID, Long> timedOutUntil = new ConcurrentHashMap<>();
     private final Map<UUID, String> timeoutReasons = new ConcurrentHashMap<>();
