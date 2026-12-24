@@ -185,7 +185,13 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 if (raw != null) { try { rawIgnColors.put(UUID.fromString(key), raw); } catch (IllegalArgumentException ignored) { } }
             }
         }
-        if (getConfig().isConfigurationSection("chat-colors")) {\n            for (String key : getConfig().getConfigurationSection("chat-colors").getKeys(false)) {\n                String raw = getConfig().getString("chat-colors." + key);\n                if (raw != null) { try { rawChatColors.put(UUID.fromString(key), raw); } catch (IllegalArgumentException ignored) { } }\n            }\n        }\n        if (getConfig().isConfigurationSection("timeouts")) {
+        if (getConfig().isConfigurationSection("chat-colors")) {
+            for (String key : getConfig().getConfigurationSection("chat-colors").getKeys(false)) {
+                String raw = getConfig().getString("chat-colors." + key);
+                if (raw != null) { try { rawChatColors.put(UUID.fromString(key), raw); } catch (IllegalArgumentException ignored) { } }
+            }
+        }
+        if (getConfig().isConfigurationSection("timeouts")) {
             for (String key : getConfig().getConfigurationSection("timeouts").getKeys(false)) {
                 try {
                     UUID id = UUID.fromString(key);
