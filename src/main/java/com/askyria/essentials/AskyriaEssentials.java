@@ -1741,8 +1741,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             Component header = mini.deserialize(
                 "<bold><gradient:#FFF200:#FFD000:#F4B400>CORE</gradient> <gradient:#42E8FF:#00B7FF:#1677FF>SMP</gradient></bold>\n" +
                 "\n" +
-                "<bold><gradient:#FFF200:#FFD000:#F4B400>PLAYERS</gradient></bold> <bold><gradient:#42E8FF:#00B7FF:#1677FF>" + realOnlineCount + "</gradient></bold> <gray>[</gray><gradient:#42E8FF:#00B7FF:#1677FF>" + Math.max(0, player.getPing()) + "ms</gradient><gray>]</gray>\n" +
-                "\n"
+                "<white><bold>PLAYERS</bold></white> <bold><gradient:#42E8FF:#00B7FF:#1677FF>" + realOnlineCount + "</gradient></bold> <gray>[</gray><gradient:#42E8FF:#00B7FF:#1677FF>" + Math.max(0, player.getPing()) + "ms</gradient><gray>]</gray>\n"
             );
             Component footer = mini.deserialize(
                 "\n" +
