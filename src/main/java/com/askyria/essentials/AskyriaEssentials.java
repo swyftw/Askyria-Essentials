@@ -976,7 +976,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
 
         ItemStack header = new ItemStack(Material.NETHER_STAR);
         var headerMeta = header.getItemMeta();
-        headerMeta.displayName(mini.deserialize("<bold><gradient:#FFD21F:#FFD21F:#258BFF>✦ CORE SMP KITS ✦</gradient></bold>"));
+        headerMeta.displayName(mini.deserialize("<bold><gradient:#FFF200:#FFD000:#F4B400>✦ CORE</gradient> <gradient:#42E8FF:#00B7FF:#1677FF>SMP</gradient> KITS ✦</bold>"));
         headerMeta.lore(List.of(
             mini.deserialize("<gray>Choose the kit unlocked by your rank.</gray>"),
             mini.deserialize("<yellow>Left-click</yellow><gray> to claim</gray> <dark_gray>•</dark_gray> <aqua>Right-click</aqua><gray> to preview</gray>")
@@ -1071,7 +1071,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
 
         ItemStack footer = new ItemStack(Material.GOLD_INGOT);
         var footerMeta = footer.getItemMeta();
-        footerMeta.displayName(mini.deserialize("<bold><gradient:#FFD21F:#258BFF>CORE SMP</gradient></bold>"));
+        footerMeta.displayName(mini.deserialize("<bold><gradient:#FFF200:#FFD000:#F4B400>CORE</gradient> <gradient:#42E8FF:#00B7FF:#1677FF>SMP</gradient></bold>"));
         footerMeta.lore(List.of(
             mini.deserialize("<gray>Survival-ready loadouts.</gray>"),
             mini.deserialize("<gray>Choose carefully. Fight smart.</gray>")
@@ -1763,7 +1763,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             board = Bukkit.getScoreboardManager().getNewScoreboard();
             Objective objective = board.registerNewObjective(
                 "core_sidebar", "dummy",
-                mini.deserialize("<bold><gradient:#FFD43B:#F4D35E:#69B7F2>CORE SMP</gradient></bold>")
+                mini.deserialize("<bold><gradient:#FFF200:#FFD000:#F4B400>CORE</gradient> <gradient:#42E8FF:#00B7FF:#1677FF>SMP</gradient></bold>")
             );
             objective.setDisplaySlot(DisplaySlot.SIDEBAR);
             for (int i = 0; i < 8; i++) {
@@ -1797,7 +1797,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             mini.deserialize("<green>◉</green> <white>Ping:</white> <#55DD77>" + ping + "ms</#55DD77>"),
             Component.text(" "),
             mini.deserialize("<green>✚</green> <white>" + online + " online</white>"),
-            mini.deserialize("<gradient:#FFD43B:#F4D35E:#69B7F2>coreplaysmp.org</gradient>")
+            mini.deserialize("<gradient:#FFF200:#FFD000:#F4B400>core</gradient><gradient:#42E8FF:#00B7FF:#1677FF>playsmp.org</gradient>")
         );
 
         for (int i = 0; i < lines.size(); i++) {
@@ -2248,7 +2248,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 String reason = args.length > 1
                     ? String.join(" ", java.util.Arrays.copyOfRange(args, 1, args.length))
                     : "Kicked by a staff member";
-                target.kick(Component.text("You have been kicked from CORE SMP.\nReason: " + reason));
+                target.kick(mini.deserialize("<bold><gradient:#FFF200:#FFD000:#F4B400>CORE</gradient> <gradient:#42E8FF:#00B7FF:#1677FF>SMP</gradient></bold>\n<white>You have been kicked.\nReason: " + reason + "</white>"));
                 sender.sendMessage(Component.text("KICKED • " + target.getName() + " • " + reason,
                     net.kyori.adventure.text.format.NamedTextColor.GREEN));
                 return true;
@@ -2317,7 +2317,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 java.util.Date expires = duration.isZero() ? null : java.util.Date.from(java.time.Instant.now().plus(duration));
                 Bukkit.getBanList(org.bukkit.BanList.Type.NAME).addBan(targetName, reason, expires, sender.getName());
                 Player onlineTarget = Bukkit.getPlayerExact(targetName);
-                if (onlineTarget != null) onlineTarget.kick(Component.text("You are banned from CORE SMP. Reason: " + reason));
+                if (onlineTarget != null) onlineTarget.kick(mini.deserialize("<bold><gradient:#FFF200:#FFD000:#F4B400>CORE</gradient> <gradient:#42E8FF:#00B7FF:#1677FF>SMP</gradient></bold>\n<white>You are banned. Reason: " + reason + "</white>"));
                 sender.sendMessage(Component.text("TEMPBAN APPLIED • " + targetName + " • "
                     + (duration.isZero() ? "Permanent" : args[1]) + " • " + reason, net.kyori.adventure.text.format.NamedTextColor.GREEN));
                 return true;
@@ -2628,7 +2628,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 return true;
             }
             case "discord" -> {
-                sender.sendMessage(mini.deserialize("<gold><bold>CORE SMP Discord:</bold></gold> <aqua><underlined>https://discord.gg/CyyhRqTZVE</underlined></aqua>"));
+                sender.sendMessage(mini.deserialize("<bold><gradient:#FFF200:#FFD000:#F4B400>CORE</gradient> <gradient:#42E8FF:#00B7FF:#1677FF>SMP</gradient> Discord:</bold> <aqua><underlined>https://discord.gg/CyyhRqTZVE</underlined></aqua>"));
                 return true;
             }
             case "spawn" -> {
