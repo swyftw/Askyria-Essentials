@@ -1741,7 +1741,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             Component header = mini.deserialize(
                 "<bold><gradient:#FFF200:#FFD000:#F4B400>CORE</gradient> <gradient:#42E8FF:#00B7FF:#1677FF>SMP</gradient></bold>\n" +
                 "\n" +
-                "<white><bold>PLAYERS</bold></white> <bold><gradient:#42E8FF:#00B7FF:#1677FF>" + realOnlineCount + "</gradient></bold> <gray>[</gray><gradient:#42E8FF:#00B7FF:#1677FF>" + Math.max(0, player.getPing()) + "ms</gradient><gray>]</gray>\n"
+                " <white>PLAYERS</white> <bold><gradient:#42E8FF:#00B7FF:#1677FF>" + realOnlineCount + "</gradient></bold> <gray>[</gray><gradient:#42E8FF:#00B7FF:#1677FF>" + Math.max(0, player.getPing()) + "ms</gradient><gray>]</gray>\n"
             );
             Component footer = mini.deserialize(
                 "\n" +
@@ -3125,6 +3125,9 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             new CosmeticOption("tag_mogger", "MOGGER", Material.GOLD_INGOT, "<gradient:#F59E0B:#FDE68A>MOGGER</gradient>", 48, "MOGGER"),
             new CosmeticOption("tag_funny", "FUNNY", Material.CAKE, "<gradient:#22C55E:#86EFAC>FUNNY</gradient>", 32, "FUNNY"),
             new CosmeticOption("tag_christmas", "CHRISTMAS", Material.SNOWBALL, "<gradient:#EF4444:#22C55E>CHRISTMAS</gradient>", 48, "SEASONAL"),
+            new CosmeticOption("tag_grinch", "GRINCH", Material.SLIME_BALL, "<gradient:#16A34A:#86EFAC>GRINCH</gradient>", 48, "SEASONAL"),
+            new CosmeticOption("tag_santa", "SANTA", Material.CARVED_PUMPKIN, "<gradient:#DC2626:#FFFFFF>SANTA</gradient>", 48, "SEASONAL"),
+            new CosmeticOption("tag_elf", "ELF", Material.EMERALD, "<gradient:#16A34A:#EF4444>ELF</gradient>", 48, "SEASONAL"),
             new CosmeticOption("tag_sweat", "SWEAT", Material.DIAMOND_SWORD, "<gradient:#38BDF8:#2563EB>SWEAT</gradient>", 64, "GAMER"),
             new CosmeticOption("tag_goat", "THE GOAT", Material.GOAT_HORN, "<gradient:#FDE047:#F97316>THE GOAT</gradient>", 64, "GAMER"),
             new CosmeticOption("tag_legend", "LEGEND", Material.NETHER_STAR, "<gradient:#FDE047:#F59E0B>LEGEND</gradient>", 80, "CLASSIC"),
