@@ -100,7 +100,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     private static final List<String> KIT_ORDER = List.of("VIP", "VIP+", "BOOSTER", "CORE");
     private final Map<UUID, Component> tags = new HashMap<>();
     private final Map<UUID, String> rawTags = new HashMap<>();
-    private final Map<UUID, String> rawIgnColors = new HashMap<>();
+    private final Map<UUID, String> rawIgnColors = new HashMap<>(); // username colour: TAB + overhead (solid overhead; gradients in TAB)\n    private final Map<UUID, String> rawChatColors = new HashMap<>();
     private final Map<UUID, Long> combatUntil = new HashMap<>();
     private final Map<UUID, Long> timedOutUntil = new ConcurrentHashMap<>();
     private final Map<UUID, String> timeoutReasons = new ConcurrentHashMap<>();
@@ -185,7 +185,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 if (raw != null) { try { rawIgnColors.put(UUID.fromString(key), raw); } catch (IllegalArgumentException ignored) { } }
             }
         }
-        if (getConfig().isConfigurationSection("timeouts")) {
+        if (getConfig().isConfigurationSection("chat-colors")) {\n            for (String key : getConfig().getConfigurationSection("chat-colors").getKeys(false)) {\n                String raw = getConfig().getString("chat-colors." + key);\n                if (raw != null) { try { rawChatColors.put(UUID.fromString(key), raw); } catch (IllegalArgumentException ignored) { } }\n            }\n        }\n        if (getConfig().isConfigurationSection("timeouts")) {
             for (String key : getConfig().getConfigurationSection("timeouts").getKeys(false)) {
                 try {
                     UUID id = UUID.fromString(key);
@@ -866,6 +866,16 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             prefix = prefix.append(mini.deserialize(rankTag(rank))).append(Component.space());
         }
         team.prefix(prefix);
+        String nameRaw = rawIgnColors.get(target.getUniqueId());
+        if (nameRaw != null) {
+            // Scoreboard nametag entries support solid team colours; gradients remain in TAB.
+            String firstHex = nameRaw.matches("(?is).*#[0-9a-f]{6}.*")
+                ? nameRaw.replaceAll("(?is).*?(#[0-9a-fA-F]{6}).*", "$1") : "";
+            org.bukkit.ChatColor legacy = firstHex.isEmpty() ? null : org.bukkit.ChatColor.of(firstHex);
+            if (legacy != null) team.color(legacy);
+        } else {
+            team.color(org.bukkit.ChatColor.WHITE);
+        }
         Component suffix = Component.empty();
         if (manualTag != null && !manualTag.isBlank()) {
             suffix = Component.space().append(mini.deserialize(manualTag));
@@ -2098,18 +2108,18 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
 
     @EventHandler
     public void onChat(AsyncChatEvent event) {
-        Component tag = tags.get(event.getPlayer().getUniqueId());
-        String ignRaw = rawIgnColors.get(event.getPlayer().getUniqueId());
+        UUID id = event.getPlayer().getUniqueId();
+        Component tag = tags.get(id);
+        String chatRaw = rawChatColors.get(id);
         String rank = displayedRank(event.getPlayer());
         String rankMarkup = rank == null ? null : rankTag(rank);
-        if (tag != null || ignRaw != null || rankMarkup != null) {
-            Component ign = ignRaw == null ? event.getPlayer().displayName() : mini.deserialize(ignRaw);
+        if (tag != null || chatRaw != null || rankMarkup != null) {
+            Component chatName = chatRaw == null ? Component.text(event.getPlayer().getName()) : mini.deserialize(chatRaw);
             event.renderer((source, sourceDisplayName, message, viewer) -> {
-                Component name = ignRaw == null ? sourceDisplayName : ign;
                 Component line = Component.empty();
                 if (rankMarkup != null) line = line.append(mini.deserialize(rankMarkup)).append(Component.space());
                 if (tag != null) line = line.append(tag).append(Component.space());
-                return line.append(name).append(Component.text(": ")).append(message);
+                return line.append(chatName).append(Component.text(": ")).append(message);
             });
         }
     }
@@ -3073,6 +3083,142 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             };
         } catch (ArithmeticException | NumberFormatException ex) { return null; }
     }
+
+    // Three independent player-facing cosmetic shops. Each selection is persisted separately.
+    private static final String COSMETIC_TAGS = "§0DSMP Tags";
+    private static final String COSMETIC_NAMES = "§0DSMP Name Colours";
+    private static final String COSMETIC_CHAT = "§0DSMP Chat Colours";
+    private static final String COSMETIC_ACTION = "COSMETIC_ACTION:";
+    private record CosmeticOption(String id, String label, Material icon, String raw, int price, String category) {}
+
+    private List<CosmeticOption> cosmeticOptions(String shop) {
+        if (shop.equals("tags")) return List.of(
+            new CosmeticOption("tag_classic", "CLASSIC", Material.NAME_TAG, "<gradient:#FACC15:#FFFFFF>CLASSIC</gradient>", 32, "CLASSIC"),
+            new CosmeticOption("tag_aura", "AURA", Material.AMETHYST_SHARD, "<gradient:#A855F7:#EC4899>AURA</gradient>", 48, "AURA"),
+            new CosmeticOption("tag_mogger", "MOGGER", Material.GOLD_INGOT, "<gradient:#F59E0B:#FDE68A>MOGGER</gradient>", 48, "MOGGER"),
+            new CosmeticOption("tag_funny", "FUNNY", Material.CAKE, "<gradient:#22C55E:#86EFAC>FUNNY</gradient>", 32, "FUNNY"),
+            new CosmeticOption("tag_christmas", "CHRISTMAS", Material.SNOWBALL, "<gradient:#EF4444:#22C55E>CHRISTMAS</gradient>", 48, "SEASONAL"),
+            new CosmeticOption("tag_sweat", "SWEAT", Material.DIAMOND_SWORD, "<gradient:#38BDF8:#2563EB>SWEAT</gradient>", 64, "GAMER"),
+            new CosmeticOption("tag_goat", "THE GOAT", Material.GOAT_HORN, "<gradient:#FDE047:#F97316>THE GOAT</gradient>", 64, "GAMER"),
+            new CosmeticOption("tag_legend", "LEGEND", Material.NETHER_STAR, "<gradient:#FDE047:#F59E0B>LEGEND</gradient>", 80, "CLASSIC"),
+            new CosmeticOption("tag_void", "VOID", Material.ENDER_PEARL, "<gradient:#7C3AED:#111827>VOID</gradient>", 80, "AURA"),
+            new CosmeticOption("tag_creator", "CREATOR", Material.FIREWORK_STAR, "<gradient:#F43F5E:#8B5CF6>CREATOR</gradient>", 80, "CREATOR")
+        );
+        String[] names = {"Red","Orange","Yellow","Green","Aqua","Blue","Purple","Pink","White","Gray","Black"};
+        String[] hex = {"#EF4444","#F97316","#FACC15","#22C55E","#22D3EE","#3B82F6","#A855F7","#EC4899","#FFFFFF","#9CA3AF","#111827"};
+        List<CosmeticOption> out = new ArrayList<>();
+        for (int i=0;i<names.length;i++) {
+            String raw="<"+hex[i]+">"+(shop.equals("namecolors") ? "PlayerName" : "PlayerName")+"</"+hex[i]+">";
+            out.add(new CosmeticOption("solid_"+names[i].toLowerCase(), names[i]+" Solid", Material.LEATHER_CHESTPLATE, raw, 16, "SOLID"));
+        }
+        out.add(new CosmeticOption("fade_sunset","Sunset Fade",Material.MAGMA_CREAM,"<gradient:#F97316:#EC4899>PlayerName</gradient>",48,"2-COLOUR FADE"));
+        out.add(new CosmeticOption("fade_ocean","Ocean Fade",Material.HEART_OF_THE_SEA,"<gradient:#22D3EE:#2563EB>PlayerName</gradient>",48,"2-COLOUR FADE"));
+        out.add(new CosmeticOption("fade_royal","Royal Fade",Material.AMETHYST_SHARD,"<gradient:#7C3AED:#EC4899>PlayerName</gradient>",48,"2-COLOUR FADE"));
+        out.add(new CosmeticOption("fade_fire","Fire Fade",Material.BLAZE_POWDER,"<gradient:#FACC15:#EF4444>PlayerName</gradient>",48,"2-COLOUR FADE"));
+        out.add(new CosmeticOption("fade_core","DSMP Signature",Material.NETHER_STAR,"<gradient:#FACC15:#FACC15:#3B82F6>PlayerName</gradient>",96,"3-COLOUR FADE"));
+        out.add(new CosmeticOption("fade_galaxy","Galaxy",Material.END_CRYSTAL,"<gradient:#312E81:#A855F7:#EC4899>PlayerName</gradient>",96,"3-COLOUR FADE"));
+        return out;
+    }
+
+    private String cosmeticConfigPath(String shop, UUID id) {
+        return (shop.equals("tags") ? "cosmetics.tags." : shop.equals("namecolors") ? "cosmetics.name-colors." : "cosmetics.chat-colors.") + id;
+    }
+    private String cosmeticOwnedPath(String shop, UUID id) { return cosmeticConfigPath(shop,id)+".owned"; }
+    private String cosmeticSelectedPath(String shop, UUID id) { return cosmeticConfigPath(shop,id)+".selected"; }
+
+    private void openCosmeticMenu(Player player, String shop) {
+        String title = shop.equals("tags") ? COSMETIC_TAGS : shop.equals("namecolors") ? COSMETIC_NAMES : COSMETIC_CHAT;
+        Inventory inv = Bukkit.createInventory(null, 54, Component.text(title));
+        Material[] frame = {Material.YELLOW_STAINED_GLASS_PANE,Material.BLUE_STAINED_GLASS_PANE};
+        for (int x=0;x<9;x++) { inv.setItem(x, cosmeticPane(frame[x%2])); inv.setItem(45+x, cosmeticPane(frame[(x+1)%2])); }
+        for (int row=1;row<5;row++) { inv.setItem(row*9,cosmeticPane(Material.BLUE_STAINED_GLASS_PANE)); inv.setItem(row*9+8,cosmeticPane(Material.YELLOW_STAINED_GLASS_PANE)); }
+        ItemStack header=new ItemStack(Material.NETHER_STAR);
+        var hm=header.getItemMeta();
+        hm.displayName(mini.deserialize("<bold><gradient:#FACC15:#3B82F6>✦ "+(shop.equals("tags")?"TAG COLLECTION":shop.equals("namecolors")?"NAME COLOURS":"CHAT COLOURS")+" ✦</gradient></bold>"));
+        hm.lore(List.of(mini.deserialize("<gray>Diamonds unlock permanent cosmetics.</gray>"),mini.deserialize("<yellow>Click to buy or equip</yellow> <dark_gray>•</dark_gray> <aqua>Custom designs are store-only</aqua>")));
+        header.setItemMeta(hm); inv.setItem(4,header);
+        UUID id=player.getUniqueId();
+        List<CosmeticOption> options=cosmeticOptions(shop);
+        int[] slots={10,11,12,13,14,15,16,19,20,21,22,23,24,25,28,29,30,31,32,33,34};
+        int idx=0;
+        for (CosmeticOption option:options) {
+            if (idx>=slots.length) break;
+            boolean owned=getConfig().getStringList(cosmeticOwnedPath(shop,id)).contains(option.id());
+            boolean selected=option.id().equals(getConfig().getString(cosmeticSelectedPath(shop,id),""));
+            ItemStack item=new ItemStack(option.icon());
+            var meta=item.getItemMeta();
+            String preview=shop.equals("tags")?option.raw():option.raw().replace("PlayerName",player.getName());
+            meta.displayName(mini.deserialize(preview));
+            List<Component> lore=new ArrayList<>();
+            lore.add(mini.deserialize("<gray>"+option.category()+"</gray>"));
+            lore.add(mini.deserialize(owned?"<green>UNLOCKED</green>":"<yellow>Price: "+option.price()+" diamonds</yellow>"));
+            lore.add(mini.deserialize(selected?"<aqua>✓ EQUIPPED</aqua>":owned?"<yellow>Click to equip</yellow>":"<gray>Click to purchase</gray>"));
+            lore.add(Component.text(COSMETIC_ACTION+option.id(),net.kyori.adventure.text.format.NamedTextColor.BLACK));
+            meta.lore(lore); meta.addItemFlags(org.bukkit.inventory.ItemFlag.HIDE_ATTRIBUTES); item.setItemMeta(meta);
+            inv.setItem(slots[idx++],item);
+        }
+        ItemStack custom=new ItemStack(Material.EMERALD);
+        var cm=custom.getItemMeta();
+        cm.displayName(mini.deserialize("<gradient:#FACC15:#3B82F6><bold>✦ CUSTOM "+(shop.equals("tags")?"TAG":shop.equals("namecolors")?"NAME COLOUR":"CHAT COLOUR")+" ✦</bold></gradient>"));
+        cm.lore(List.of(mini.deserialize("<gray>Made-to-order cosmetic</gray>"),mini.deserialize("<yellow>Real-money store purchase</yellow>"),mini.deserialize("<gray>Staff approval/fulfilment required.</gray>"),Component.text(COSMETIC_ACTION+"custom",net.kyori.adventure.text.format.NamedTextColor.BLACK)));
+        custom.setItemMeta(cm); inv.setItem(40,custom);
+        ItemStack close=new ItemStack(Material.BARRIER); var cl=close.getItemMeta(); cl.displayName(mini.deserialize("<red>Close</red>")); close.setItemMeta(cl); inv.setItem(49,close);
+        player.openInventory(inv);
+    }
+    private ItemStack cosmeticPane(Material material) {
+        ItemStack pane=new ItemStack(material); var meta=pane.getItemMeta(); meta.displayName(Component.text(" ")); pane.setItemMeta(meta); return pane;
+    }
+
+    @EventHandler
+    public void onCosmeticMenuClick(InventoryClickEvent event) {
+        String title=net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(event.getView().title());
+        String shop=title.contains("TAG")?"tags":title.contains("NAME")?"namecolors":title.contains("CHAT")?"chatcolors":null;
+        if (shop==null || !title.startsWith("DSMP")) return;
+        event.setCancelled(true);
+        if (!(event.getWhoClicked() instanceof Player player) || event.getClickedInventory()!=event.getView().getTopInventory()) return;
+        ItemStack item=event.getCurrentItem(); if (item==null || !item.hasItemMeta() || item.getItemMeta().lore()==null) return;
+        String action=null;
+        for (Component line:item.getItemMeta().lore()) {
+            String plain=net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(line);
+            if (plain.startsWith(COSMETIC_ACTION)) action=plain.substring(COSMETIC_ACTION.length());
+        }
+        if (action==null) { if (item.getType()==Material.BARRIER) player.closeInventory(); return; }
+        if (action.equals("custom")) {
+            player.sendMessage(mini.deserialize("<yellow>Custom cosmetics are real-money store items. Visit the DSMP store and submit your design for staff approval.</yellow>"));
+            return;
+        }
+        CosmeticOption option=cosmeticOptions(shop).stream().filter(o->o.id().equals(action)).findFirst().orElse(null);
+        if (option==null) return;
+        UUID id=player.getUniqueId();
+        String ownedPath=cosmeticOwnedPath(shop,id);
+        List<String> owned=new ArrayList<>(getConfig().getStringList(ownedPath));
+        if (!owned.contains(option.id())) {
+            int diamonds=0; for (ItemStack stack:player.getInventory().getStorageContents()) if (stack!=null && stack.getType()==Material.DIAMOND) diamonds+=stack.getAmount();
+            if (diamonds<option.price()) { player.sendMessage(Component.text("You need "+option.price()+" diamonds to unlock this cosmetic.")); return; }
+            int remaining=option.price();
+            for (int slot=0;slot<player.getInventory().getStorageContents().length && remaining>0;slot++) {
+                ItemStack stack=player.getInventory().getItem(slot);
+                if (stack==null || stack.getType()!=Material.DIAMOND) continue;
+                int take=Math.min(remaining,stack.getAmount()); stack.setAmount(stack.getAmount()-take); remaining-=take;
+                if (stack.getAmount()<=0) player.getInventory().setItem(slot,null);
+            }
+            owned.add(option.id()); getConfig().set(ownedPath,owned);
+        }
+        getConfig().set(cosmeticSelectedPath(shop,id),option.id());
+        if (shop.equals("tags")) {
+            setStoredTag(player,option.raw());
+        } else if (shop.equals("namecolors")) {
+            String raw=option.raw().replace("PlayerName",player.getName());
+            rawIgnColors.put(id,raw); getConfig().set("ign-colors."+id,raw); updatePlayerTabName(player);
+        } else {
+            String raw=option.raw().replace("PlayerName",player.getName());
+            rawChatColors.put(id,raw); getConfig().set("chat-colors."+id,raw);
+        }
+        saveConfig();
+        player.sendMessage(mini.deserialize("<green>Equipped "+option.label()+"!</green>"));
+        openCosmeticMenu(player,shop);
+    }
+
     private void applyIgnColor(Player player) { updatePlayerTabName(player); }
     private String color(String value) {
         return switch (value.toLowerCase()) {
