@@ -3128,7 +3128,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             new CosmeticOption("tag_goat", "THE GOAT", Material.GOAT_HORN, "<gradient:#FDE047:#F97316>THE GOAT</gradient>", 64, "GAMER"),
             new CosmeticOption("tag_legend", "LEGEND", Material.NETHER_STAR, "<gradient:#FDE047:#F59E0B>LEGEND</gradient>", 80, "CLASSIC"),
             new CosmeticOption("tag_void", "VOID", Material.ENDER_PEARL, "<gradient:#7C3AED:#111827>VOID</gradient>", 80, "AURA"),
-            new CosmeticOption("tag_creator", "CREATOR", Material.FIREWORK_STAR, "<gradient:#F43F5E:#8B5CF6>CREATOR</gradient>", 80, "CREATOR")
+            new CosmeticOption("tag_og", "OG", Material.TOTEM_OF_UNDYING, "<gradient:#FACC15:#FFFFFF>OG</gradient>", 80, "CLASSIC")
         );
         String[] names = {"Red","Orange","Yellow","Green","Aqua","Blue","Purple","Pink","White","Gray","Black"};
         String[] hex = {"#EF4444","#F97316","#FACC15","#22C55E","#22D3EE","#3B82F6","#A855F7","#EC4899","#FFFFFF","#9CA3AF","#111827"};
@@ -3274,9 +3274,10 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 "<#22C55E>Wow, so cool!</#22C55E>");
             Component previewLine = shop.equals("namecolors")
                 ? mini.deserialize(previewName.replace("PlayerName", player.getName()))
-                    .append(mini.deserialize(" <gray>» </gray><white>Wow, so cool!</white>"))
+                    .append(mini.deserialize(" <gray>» </gray><white>Hello!</white>"))
                 : mini.deserialize("<white>" + player.getName() + "</white><gray>: </gray>")
-                    .append(mini.deserialize(previewChat.replace("PlayerName", "Wow, so cool!")));
+                    .append(mini.deserialize(previewChat.replace("PlayerName", player.getName())
+                        .replace("Wow, so cool!", player.getName())));
             pm.lore(List.of(
                 mini.deserialize("<gray>Example display:</gray>"),
                 previewLine,
