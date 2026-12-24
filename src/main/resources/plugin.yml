@@ -12,7 +12,6 @@ commands:
   namecolors:
     description: Open the name colour cosmetics menu
     usage: /namecolors
-    aliases: [colors]
   chatcolors:
     description: Open the chat colour cosmetics menu
     usage: /chatcolors
