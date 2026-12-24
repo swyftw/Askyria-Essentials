@@ -1747,7 +1747,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             Component footer = mini.deserialize(
                 "\n" +
                 "<gradient:#42E8FF:#00B7FF:#1677FF>/discord</gradient> <gray>|</gray> <gradient:#FFF200:#FFD000:#F4B400>/store</gradient> <gray>|</gray> <gradient:#42E8FF:#00B7FF:#1677FF>/tutorial</gradient>\n" +
-                "<bold><gradient:#FFF200:#FFD000:#F4B400>core</gradient><gradient:#42E8FF:#00B7FF:#1677FF>playsmp.org</gradient></bold>"
+                "<gradient:#FFF200:#FFD000:#F4B400>core</gradient><gradient:#42E8FF:#00B7FF:#1677FF>playsmp.org</gradient>"
             );
             player.sendPlayerListHeaderAndFooter(header, footer);
             sendFakeEntries(player, fakeNames);
