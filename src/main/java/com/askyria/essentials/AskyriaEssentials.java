@@ -3193,7 +3193,8 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             player.sendMessage(mini.deserialize("<yellow>Custom cosmetics are real-money store items. Visit the DSMP store and submit your design for staff approval.</yellow>"));
             return;
         }
-        final String actionId=action;\n        CosmeticOption option=cosmeticOptions(shop).stream().filter(o->o.id().equals(actionId)).findFirst().orElse(null);
+        final String actionId=action;
+        CosmeticOption option=cosmeticOptions(shop).stream().filter(o->o.id().equals(actionId)).findFirst().orElse(null);
         if (option==null) return;
         UUID id=player.getUniqueId();
         String ownedPath=cosmeticOwnedPath(shop,id);
