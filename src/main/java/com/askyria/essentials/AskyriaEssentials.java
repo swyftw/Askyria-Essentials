@@ -1746,7 +1746,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             Component footer = mini.deserialize(
                 "\n" +
                 "<gradient:#42E8FF:#00B7FF:#1677FF>/discord</gradient> <gray>|</gray> <gradient:#FFF200:#FFD000:#F4B400>/store</gradient> <gray>|</gray> <gradient:#42E8FF:#00B7FF:#1677FF>/tutorial</gradient>\n" +
-                "<gradient:#FFF200:#FFD000:#F4B400>core</gradient><gradient:#42E8FF:#00B7FF:#1677FF>playsmp.org</gradient>"
+                "<gradient:#FFF200:#FFD000:#F4B400>core</gradient><gradient:#42E8FF:#00B7FF:#1677FF>.playsmp.org</gradient>"
             );
             player.sendPlayerListHeaderAndFooter(header, footer);
             sendFakeEntries(player, fakeNames);
@@ -1765,11 +1765,11 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 mini.deserialize("<bold><gradient:#FFF200:#FFD000:#F4B400>CORE</gradient> <gradient:#42E8FF:#00B7FF:#1677FF>SMP</gradient></bold>")
             );
             objective.setDisplaySlot(DisplaySlot.SIDEBAR);
-            for (int i = 0; i < 8; i++) {
+            for (int i = 0; i < 11; i++) {
                 String entry = ChatColor.values()[i].toString();
                 Team team = board.registerNewTeam("core_line_" + i);
                 team.addEntry(entry);
-                objective.getScore(entry).setScore(8 - i);
+                objective.getScore(entry).setScore(11 - i);
                 objective.getScore(entry).numberFormat(NumberFormat.blank());
             }
             sidebarBoards.put(id, board);
@@ -1788,20 +1788,22 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         int online = Bukkit.getOnlinePlayers().size();
 
         List<Component> lines = List.of(
-            Component.text("✦ ", net.kyori.adventure.text.format.NamedTextColor.LIGHT_PURPLE)
-                .append(Component.text(player.getName(), net.kyori.adventure.text.format.NamedTextColor.WHITE)),
-            mini.deserialize("<red>⚔</red> <white>Kills:</white> <#FF5555>" + kills + "</#FF5555>"),
-            mini.deserialize("<gold>☠</gold> <white>Deaths:</white> <#FF9D35>" + deaths + "</#FF9D35>"),
-            mini.deserialize("<yellow>◷</yellow> <white>Playtime:</white> <yellow>" + playtime + "</yellow>"),
-            mini.deserialize("<green>◉</green> <white>Ping:</white> <#55DD77>" + ping + "ms</#55DD77>"),
             Component.text(" "),
-            mini.deserialize("<green>✚</green> <white>" + online + " online</white>"),
-            mini.deserialize("<gradient:#FFF200:#FFD000:#F4B400>core</gradient><gradient:#42E8FF:#00B7FF:#1677FF>playsmp.org</gradient>")
+            mini.deserialize("<bold><gradient:#FFF200:#FFD000:#F4B400>✦ PROFILE ✦</gradient></bold>"),
+            mini.deserialize("<gray>Player</gray> <white>" + player.getName() + "</white>"),
+            mini.deserialize("<gray>⚔ Kills</gray> <#FFD84D>" + kills + "</#FFD84D>"),
+            mini.deserialize("<gray>☠ Deaths</gray> <#FFD84D>" + deaths + "</#FFD84D>"),
+            mini.deserialize("<gray>◷ Playtime</gray> <#FFD84D>" + playtime + "</#FFD84D>"),
+            mini.deserialize("<gray>⌁ Ping</gray> <#42D9FF>" + ping + "ms</#42D9FF>"),
+            Component.text(" "),
+            mini.deserialize("<bold><gradient:#42E8FF:#00B7FF:#1677FF>✦ SERVER ✦</gradient></bold>"),
+            mini.deserialize("<gray>Online</gray> <white>" + online + "</white>"),
+            mini.deserialize("<gradient:#FFF200:#FFD000:#F4B400>core</gradient><gradient:#42E8FF:#00B7FF:#1677FF>.playsmp.org</gradient>")
         );
 
-        for (int i = 0; i < lines.size(); i++) {
+        for (int i = 0; i < 11; i++) {
             Team team = board.getTeam("core_line_" + i);
-            if (team != null) team.prefix(lines.get(i));
+            if (team != null) team.prefix(i < lines.size() ? lines.get(i) : Component.empty());
         }
         updateAllOverheadNametags(player);
     }
