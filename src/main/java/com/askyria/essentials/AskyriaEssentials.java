@@ -952,6 +952,124 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         player.sendMessage(Component.text("Your active rank is now " + rank + "."));
     }
 
+    private static final String KIT_EDITOR_SELECT_TITLE = "CORE KIT EDITOR: SELECT";
+    private static final String KIT_EDITOR_PREFIX = "CORE KIT EDITOR: ";
+
+    private void openKitEditorSelect(Player player) {
+        Inventory menu = Bukkit.createInventory(null, 27, Component.text(KIT_EDITOR_SELECT_TITLE));
+        Material[] icons = {Material.IRON_CHESTPLATE, Material.DIAMOND_CHESTPLATE,
+            Material.DIAMOND_SWORD, Material.NETHER_STAR, Material.NETHERITE_INGOT};
+        List<String> editable = List.of("STARTER", "BOOSTER", "VIP", "VIP+", "CORE");
+        int[] slots = {10, 12, 13, 14, 16};
+        for (int i = 0; i < editable.size(); i++) {
+            String rank = editable.get(i);
+            ItemStack item = new ItemStack(icons[i]);
+            var meta = item.getItemMeta();
+            meta.displayName(mini.deserialize("<bold><gradient:#FFF200:#FFD000:#F4B400>" + rank + "</gradient> <aqua>KIT</aqua></bold>"));
+            meta.lore(List.of(mini.deserialize("<gray>Click to edit this loadout.</gray>"),
+                mini.deserialize("<yellow>Changes save permanently.</yellow>")));
+            item.setItemMeta(meta);
+            menu.setItem(slots[i], item);
+        }
+        player.openInventory(menu);
+    }
+
+    private void openKitEditor(Player player, String rank) {
+        Inventory editor = Bukkit.createInventory(null, 54, Component.text(KIT_EDITOR_PREFIX + rank));
+        List<ItemStack> contents = buildRankKit(rank);
+        for (int i = 0; i < Math.min(36, contents.size()); i++) {
+            editor.setItem(i, contents.get(i).clone());
+        }
+        ItemStack save = new ItemStack(Material.LIME_CONCRETE);
+        var saveMeta = save.getItemMeta();
+        saveMeta.displayName(mini.deserialize("<bold><green>SAVE KIT</green></bold>"));
+        saveMeta.lore(List.of(mini.deserialize("<gray>Save all items in the top 36 slots.</gray>")));
+        save.setItemMeta(saveMeta);
+        editor.setItem(45, save);
+        ItemStack clear = new ItemStack(Material.BARRIER);
+        var clearMeta = clear.getItemMeta();
+        clearMeta.displayName(mini.deserialize("<red>CLEAR KIT</red>"));
+        clearMeta.lore(List.of(mini.deserialize("<gray>Remove every item from this kit.</gray>")));
+        clear.setItemMeta(clearMeta);
+        editor.setItem(49, clear);
+        ItemStack cancel = new ItemStack(Material.RED_CONCRETE);
+        var cancelMeta = cancel.getItemMeta();
+        cancelMeta.displayName(mini.deserialize("<red>CANCEL</red>"));
+        cancelMeta.lore(List.of(mini.deserialize("<gray>Close without saving.</gray>")));
+        cancel.setItemMeta(cancelMeta);
+        editor.setItem(53, cancel);
+        player.openInventory(editor);
+    }
+
+    private boolean isKitEditorTitle(String title) {
+        return title.startsWith(KIT_EDITOR_PREFIX);
+    }
+
+    @EventHandler
+    public void onKitEditorClick(InventoryClickEvent event) {
+        String title = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
+            .serialize(event.getView().title());
+        if (title.equals(KIT_EDITOR_SELECT_TITLE)) {
+            event.setCancelled(true);
+            if (!(event.getWhoClicked() instanceof Player player) || !player.isOp()) return;
+            int slot = event.getRawSlot();
+            String[] ranks = {"STARTER", "BOOSTER", "VIP", "VIP+", "CORE"};
+            int[] slots = {10, 12, 13, 14, 16};
+            for (int i = 0; i < slots.length; i++) {
+                if (slot == slots[i]) {
+                    openKitEditor(player, ranks[i]);
+                    return;
+                }
+            }
+            return;
+        }
+        if (!isKitEditorTitle(title)) return;
+        if (!(event.getWhoClicked() instanceof Player player) || !player.isOp()) {
+            event.setCancelled(true);
+            return;
+        }
+        String rank = title.substring(KIT_EDITOR_PREFIX.length());
+        int rawSlot = event.getRawSlot();
+        if (rawSlot == 45) {
+            event.setCancelled(true);
+            List<ItemStack> saved = new ArrayList<>();
+            for (int i = 0; i < 36; i++) {
+                ItemStack item = event.getView().getTopInventory().getItem(i);
+                saved.add(item == null || item.getType().isAir() ? null : item.clone());
+            }
+            getConfig().set("kit-loadouts." + rank, saved);
+            saveConfig();
+            player.closeInventory();
+            player.sendMessage(Component.text(rank + " kit saved. Claims and previews now use your edited loadout."));
+            return;
+        }
+        if (rawSlot == 49) {
+            event.setCancelled(true);
+            for (int i = 0; i < 36; i++) event.getView().getTopInventory().setItem(i, null);
+            return;
+        }
+        if (rawSlot == 53 || (rawSlot >= 36 && rawSlot < 54)) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onKitEditorDrag(org.bukkit.event.inventory.InventoryDragEvent event) {
+        String title = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
+            .serialize(event.getView().title());
+        if (!isKitEditorTitle(title)) return;
+        if (!(event.getWhoClicked() instanceof Player player) || !player.isOp()) {
+            event.setCancelled(true);
+            return;
+        }
+        for (int slot : event.getRawSlots()) {
+            if (slot >= 36 && slot < 54) {
+                event.setCancelled(true);
+                return;
+            }
+        }
+    }
+
     private static final String KIT_MENU_TITLE = "CORE SMP KITS";
 
     private void openKitsMenu(Player player) {
@@ -1272,6 +1390,14 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     }
 
     private List<ItemStack> buildRankKit(String rank) {
+        String customPath = "kit-loadouts." + rank;
+        if (getConfig().isList(customPath)) {
+            List<ItemStack> custom = new ArrayList<>();
+            for (Object value : getConfig().getList(customPath, List.of())) {
+                if (value instanceof ItemStack item && !item.getType().isAir()) custom.add(item.clone());
+            }
+            return custom;
+        }
         List<ItemStack> items = new ArrayList<>();
         switch (rank) {
             case "STARTER" -> {
@@ -2598,6 +2724,15 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 return true;
             }
             case "kits" -> {
+                if (args.length > 0 && args[0].equalsIgnoreCase("edit")) {
+                    if (!requireOp(sender)) return true;
+                    if (!(sender instanceof Player player)) {
+                        sender.sendMessage(Component.text("Only players can edit kits."));
+                        return true;
+                    }
+                    openKitEditorSelect(player);
+                    return true;
+                }
                 if (!(sender instanceof Player player)) {
                     sender.sendMessage(Component.text("Only players can open the kits menu."));
                     return true;
