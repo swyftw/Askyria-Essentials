@@ -149,6 +149,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         // Remove retired Askyria custom weapon recipes from the server recipe registry.
         Bukkit.removeRecipe(new org.bukkit.NamespacedKey(this, "god_mace"));
         Bukkit.removeRecipe(new org.bukkit.NamespacedKey(this, "god_spear_recipe"));
+        registerEnderEyeRecipe();
         saveDefaultConfig();
         // Migrate the previous default red-zone sizes to the newly requested 75 x 75 area.
         int configuredRedWidth = getConfig().getInt("spawn-red-zone-width", 50);
@@ -1127,6 +1128,17 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         event.setCancelled(true);
     }
 
+    private void registerEnderEyeRecipe() {
+        org.bukkit.NamespacedKey key = new org.bukkit.NamespacedKey(this, "custom_ender_eye");
+        Bukkit.removeRecipe(key);
+        org.bukkit.inventory.ShapedRecipe recipe = new org.bukkit.inventory.ShapedRecipe(key,
+            new ItemStack(Material.ENDER_EYE));
+        recipe.shape("B", "E", "B");
+        recipe.setIngredient('B', Material.BLAZE_POWDER);
+        recipe.setIngredient('E', Material.EMERALD);
+        Bukkit.addRecipe(recipe);
+    }
+
     private int kitCooldownHours(String rank) {
         return switch (rank) {
             case "VIP+", "CORE" -> 42;
@@ -1169,7 +1181,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     private ItemStack gear(Material material, Enchantment main, int mainLevel, boolean mending) {
         ItemStack item = new ItemStack(material);
         if (main != null) item.addUnsafeEnchantment(main, mainLevel);
-        item.addUnsafeEnchantment(Enchantment.UNBREAKING, 3);
+        item.addUnsafeEnchantment(Enchantment.UNBREAKING, 2);
         if (mending) item.addUnsafeEnchantment(Enchantment.MENDING, 1);
         return item;
     }
@@ -1177,7 +1189,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     private ItemStack rankArmor(Material material, int protection, boolean mending) {
         ItemStack item = new ItemStack(material);
         item.addUnsafeEnchantment(Enchantment.PROTECTION, protection);
-        item.addUnsafeEnchantment(Enchantment.UNBREAKING, 3);
+        item.addUnsafeEnchantment(Enchantment.UNBREAKING, 2);
         if (mending) item.addUnsafeEnchantment(Enchantment.MENDING, 1);
         return item;
     }
@@ -1247,17 +1259,16 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     }
 
     private void addTopTierSupplies(List<ItemStack> items) {
-        items.add(new ItemStack(Material.COBWEB, 64));
-        items.add(new ItemStack(Material.COBWEB, 32));
-        items.add(new ItemStack(Material.BREEZE_ROD, 64));
+        items.add(new ItemStack(Material.COBWEB, 16));
+        items.add(new ItemStack(Material.BREEZE_ROD, 8));
         items.add(new ItemStack(Material.WATER_BUCKET));
-        items.add(new ItemStack(Material.COOKED_BEEF, 64));
-        items.add(new ItemStack(Material.GOLDEN_CARROT, 64));
-        items.add(new ItemStack(Material.GOLDEN_APPLE, 64));
-        items.add(new ItemStack(Material.EXPERIENCE_BOTTLE, 64));
-        items.add(new ItemStack(Material.ARROW, 64));
-        items.add(potion(PotionType.LONG_FIRE_RESISTANCE));
-        addCombatPotions(items, 8, 2, 2, 4);
+        items.add(new ItemStack(Material.COOKED_BEEF, 32));
+        items.add(new ItemStack(Material.GOLDEN_CARROT, 16));
+        items.add(new ItemStack(Material.GOLDEN_APPLE, 8));
+        items.add(new ItemStack(Material.EXPERIENCE_BOTTLE, 16));
+        items.add(new ItemStack(Material.ARROW, 32));
+        items.add(potion(PotionType.FIRE_RESISTANCE));
+        addCombatPotions(items, 2, 0, 1, 1);
     }
 
     private List<ItemStack> buildRankKit(String rank) {
@@ -1277,11 +1288,14 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 items.add(new ItemStack(Material.GOLDEN_CARROT, 16));
             }
             case "BOOSTER" -> {
-                addDiamondArmor(items, 3, false);
-                items.add(gear(Material.DIAMOND_SWORD, Enchantment.SHARPNESS, 3, false));
-                items.add(gear(Material.DIAMOND_PICKAXE, Enchantment.EFFICIENCY, 3, false));
-                items.add(gear(Material.DIAMOND_AXE, Enchantment.EFFICIENCY, 2, false));
-                items.add(gear(Material.DIAMOND_SHOVEL, Enchantment.EFFICIENCY, 2, false));
+                items.add(rankArmor(Material.IRON_HELMET, 1, false));
+                items.add(rankArmor(Material.IRON_CHESTPLATE, 1, false));
+                items.add(rankArmor(Material.IRON_LEGGINGS, 1, false));
+                items.add(rankArmor(Material.IRON_BOOTS, 1, false));
+                items.add(gear(Material.IRON_SWORD, Enchantment.SHARPNESS, 2, false));
+                items.add(gear(Material.IRON_PICKAXE, Enchantment.EFFICIENCY, 2, false));
+                items.add(gear(Material.IRON_AXE, Enchantment.EFFICIENCY, 1, false));
+                items.add(gear(Material.IRON_SHOVEL, Enchantment.EFFICIENCY, 1, false));
                 items.add(rankBow(2));
                 items.add(new ItemStack(Material.ARROW, 32));
                 items.add(new ItemStack(Material.COBWEB, 16));
@@ -1289,16 +1303,16 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 items.add(new ItemStack(Material.WATER_BUCKET));
                 items.add(new ItemStack(Material.COOKED_BEEF, 32));
                 items.add(new ItemStack(Material.GOLDEN_CARROT, 16));
-                items.add(new ItemStack(Material.GOLDEN_APPLE, 8));
+                items.add(new ItemStack(Material.GOLDEN_APPLE, 3));
                 items.add(potion(PotionType.FIRE_RESISTANCE));
-                addCombatPotions(items, 4, 1, 1, 2);
+                addCombatPotions(items, 1, 0, 1, 0);
             }
             case "VIP" -> {
-                addDiamondArmor(items, 4, false);
-                items.add(gear(Material.DIAMOND_SWORD, Enchantment.SHARPNESS, 4, false));
-                items.add(gear(Material.DIAMOND_PICKAXE, Enchantment.EFFICIENCY, 4, false));
-                items.add(gear(Material.DIAMOND_AXE, Enchantment.EFFICIENCY, 3, false));
-                items.add(gear(Material.DIAMOND_SHOVEL, Enchantment.EFFICIENCY, 3, false));
+                addDiamondArmor(items, 2, false);
+                items.add(gear(Material.DIAMOND_SWORD, Enchantment.SHARPNESS, 3, false));
+                items.add(gear(Material.DIAMOND_PICKAXE, Enchantment.EFFICIENCY, 3, false));
+                items.add(gear(Material.DIAMOND_AXE, Enchantment.EFFICIENCY, 2, false));
+                items.add(gear(Material.DIAMOND_SHOVEL, Enchantment.EFFICIENCY, 2, false));
                 items.add(rankBow(3));
                 items.add(new ItemStack(Material.ARROW, 64));
                 items.add(new ItemStack(Material.COBWEB, 24));
@@ -1306,35 +1320,34 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 items.add(new ItemStack(Material.WATER_BUCKET, 2));
                 items.add(new ItemStack(Material.COOKED_BEEF, 64));
                 items.add(new ItemStack(Material.GOLDEN_CARROT, 32));
-                items.add(new ItemStack(Material.GOLDEN_APPLE, 16));
+                items.add(new ItemStack(Material.GOLDEN_APPLE, 5));
                 items.add(potion(PotionType.FIRE_RESISTANCE));
-                addCombatPotions(items, 4, 1, 1, 2);
+                addCombatPotions(items, 2, 0, 1, 1);
             }
             case "VIP+" -> {
-                addMaxDiamondArmor(items);
-                items.add(maxSword(Material.DIAMOND_SWORD));
-                items.add(maxPickaxe(Material.DIAMOND_PICKAXE));
-                items.add(maxTool(Material.DIAMOND_AXE));
-                items.add(maxTool(Material.DIAMOND_SHOVEL));
-                items.add(rankBow(5));
+                addDiamondArmor(items, 3, false);
+                items.add(gear(Material.DIAMOND_SWORD, Enchantment.SHARPNESS, 3, false));
+                items.add(gear(Material.DIAMOND_PICKAXE, Enchantment.EFFICIENCY, 3, false));
+                items.add(gear(Material.DIAMOND_AXE, Enchantment.EFFICIENCY, 2, false));
+                items.add(gear(Material.DIAMOND_SHOVEL, Enchantment.EFFICIENCY, 2, false));
+                items.add(rankBow(3));
                 addTopTierSupplies(items);
             }
             case "CORE" -> {
-                addMaxDiamondArmor(items);
-                items.add(maxSword(Material.NETHERITE_SWORD));
-                items.add(maxPickaxe(Material.NETHERITE_PICKAXE));
-                items.add(maxTool(Material.NETHERITE_AXE));
-                items.add(maxTool(Material.NETHERITE_SHOVEL));
-                items.add(rankBow(5));
+                addDiamondArmor(items, 3, false);
+                items.add(gear(Material.NETHERITE_SWORD, Enchantment.SHARPNESS, 4, false));
+                items.add(gear(Material.NETHERITE_PICKAXE, Enchantment.EFFICIENCY, 4, false));
+                items.add(gear(Material.NETHERITE_AXE, Enchantment.EFFICIENCY, 3, false));
+                items.add(gear(Material.NETHERITE_SHOVEL, Enchantment.EFFICIENCY, 3, false));
+                items.add(rankBow(4));
                 items.add(new ItemStack(Material.SHIELD));
-                items.add(new ItemStack(Material.TNT, 16));
-                items.add(new ItemStack(Material.OBSIDIAN, 32));
-                items.add(new ItemStack(Material.GOLDEN_APPLE, 32));
+                items.add(new ItemStack(Material.OBSIDIAN, 16));
+                items.add(new ItemStack(Material.GOLDEN_APPLE, 8));
                 addTopTierSupplies(items);
             }
         }
-        // Every kit is a complete 36-slot inventory loadout. Higher tiers receive
-        // stronger gear and better quantities; VIP is deliberately above Booster.
+        // Temporary Season 1 launch balance: keep useful progression without filling
+        // every slot with combat supplies. These values can be restored after week one.
         fillKitSlots(items, rank);
         return items;
     }
@@ -1351,36 +1364,33 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 extras.add(new ItemStack(Material.BREAD, 16));
             }
             case "BOOSTER" -> {
-                extras.add(new ItemStack(Material.GOLDEN_APPLE, 8));
-                extras.add(new ItemStack(Material.COOKED_BEEF, 32));
+                extras.add(new ItemStack(Material.GOLDEN_APPLE, 3));
+                extras.add(new ItemStack(Material.COOKED_BEEF, 16));
+                extras.add(new ItemStack(Material.COBWEB, 4));
+                extras.add(new ItemStack(Material.BREEZE_ROD, 4));
+                extras.add(new ItemStack(Material.ARROW, 16));
+                extras.add(new ItemStack(Material.GOLDEN_CARROT, 12));
+            }
+            case "VIP" -> {
+                extras.add(new ItemStack(Material.GOLDEN_APPLE, 5));
+                extras.add(new ItemStack(Material.EXPERIENCE_BOTTLE, 8));
                 extras.add(new ItemStack(Material.COBWEB, 8));
                 extras.add(new ItemStack(Material.BREEZE_ROD, 8));
                 extras.add(new ItemStack(Material.ARROW, 32));
-                extras.add(new ItemStack(Material.GOLDEN_CARROT, 24));
-            }
-            case "VIP" -> {
-                extras.add(new ItemStack(Material.GOLDEN_APPLE, 16));
-                extras.add(new ItemStack(Material.EXPERIENCE_BOTTLE, 32));
-                extras.add(new ItemStack(Material.COBWEB, 16));
-                extras.add(new ItemStack(Material.BREEZE_ROD, 16));
-                extras.add(new ItemStack(Material.ARROW, 64));
-                extras.add(new ItemStack(Material.GOLDEN_CARROT, 48));
-                extras.add(new ItemStack(Material.EXPERIENCE_BOTTLE, 32));
-                extras.add(new ItemStack(Material.TOTEM_OF_UNDYING, 1));
+                extras.add(new ItemStack(Material.GOLDEN_CARROT, 16));
             }
             default -> {
-                extras.add(new ItemStack(Material.GOLDEN_APPLE, 32));
-                extras.add(new ItemStack(Material.OBSIDIAN, 32));
-                extras.add(new ItemStack(Material.COBWEB, 32));
-                extras.add(new ItemStack(Material.BREEZE_ROD, 32));
-                extras.add(new ItemStack(Material.ARROW, 64));
-                extras.add(new ItemStack(Material.GOLDEN_CARROT, 64));
-                extras.add(new ItemStack(Material.EXPERIENCE_BOTTLE, 64));
-                extras.add(new ItemStack(Material.OBSIDIAN, 32));
+                extras.add(new ItemStack(Material.GOLDEN_APPLE, 8));
+                extras.add(new ItemStack(Material.OBSIDIAN, 16));
+                extras.add(new ItemStack(Material.COBWEB, 12));
+                extras.add(new ItemStack(Material.BREEZE_ROD, 8));
+                extras.add(new ItemStack(Material.ARROW, 32));
+                extras.add(new ItemStack(Material.GOLDEN_CARROT, 24));
+                extras.add(new ItemStack(Material.EXPERIENCE_BOTTLE, 16));
             }
         }
         int index = 0;
-        while (items.size() < 36 && !extras.isEmpty()) {
+        while (items.size() < 27 && !extras.isEmpty()) {
             items.add(extras.get(index % extras.size()).clone());
             index++;
         }
