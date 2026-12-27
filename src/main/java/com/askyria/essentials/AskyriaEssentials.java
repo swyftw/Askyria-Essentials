@@ -1070,13 +1070,14 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         }
     }
 
-    private static final String TUTORIAL_TITLE = "CORE TUTORIAL";
+    private static final String TUTORIAL_TITLE = "CORE GUIDE";
 
     private void tutorialItem(Inventory menu, int slot, Material material, String name, List<String> lore) {
         ItemStack item = new ItemStack(material);
         var meta = item.getItemMeta();
         meta.displayName(mini.deserialize(name));
         meta.lore(lore.stream().map(mini::deserialize).toList());
+        meta.addItemFlags(org.bukkit.inventory.ItemFlag.HIDE_ATTRIBUTES);
         item.setItemMeta(meta);
         menu.setItem(slot, item);
     }
@@ -1086,130 +1087,92 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     }
 
     private void openTutorial(Player player, int page) {
-        int current = Math.max(1, Math.min(7, page));
-        Inventory menu = Bukkit.createInventory(null, 54,
-            Component.text(TUTORIAL_TITLE + " | " + current + "/7"));
+        int current = Math.max(1, Math.min(5, page));
+        Inventory menu = Bukkit.createInventory(null, 36,
+            Component.text(TUTORIAL_TITLE + "  •  " + current + "/5"));
 
-        // The guide uses familiar symbols and distinct section colors rather than one theme color.
-        Material icon = switch (current) {
+        // A compact, card-based guide: no fake crafting grid or cluttered ingredient slots.
+        Material pane = Material.GRAY_STAINED_GLASS_PANE;
+        for (int slot = 0; slot < 9; slot++) {
+            tutorialItem(menu, slot, pane, "<dark_gray> ", List.of());
+            tutorialItem(menu, 27 + slot, pane, "<dark_gray> ", List.of());
+        }
+        tutorialItem(menu, 9, pane, "<dark_gray> ", List.of());
+        tutorialItem(menu, 17, pane, "<dark_gray> ", List.of());
+        tutorialItem(menu, 18, pane, "<dark_gray> ", List.of());
+        tutorialItem(menu, 26, pane, "<dark_gray> ", List.of());
+
+        String heading = switch (current) {
+            case 1 -> "<bold><gold>✦ WELCOME</gold></bold>";
+            case 2 -> "<bold><red>⚔ STRENGTH</red></bold>";
+            case 3 -> "<bold><aqua>✧ ENERGY & COMBAT</aqua></bold>";
+            case 4 -> "<bold><green>⌂ CUSTOM RECIPES</green></bold>";
+            default -> "<bold><light_purple>✉ COMMUNITY</light_purple></bold>";
+        };
+        tutorialItem(menu, 4, switch (current) {
             case 1 -> Material.COMPASS;
             case 2 -> Material.IRON_SWORD;
-            case 3 -> Material.GOLDEN_APPLE;
-            case 4 -> Material.SHIELD;
-            case 5 -> Material.NETHER_STAR;
-            case 6 -> Material.CRAFTING_TABLE;
-            default -> Material.ENDER_EYE;
-        };
-        String heading = switch (current) {
-            case 1 -> "<bold><gold>Welcome to CORE SMP</gold></bold>";
-            case 2 -> "<bold><red>Strength System</red></bold>";
-            case 3 -> "<bold><yellow>Energy System</yellow></bold>";
-            case 4 -> "<bold><aqua>Combat & Equipment</aqua></bold>";
-            case 5 -> "<bold><light_purple>Abilities</light_purple></bold>";
-            case 6 -> "<bold><green>Custom Recipes</green></bold>";
-            default -> "<bold><green>Ender Eye Recipe</green></bold>";
-        };
-        tutorialItem(menu, 4, icon, heading,
-            List.of("<gray>Step " + current + " of 7</gray>"));
+            case 3 -> Material.LIGHTNING_ROD;
+            case 4 -> Material.CRAFTING_TABLE;
+            default -> Material.FIREWORK_ROCKET;
+        }, heading, List.of("<gray>CORE SMP • PLAYER GUIDE</gray>", "<dark_gray>Page " + current + " of 5</dark_gray>"));
 
         switch (current) {
             case 1 -> {
-                tutorialItem(menu, 20, Material.COMPASS, "<gold>Getting started",
-                    List.of("<gray>Explore, gather resources and build your base.</gray>",
-                        "<gray>Use /spawn to return to spawn.</gray>"));
-                tutorialItem(menu, 22, Material.CHEST, "<yellow>Kits & ranks",
-                    List.of("<gray>Use /kits to view kits you can claim.</gray>",
-                        "<gray>Right-click a kit to preview its contents.</gray>"));
-                tutorialItem(menu, 24, Material.SHIELD, "<aqua>Spawn protection",
-                    List.of("<gray>Check the visible zone boundaries.</gray>",
-                        "<gray>Combat-tagged players cannot enter safe areas.</gray>"));
+                tutorialItem(menu, 11, Material.COMPASS, "<gold>⌖ START HERE",
+                    List.of("<gray>Explore, gather resources and build.</gray>", "<gray>Use /spawn to return to spawn.</gray>"));
+                tutorialItem(menu, 13, Material.CHEST, "<yellow>▣ KITS",
+                    List.of("<gray>Open /kits to view your available kits.</gray>", "<gray>Right-click a kit to preview it.</gray>"));
+                tutorialItem(menu, 15, Material.SHIELD, "<aqua>⬡ SAFE ZONES",
+                    List.of("<gray>Watch the colored zone boundaries.</gray>", "<gray>Combat-tagged players cannot enter safe areas.</gray>"));
+                tutorialItem(menu, 22, Material.PLAYER_HEAD, "<white>YOUR FIRST MINUTES",
+                    List.of("<gray>Gather basic gear before fighting.</gray>", "<gray>Read each guide page with the arrows below.</gray>"));
             }
             case 2 -> {
-                tutorialItem(menu, 20, Material.IRON_SWORD, "<red>Gain strength",
-                    List.of("<gray>Kill a player: gain 1 strength.</gray>"));
-                tutorialItem(menu, 22, Material.SKELETON_SKULL, "<dark_red>Lose strength",
-                    List.of("<gray>Die to a player: lose 1 strength.</gray>",
-                        "<gray>Strength affects your progression and abilities.</gray>"));
-                tutorialItem(menu, 24, Material.NETHER_STAR, "<gold>Strength limits",
-                    List.of("<gray>Follow the strength level shown by the plugin.</gray>",
-                        "<gray>Check your current level before taking fights.</gray>"));
+                tutorialItem(menu, 11, Material.IRON_SWORD, "<red>⚔ PLAYER KILLS",
+                    List.of("<gray>Player kill: <green>+1 Strength</green>.</gray>"));
+                tutorialItem(menu, 13, Material.SKELETON_SKULL, "<dark_red>☠ DEATHS",
+                    List.of("<gray>Player death: <red>-1 Strength</red>.</gray>"));
+                tutorialItem(menu, 15, Material.NETHER_STAR, "<gold>✦ PROGRESSION",
+                    List.of("<gray>Strength affects progression and abilities.</gray>", "<gray>Check your level before taking fights.</gray>"));
+                tutorialItem(menu, 22, Material.BOOK, "<white>PLAY SMART",
+                    List.of("<gray>Build up carefully and learn your abilities.</gray>"));
             }
             case 3 -> {
-                tutorialItem(menu, 22, Material.LIGHTNING_ROD, "<yellow>Energy",
-                    List.of("<gray>Your gem uses energy, up to 10.</gray>",
-                        "<gray>Fleeing and passive energy loss can drain it.</gray>",
-                        "<gray>At 0 energy, abilities stop working.</gray>",
-                        "<gray>Fight carefully and manage your energy.</gray>"));
+                tutorialItem(menu, 11, Material.LIGHTNING_ROD, "<yellow>⚡ ENERGY",
+                    List.of("<gray>Your gem has up to 10 energy.</gray>", "<gray>Fleeing and passive drain can use energy.</gray>"));
+                tutorialItem(menu, 13, Material.SHIELD, "<aqua>⬡ COMBAT",
+                    List.of("<gray>Choose your weapon and armor wisely.</gray>", "<gray>Use shields and positioning to survive.</gray>"));
+                tutorialItem(menu, 15, Material.BLAZE_POWDER, "<light_purple>✧ ABILITIES",
+                    List.of("<gray>Passives unlock at configured strength levels.</gray>", "<gray>Ultimates require Strength 5 by default.</gray>"));
+                tutorialItem(menu, 22, Material.BOW, "<green>WEAPON CHOICES",
+                    List.of("<gray>Swords, axes, tridents, bows, crossbows,</gray>", "<gray>maces and spears each have their uses.</gray>"));
             }
             case 4 -> {
-                tutorialItem(menu, 19, Material.IRON_SWORD, "<red>Swords & axes",
-                    List.of("<gray>Choose your weapon for the fight.</gray>"));
-                tutorialItem(menu, 21, Material.TRIDENT, "<aqua>Tridents & spears",
-                    List.of("<gray>Use their reach and utility wisely.</gray>"));
-                tutorialItem(menu, 23, Material.SHIELD, "<blue>Defence",
-                    List.of("<gray>Shields and armor help you survive.</gray>"));
-                tutorialItem(menu, 25, Material.BOW, "<green>Ranged weapons",
-                    List.of("<gray>Bows and crossbows let you fight at range.</gray>"));
-                tutorialItem(menu, 31, Material.MACE, "<gold>Special weapons",
-                    List.of("<gray>Maces reward smart timing and positioning.</gray>"));
+                tutorialItem(menu, 11, Material.GOLDEN_APPLE, "<gold>✦ GOLDEN APPLE",
+                    List.of("<gray>Custom recipe:</gray>", "<yellow>4 Gold Ingots + 1 Apple</yellow>", "<gray>Gold ingots around the apple in a cross.</gray>"));
+                tutorialItem(menu, 13, Material.COBWEB, "<white>✧ COBWEB",
+                    List.of("<gray>Custom recipe:</gray>", "<yellow>5 String</yellow>", "<gray>Place string in an X pattern.</gray>"));
+                tutorialItem(menu, 15, Material.ANVIL, "<gray>⚒ ANVIL",
+                    List.of("<gray>Custom recipe:</gray>", "<yellow>6 Iron Ingots + 1 Iron Block</yellow>", "<gray>Three ingots across the top and bottom,</gray>", "<gray>iron block in the middle.</gray>"));
+                tutorialItem(menu, 22, Material.ENDER_EYE, "<green>◉ ENDER EYE",
+                    List.of("<gray>Custom recipe:</gray>", "<yellow>Blaze Powder</yellow>", "<green>Emerald</green>", "<yellow>Blaze Powder</yellow>", "<gray>Place vertically in the center column.</gray>"));
             }
             case 5 -> {
-                tutorialItem(menu, 21, Material.NETHER_STAR, "<light_purple>Passives",
-                    List.of("<gray>Passive abilities unlock at configured</gray>",
-                        "<gray>strength requirements.</gray>"));
-                tutorialItem(menu, 23, Material.BLAZE_POWDER, "<gold>Ultimates",
-                    List.of("<gray>Ultimate abilities require strength 5</gray>",
-                        "<gray>by default. Energy may also be required.</gray>"));
-            }
-            case 6 -> {
-                // Golden Apple: gold ingots around an apple in a cross pattern.
-                tutorialItem(menu, 11, Material.GOLD_INGOT, "<yellow>Gold Ingot", List.of());
-                tutorialItem(menu, 19, Material.GOLD_INGOT, "<yellow>Gold Ingot", List.of());
-                tutorialItem(menu, 20, Material.APPLE, "<red>Apple", List.of());
-                tutorialItem(menu, 21, Material.GOLD_INGOT, "<yellow>Gold Ingot", List.of());
-                tutorialItem(menu, 29, Material.GOLD_INGOT, "<yellow>Gold Ingot", List.of());
-                tutorialItem(menu, 15, Material.GOLDEN_APPLE, "<gold>Golden Apple",
-                    List.of("<gray>Custom recipe</gray>"));
-
-                // Cobweb: string in an X pattern.
-                int[] stringSlots = {14, 16, 24, 32, 34};
-                for (int slot : stringSlots) tutorialItem(menu, slot, Material.STRING, "<white>String", List.of());
-                tutorialItem(menu, 26, Material.COBWEB, "<white>Cobweb",
-                    List.of("<gray>Custom recipe</gray>"));
-                tutorialItem(menu, 40, Material.PAPER, "<green>Next: Anvil & Ender Eye",
-                    List.of("<gray>Both recipes are shown on the next page.</gray>"));
-            }
-            case 7 -> {
-                // Anvil: 3 iron ingots, iron block, 3 iron ingots.
-                tutorialItem(menu, 10, Material.IRON_INGOT, "<white>Iron Ingot", List.of());
-                tutorialItem(menu, 11, Material.IRON_INGOT, "<white>Iron Ingot", List.of());
-                tutorialItem(menu, 12, Material.IRON_INGOT, "<white>Iron Ingot", List.of());
-                tutorialItem(menu, 20, Material.IRON_BLOCK, "<white>Iron Block", List.of());
-                tutorialItem(menu, 28, Material.IRON_INGOT, "<white>Iron Ingot", List.of());
-                tutorialItem(menu, 29, Material.IRON_INGOT, "<white>Iron Ingot", List.of());
-                tutorialItem(menu, 30, Material.IRON_INGOT, "<white>Iron Ingot", List.of());
-                tutorialItem(menu, 14, Material.ANVIL, "<gray>Anvil",
-                    List.of("<gray>Custom CORE SMP recipe</gray>"));
-
-                // Ender Eye: blaze powder, emerald, blaze powder vertically.
-                tutorialItem(menu, 16, Material.BLAZE_POWDER, "<gold>Blaze Powder", List.of());
-                tutorialItem(menu, 25, Material.EMERALD, "<green>Emerald", List.of());
-                tutorialItem(menu, 34, Material.BLAZE_POWDER, "<gold>Blaze Powder", List.of());
-                tutorialItem(menu, 26, Material.ENDER_EYE, "<yellow>Ender Eye",
-                    List.of("<gray>Custom CORE SMP recipe</gray>"));
-                tutorialItem(menu, 40, Material.PAPER, "<aqua>Discord",
-                    List.of("<gray>Click to get the clickable invite.</gray>"));
+                tutorialItem(menu, 12, Material.DISCORD, "<light_purple>✉ JOIN THE DISCORD",
+                    List.of("<gray>Click to open the official CORE SMP Discord.</gray>", "<aqua>discord.gg/znxwKpH2S9</aqua>"));
+                tutorialItem(menu, 14, Material.EMERALD, "<green>GOOD LUCK",
+                    List.of("<gray>Have fun, play fair and enjoy the season.</gray>"));
             }
         }
 
-        tutorialItem(menu, 45, Material.ARROW, "<white>◀ Back",
-            List.of("<gray>Go to the previous step.</gray>"));
-        tutorialItem(menu, 49, Material.BARRIER, "<red>Skip",
-            List.of("<gray>Close the tutorial.</gray>"));
-        tutorialItem(menu, 53, current == 7 ? Material.LIME_DYE : Material.SPECTRAL_ARROW,
-            current == 7 ? "<green>Finish ✔" : "<green>Next ▶",
-            List.of("<gray>" + (current == 7 ? "Complete the guide." : "Continue to the next step.") + "</gray>"));
-        tutorialItem(menu, 4, icon, heading, List.of("<gray>Step " + current + " of 7</gray>"));
+        tutorialItem(menu, 30, Material.ARROW, "<white>← BACK",
+            List.of("<gray>Previous page</gray>"));
+        tutorialItem(menu, 31, Material.BARRIER, "<red>✕ CLOSE",
+            List.of("<gray>Close the guide</gray>"));
+        tutorialItem(menu, 32, current == 5 ? Material.LIME_DYE : Material.SPECTRAL_ARROW,
+            current == 5 ? "<green>✓ DONE" : "<aqua>NEXT →",
+            List.of("<gray>" + (current == 5 ? "Finish the guide" : "Next page") + "</gray>"));
         player.openInventory(menu);
     }
 
@@ -1217,27 +1180,24 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     public void onTutorialClick(InventoryClickEvent event) {
         String title = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
             .serialize(event.getView().title());
-        if (!title.startsWith(TUTORIAL_TITLE + " | ")) return;
+        if (!title.startsWith(TUTORIAL_TITLE + "  •  ")) return;
         event.setCancelled(true);
         if (!(event.getWhoClicked() instanceof Player player)) return;
         int page;
         try {
-            String part = title.substring((TUTORIAL_TITLE + " | ").length());
-            page = Integer.parseInt(part.split("/")[0]);
+            page = Integer.parseInt(title.substring((TUTORIAL_TITLE + "  •  ").length()).split("/")[0]);
         } catch (RuntimeException ignored) {
             return;
         }
         int slot = event.getRawSlot();
-        if (slot == 45 && page > 1) {
-            openTutorial(player, page - 1);
-        } else if (slot == 53) {
-            if (page < 7) openTutorial(player, page + 1);
+        if (slot == 30 && page > 1) openTutorial(player, page - 1);
+        else if (slot == 32) {
+            if (page < 5) openTutorial(player, page + 1);
             else player.closeInventory();
-        } else if (slot == 49) {
+        } else if (slot == 31) player.closeInventory();
+        else if (page == 5 && slot == 12) {
             player.closeInventory();
-        } else if (page == 7 && slot == 40) {
-            player.closeInventory();
-            player.sendMessage(mini.deserialize("<gray>Join our Discord: <click:open_url:'https://discord.gg/znxwKpH2S9'><underlined><aqua>discord.gg/znxwKpH2S9</aqua></underlined></click>"));
+            player.sendMessage(mini.deserialize("<gray>Join CORE SMP: <click:open_url:'https://discord.gg/znxwKpH2S9'><underlined><aqua>discord.gg/znxwKpH2S9</aqua></underlined></click>"));
         }
     }
 
@@ -2095,17 +2055,17 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         int online = Bukkit.getOnlinePlayers().size();
 
         List<Component> lines = List.of(
+            mini.deserialize("<dark_gray>✦ <gold><bold>PLAYER PROFILE</bold></gold>"),
+            mini.deserialize("<gray>♟</gray> <white>" + player.getName() + "</white>"),
+            mini.deserialize("<green>⚔</green> <gray>Kills</gray> <white>" + kills + "</white>"),
+            mini.deserialize("<red>☠</red> <gray>Deaths</gray> <white>" + deaths + "</white>"),
+            mini.deserialize("<aqua>◷</aqua> <gray>Playtime</gray> <white>" + playtime + "</white>"),
+            mini.deserialize("<light_purple>⌁</light_purple> <gray>Ping</gray> <white>" + ping + "ms</white>"),
             Component.text(" "),
-            mini.deserialize("<bold><gold>YOUR STATS</gold></bold>"),
-            mini.deserialize("<gray>Player:</gray> <white>" + player.getName() + "</white>"),
-            mini.deserialize("<gray>Kills:</gray> <yellow>" + kills + "</yellow>"),
-            mini.deserialize("<gray>Deaths:</gray> <yellow>" + deaths + "</yellow>"),
-            mini.deserialize("<gray>Playtime:</gray> <aqua>" + playtime + "</aqua>"),
-            mini.deserialize("<gray>Ping:</gray> <aqua>" + ping + "ms</aqua>"),
-            Component.text(" "),
-            mini.deserialize("<bold><aqua>SERVER</aqua></bold>"),
-            mini.deserialize("<gray>Online:</gray> <white>" + online + "</white>"),
-            mini.deserialize("<white>core.playsmp.org</white>")
+            mini.deserialize("<dark_gray>✦ <aqua><bold>SERVER STATUS</bold></aqua>"),
+            mini.deserialize("<green>●</green> <gray>Online</gray> <white>" + online + "</white>"),
+            mini.deserialize("<gold>◆</gold> <yellow>CORE</yellow> <aqua>SMP</aqua>"),
+            mini.deserialize("<gray>⌁</gray> <white>core.playsmp.org</white>")
         );
 
         for (int i = 0; i < 11; i++) {
