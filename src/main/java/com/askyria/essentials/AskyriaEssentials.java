@@ -1133,7 +1133,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 tutorialItem(menu, 31, Material.BOOK, "<white>CHECK YOUR LEVEL", List.of("<gray>Use </gray><aqua>/strength</aqua><gray> to view your</gray>", "<gray>current strength and weapon.</gray>"));
             }
             case 3 -> {
-                Material[] classIcons = {Material.IRON_SWORD, Material.IRON_AXE, Material.TRIDENT, Material.SHIELD, Material.BOW, Material.CROSSBOW, Material.IRON_CHESTPLATE, Material.MACE, Material.SPEAR};
+                Material[] classIcons = {Material.IRON_SWORD, Material.IRON_AXE, Material.TRIDENT, Material.SHIELD, Material.BOW, Material.CROSSBOW, Material.IRON_CHESTPLATE, Material.MACE, Material.FISHING_ROD};
                 String[] classNames = {"SWORD", "AXE", "TRIDENT", "SHIELD", "BOW", "CROSSBOW", "ARMOR", "MACE", "SPEAR"};
                 int[] classSlots = {19,20,21,22,23,24,28,30,32};
                 for (int i = 0; i < classNames.length; i++) {
