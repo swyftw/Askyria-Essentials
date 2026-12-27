@@ -1159,7 +1159,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                     List.of("<gray>Custom recipe:</gray>", "<yellow>Blaze Powder</yellow>", "<green>Emerald</green>", "<yellow>Blaze Powder</yellow>", "<gray>Place vertically in the center column.</gray>"));
             }
             case 5 -> {
-                tutorialItem(menu, 12, Material.DISCORD, "<light_purple>✉ JOIN THE DISCORD",
+                tutorialItem(menu, 12, Material.PAPER, "<light_purple>✉ JOIN THE DISCORD",
                     List.of("<gray>Click to open the official CORE SMP Discord.</gray>", "<aqua>discord.gg/znxwKpH2S9</aqua>"));
                 tutorialItem(menu, 14, Material.EMERALD, "<green>GOOD LUCK",
                     List.of("<gray>Have fun, play fair and enjoy the season.</gray>"));
