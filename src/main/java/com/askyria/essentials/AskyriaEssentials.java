@@ -1139,24 +1139,24 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                     List.of("<gray>Use <aqua>/strength</aqua> to view your current level.</gray>", "<gray>Configured server limits may differ.</gray>"));
             }
             case 3 -> {
-                tutorialItem(menu, 11, Material.BLAZE_POWDER, "<gold>✦ STRENGTH ITEM",
+                tutorialItem(menu, 11, Material.NETHER_STAR, "<gold>✦ ABILITIES",
+                    List.of("<gray>Open your Strength ability menu</gray>", "<gray>to view the abilities you can use.</gray>"));
+                tutorialItem(menu, 13, Material.BOOK, "<aqua>▣ SELECT AN ABILITY",
+                    List.of("<gray>Click an ability to read its effect</gray>", "<gray>and the control needed to activate it.</gray>"));
+                tutorialItem(menu, 15, Material.CLOCK, "<light_purple>◷ COOLDOWNS",
+                    List.of("<gray>Check the ability's cooldown</gray>", "<gray>before using it again.</gray>"));
+                tutorialItem(menu, 22, Material.BLAZE_POWDER, "<green>✦ STRENGTH ITEM",
                     List.of("<gray>Consume a Strength Item to gain</gray>", "<green>+1 Strength</green><gray>.</gray>"));
-                tutorialItem(menu, 13, Material.TOTEM_OF_UNDYING, "<red>☠ DEATH-BAN",
-                    List.of("<gray>Reaching the minimum Strength</gray>", "<gray>triggers the configured death-ban.</gray>"));
-                tutorialItem(menu, 15, Material.EMERALD, "<green>✚ REVIVE KIT",
-                    List.of("<gray>A Revive Kit can bring back</gray>", "<gray>a death-banned player.</gray>"));
-                tutorialItem(menu, 22, Material.SHIELD, "<aqua>⚔ FIGHT SMART",
-                    List.of("<gray>Strength changes your damage.</gray>", "<gray>Gear up before challenging stronger players.</gray>"));
             }
             case 4 -> {
                 tutorialItem(menu, 11, Material.GOLDEN_APPLE, "<gold>✦ GOLDEN APPLE",
-                    List.of("<gray>Custom recipe:</gray>", "<yellow>4 Gold Ingots + 1 Apple</yellow>", "<gray>Gold ingots around the apple in a cross.</gray>"));
+                    List.of("<gray>Click to view the 3×3 crafting layout.</gray>", "<yellow>4 Gold Ingots + 1 Apple</yellow>"));
                 tutorialItem(menu, 13, Material.COBWEB, "<white>✧ COBWEB",
-                    List.of("<gray>Custom recipe:</gray>", "<yellow>5 String</yellow>", "<gray>Place string in an X pattern.</gray>"));
+                    List.of("<gray>Click to view the 3×3 crafting layout.</gray>", "<yellow>5 String</yellow>"));
                 tutorialItem(menu, 15, Material.ANVIL, "<gray>⚒ ANVIL",
-                    List.of("<gray>Custom recipe:</gray>", "<yellow>6 Iron Ingots + 1 Iron Block</yellow>", "<gray>Three ingots across the top and bottom,</gray>", "<gray>iron block in the middle.</gray>"));
+                    List.of("<gray>Click to view the 3×3 crafting layout.</gray>", "<yellow>6 Iron Ingots + 1 Iron Block</yellow>"));
                 tutorialItem(menu, 22, Material.ENDER_EYE, "<green>◉ ENDER EYE",
-                    List.of("<gray>Custom recipe:</gray>", "<yellow>Blaze Powder</yellow>", "<green>Emerald</green>", "<yellow>Blaze Powder</yellow>", "<gray>Place vertically in the center column.</gray>"));
+                    List.of("<gray>Click to view the 3×3 crafting layout.</gray>", "<yellow>Blaze Powder + Emerald</yellow>"));
             }
             case 5 -> {
                 tutorialItem(menu, 12, Material.PAPER, "<light_purple>✉ JOIN THE DISCORD",
@@ -1174,6 +1174,66 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             current == 5 ? "<green>✓ DONE" : "<aqua>NEXT →",
             List.of("<gray>" + (current == 5 ? "Finish the guide" : "Next page") + "</gray>"));
         player.openInventory(menu);
+    }
+
+    private static final String RECIPE_PREVIEW_PREFIX = "CORE RECIPE • ";
+
+    private void openRecipePreview(Player player, String recipe) {
+        Inventory menu = Bukkit.createInventory(null, 45, Component.text(RECIPE_PREVIEW_PREFIX + recipe));
+        Material glass = Material.GRAY_STAINED_GLASS_PANE;
+        for (int i = 0; i < 45; i++) {
+            ItemStack filler = new ItemStack(glass);
+            var fm = filler.getItemMeta();
+            fm.displayName(Component.text(" "));
+            filler.setItemMeta(fm);
+            menu.setItem(i, filler);
+        }
+        // Clear the 3x3 crafting area.
+        int[] grid = {10,11,12,19,20,21,28,29,30};
+        for (int slot : grid) menu.setItem(slot, null);
+
+        switch (recipe) {
+            case "GOLDEN APPLE" -> {
+                menu.setItem(11, new ItemStack(Material.GOLD_INGOT));
+                menu.setItem(19, new ItemStack(Material.GOLD_INGOT));
+                menu.setItem(20, new ItemStack(Material.APPLE));
+                menu.setItem(21, new ItemStack(Material.GOLD_INGOT));
+                menu.setItem(29, new ItemStack(Material.GOLD_INGOT));
+                menu.setItem(25, new ItemStack(Material.GOLDEN_APPLE));
+            }
+            case "COBWEB" -> {
+                for (int slot : new int[]{10,12,20,28,30}) menu.setItem(slot, new ItemStack(Material.STRING));
+                menu.setItem(25, new ItemStack(Material.COBWEB));
+            }
+            case "ANVIL" -> {
+                for (int slot : new int[]{10,11,12,28,29,30}) menu.setItem(slot, new ItemStack(Material.IRON_INGOT));
+                menu.setItem(20, new ItemStack(Material.IRON_BLOCK));
+                menu.setItem(25, new ItemStack(Material.ANVIL));
+            }
+            case "ENDER EYE" -> {
+                menu.setItem(11, new ItemStack(Material.BLAZE_POWDER));
+                menu.setItem(20, new ItemStack(Material.EMERALD));
+                menu.setItem(29, new ItemStack(Material.BLAZE_POWDER));
+                menu.setItem(25, new ItemStack(Material.ENDER_EYE));
+            }
+        }
+        ItemStack arrow = new ItemStack(Material.ARROW);
+        var am = arrow.getItemMeta();
+        am.displayName(mini.deserialize("<yellow>← Back to recipes</yellow>"));
+        arrow.setItemMeta(am);
+        menu.setItem(40, arrow);
+        player.openInventory(menu);
+    }
+
+    @EventHandler
+    public void onRecipePreviewClick(InventoryClickEvent event) {
+        String title = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
+            .serialize(event.getView().title());
+        if (!title.startsWith(RECIPE_PREVIEW_PREFIX)) return;
+        event.setCancelled(true);
+        if (event.getWhoClicked() instanceof Player player && event.getRawSlot() == 40) {
+            openTutorial(player, 4);
+        }
     }
 
     @EventHandler
@@ -1195,6 +1255,10 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             if (page < 5) openTutorial(player, page + 1);
             else player.closeInventory();
         } else if (slot == 31) player.closeInventory();
+        else if (page == 4 && slot == 11) openRecipePreview(player, "GOLDEN APPLE");
+        else if (page == 4 && slot == 13) openRecipePreview(player, "COBWEB");
+        else if (page == 4 && slot == 15) openRecipePreview(player, "ANVIL");
+        else if (page == 4 && slot == 22) openRecipePreview(player, "ENDER EYE");
         else if (page == 5 && slot == 12) {
             player.closeInventory();
             player.sendMessage(mini.deserialize("<gray>Join CORE SMP: <click:open_url:'https://discord.gg/znxwKpH2S9'><underlined><aqua>discord.gg/znxwKpH2S9</aqua></underlined></click>"));
@@ -2056,14 +2120,13 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
 
         List<Component> lines = List.of(
             mini.deserialize("<gold>♟</gold> <white>" + player.getName() + "</white>"),
-            mini.deserialize("<green>⚔</green> <green>Kills</green> <white>" + kills + "</white>"),
-            mini.deserialize("<red>☠</red> <red>Deaths</red> <white>" + deaths + "</white>"),
-            mini.deserialize("<aqua>◈</aqua> <aqua>Ping</aqua> <white>" + ping + "ms</white>"),
-            mini.deserialize("<light_purple>◷</light_purple> <light_purple>Playtime</light_purple> <white>" + playtime + "</white>"),
+            mini.deserialize("<green>⚔</green> <white>Kills</white> <green>" + kills + "</green>"),
+            mini.deserialize("<red>☠</red> <white>Deaths</white> <red>" + deaths + "</red>"),
+            mini.deserialize("<aqua>◈</aqua> <white>Ping</white> <aqua>" + ping + "ms</aqua>"),
+            mini.deserialize("<light_purple>◷</light_purple> <white>Playtime</white> <light_purple>" + playtime + "</light_purple>"),
             Component.text(" "),
-            mini.deserialize("<bold><gradient:#42E8FF:#1677FF>SERVER STATUS</gradient></bold>"),
-            mini.deserialize("<green>●</green> <green>Online Players</green> <white>" + online + "</white>"),
-            mini.deserialize("<gold>⌖</gold> <yellow>IP</yellow> <white>core.playsmp.org</white>")
+            mini.deserialize("<green>●</green> <white>Players Online</white> <gray>" + online + "</gray>"),
+            mini.deserialize("<gradient:#FFD21F:#258BFF>◆ core.playsmp.org</gradient>")
         );
 
         for (int i = 0; i < 11; i++) {
