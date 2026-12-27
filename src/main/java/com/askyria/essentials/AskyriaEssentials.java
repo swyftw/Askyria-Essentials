@@ -1105,14 +1105,14 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         String heading = switch (current) {
             case 1 -> "<bold><gold>✦ WELCOME</gold></bold>";
             case 2 -> "<bold><red>⚔ STRENGTH</red></bold>";
-            case 3 -> "<bold><aqua>✧ ENERGY & COMBAT</aqua></bold>";
+            case 3 -> "<bold><aqua>✧ ITEMS & SURVIVAL</aqua></bold>";
             case 4 -> "<bold><green>⌂ CUSTOM RECIPES</green></bold>";
             default -> "<bold><light_purple>✉ COMMUNITY</light_purple></bold>";
         };
         tutorialItem(menu, 4, switch (current) {
             case 1 -> Material.COMPASS;
             case 2 -> Material.IRON_SWORD;
-            case 3 -> Material.LIGHTNING_ROD;
+            case 3 -> Material.TOTEM_OF_UNDYING;
             case 4 -> Material.CRAFTING_TABLE;
             default -> Material.FIREWORK_ROCKET;
         }, heading, List.of("<gray>CORE SMP • PLAYER GUIDE</gray>", "<dark_gray>Page " + current + " of 5</dark_gray>"));
@@ -1129,24 +1129,24 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                     List.of("<gray>Gather basic gear before fighting.</gray>", "<gray>Read each guide page with the arrows below.</gray>"));
             }
             case 2 -> {
-                tutorialItem(menu, 11, Material.IRON_SWORD, "<red>⚔ PLAYER KILLS",
-                    List.of("<gray>Player kill: <green>+1 Strength</green>.</gray>"));
-                tutorialItem(menu, 13, Material.SKELETON_SKULL, "<dark_red>☠ DEATHS",
-                    List.of("<gray>Player death: <red>-1 Strength</red>.</gray>"));
-                tutorialItem(menu, 15, Material.NETHER_STAR, "<gold>✦ PROGRESSION",
-                    List.of("<gray>Strength affects progression and abilities.</gray>", "<gray>Check your level before taking fights.</gray>"));
-                tutorialItem(menu, 22, Material.BOOK, "<white>PLAY SMART",
-                    List.of("<gray>Build up carefully and learn your abilities.</gray>"));
+                tutorialItem(menu, 11, Material.IRON_SWORD, "<red>⚔ GET STRENGTH",
+                    List.of("<gray>You start at <yellow>1 Strength</yellow>.</gray>", "<gray>Kill a player: <green>+1 Strength</green>.</gray>"));
+                tutorialItem(menu, 13, Material.SKELETON_SKULL, "<dark_red>☠ LOSING STRENGTH",
+                    List.of("<gray>Die to a player: <red>-1 Strength</red>.</gray>"));
+                tutorialItem(menu, 15, Material.NETHER_STAR, "<gold>✦ WHAT IT DOES",
+                    List.of("<gray>Each Strength level adds attack damage.</gray>", "<gray>Default range: <green>+3</green> to <red>-3</red>.</gray>"));
+                tutorialItem(menu, 22, Material.BOOK, "<white>CHECK YOUR LEVEL",
+                    List.of("<gray>Use <aqua>/strength</aqua> to view your current level.</gray>", "<gray>Configured server limits may differ.</gray>"));
             }
             case 3 -> {
-                tutorialItem(menu, 11, Material.LIGHTNING_ROD, "<yellow>⚡ ENERGY",
-                    List.of("<gray>Your gem has up to 10 energy.</gray>", "<gray>Fleeing and passive drain can use energy.</gray>"));
-                tutorialItem(menu, 13, Material.SHIELD, "<aqua>⬡ COMBAT",
-                    List.of("<gray>Choose your weapon and armor wisely.</gray>", "<gray>Use shields and positioning to survive.</gray>"));
-                tutorialItem(menu, 15, Material.BLAZE_POWDER, "<light_purple>✧ ABILITIES",
-                    List.of("<gray>Passives unlock at configured strength levels.</gray>", "<gray>Ultimates require Strength 5 by default.</gray>"));
-                tutorialItem(menu, 22, Material.BOW, "<green>WEAPON CHOICES",
-                    List.of("<gray>Swords, axes, tridents, bows, crossbows,</gray>", "<gray>maces and spears each have their uses.</gray>"));
+                tutorialItem(menu, 11, Material.BLAZE_POWDER, "<gold>✦ STRENGTH ITEM",
+                    List.of("<gray>Consume a Strength Item to gain</gray>", "<green>+1 Strength</green><gray>.</gray>"));
+                tutorialItem(menu, 13, Material.TOTEM_OF_UNDYING, "<red>☠ DEATH-BAN",
+                    List.of("<gray>Reaching the minimum Strength</gray>", "<gray>triggers the configured death-ban.</gray>"));
+                tutorialItem(menu, 15, Material.EMERALD, "<green>✚ REVIVE KIT",
+                    List.of("<gray>A Revive Kit can bring back</gray>", "<gray>a death-banned player.</gray>"));
+                tutorialItem(menu, 22, Material.SHIELD, "<aqua>⚔ FIGHT SMART",
+                    List.of("<gray>Strength changes your damage.</gray>", "<gray>Gear up before challenging stronger players.</gray>"));
             }
             case 4 -> {
                 tutorialItem(menu, 11, Material.GOLDEN_APPLE, "<gold>✦ GOLDEN APPLE",
@@ -2055,17 +2055,15 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         int online = Bukkit.getOnlinePlayers().size();
 
         List<Component> lines = List.of(
-            mini.deserialize("<dark_gray>✦ <gold><bold>PLAYER PROFILE</bold></gold>"),
-            mini.deserialize("<gray>♟</gray> <white>" + player.getName() + "</white>"),
-            mini.deserialize("<green>⚔</green> <gray>Kills</gray> <white>" + kills + "</white>"),
-            mini.deserialize("<red>☠</red> <gray>Deaths</gray> <white>" + deaths + "</white>"),
-            mini.deserialize("<aqua>◷</aqua> <gray>Playtime</gray> <white>" + playtime + "</white>"),
-            mini.deserialize("<light_purple>⌁</light_purple> <gray>Ping</gray> <white>" + ping + "ms</white>"),
+            mini.deserialize("<gold>♟</gold> <white>" + player.getName() + "</white>"),
+            mini.deserialize("<green>⚔</green> <green>Kills</green> <white>" + kills + "</white>"),
+            mini.deserialize("<red>☠</red> <red>Deaths</red> <white>" + deaths + "</white>"),
+            mini.deserialize("<aqua>◈</aqua> <aqua>Ping</aqua> <white>" + ping + "ms</white>"),
+            mini.deserialize("<light_purple>◷</light_purple> <light_purple>Playtime</light_purple> <white>" + playtime + "</white>"),
             Component.text(" "),
-            mini.deserialize("<dark_gray>✦ <aqua><bold>SERVER STATUS</bold></aqua>"),
-            mini.deserialize("<green>●</green> <gray>Online</gray> <white>" + online + "</white>"),
-            mini.deserialize("<gold>◆</gold> <yellow>CORE</yellow> <aqua>SMP</aqua>"),
-            mini.deserialize("<gray>⌁</gray> <white>core.playsmp.org</white>")
+            mini.deserialize("<bold><gradient:#42E8FF:#1677FF>SERVER STATUS</gradient></bold>"),
+            mini.deserialize("<green>●</green> <green>Online Players</green> <white>" + online + "</white>"),
+            mini.deserialize("<gold>⌖</gold> <yellow>IP</yellow> <white>core.playsmp.org</white>")
         );
 
         for (int i = 0; i < 11; i++) {
@@ -2913,7 +2911,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 return true;
             }
             case "discord" -> {
-                sender.sendMessage(mini.deserialize("<bold><gradient:#FFF200:#FFD000:#F4B400>CORE</gradient> <gradient:#42E8FF:#00B7FF:#1677FF>SMP</gradient> Discord:</bold> <aqua><underlined>https://discord.gg/CyyhRqTZVE</underlined></aqua>"));
+                sender.sendMessage(mini.deserialize("<bold><gradient:#FFF200:#FFD000:#F4B400>CORE</gradient> <gradient:#42E8FF:#00B7FF:#1677FF>SMP</gradient> Discord:</bold> <click:open_url:'https://discord.gg/znxwKpH2S9'><underlined><aqua>CLICK TO JOIN</aqua></underlined></click>"));
                 return true;
             }
             case "spawn" -> {
