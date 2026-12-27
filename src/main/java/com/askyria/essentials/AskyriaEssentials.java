@@ -1086,8 +1086,8 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     private void openTutorial(Player player) { openTutorial(player, 1); }
 
     private void openTutorial(Player player, int page) {
-        int current = Math.max(1, Math.min(7, page));
-        Inventory menu = Bukkit.createInventory(null, 54, Component.text(GUIDE_TITLE_PREFIX + current + "/7"));
+        int current = Math.max(1, Math.min(5, page));
+        Inventory menu = Bukkit.createInventory(null, 54, Component.text(GUIDE_TITLE_PREFIX + current + "/5"));
         for (int slot = 0; slot < 9; slot++) {
             menu.setItem(slot, cosmeticPane(slot % 2 == 0 ? Material.YELLOW_STAINED_GLASS_PANE : Material.BLUE_STAINED_GLASS_PANE));
             menu.setItem(45 + slot, cosmeticPane(slot % 2 == 0 ? Material.BLUE_STAINED_GLASS_PANE : Material.YELLOW_STAINED_GLASS_PANE));
@@ -1096,75 +1096,59 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             menu.setItem(row * 9, cosmeticPane(Material.BLUE_STAINED_GLASS_PANE));
             menu.setItem(row * 9 + 8, cosmeticPane(Material.YELLOW_STAINED_GLASS_PANE));
         }
-        String[] tabs = {"START", "SURVIVAL", "KITS", "SETTINGS", "STRENGTH", "RECIPES", "COMMANDS"};
-        Material[] icons = {Material.COMPASS, Material.GRASS_BLOCK, Material.CHEST, Material.COMPARATOR, Material.NETHER_STAR, Material.CRAFTING_TABLE, Material.BOOK};
+
+        String[] tabs = {"START", "SURVIVAL", "KITS & PERKS", "STRENGTH", "RECIPES & HELP"};
+        Material[] icons = {Material.COMPASS, Material.GRASS_BLOCK, Material.CHEST, Material.NETHER_STAR, Material.BOOK};
         for (int i = 0; i < tabs.length; i++) {
-            tutorialItem(menu, 10 + i, icons[i],
+            tutorialItem(menu, 11 + i, icons[i],
                 current == i + 1 ? "<bold><gradient:#FFF200:#258BFF>" + tabs[i] + "</gradient></bold>" : "<white>" + tabs[i] + "</white>",
                 List.of(current == i + 1 ? "<green>● OPEN</green>" : "<gray>Click to open</gray>"));
         }
-        String[] titles = {"WELCOME TO CORE SMP", "SURVIVAL & SAFE ZONES", "KITS, RANKS & CRAFTING", "YOUR SETTINGS & COSMETICS", "STRENGTH SMP", "ALL CUSTOM RECIPES", "COMMANDS & HELP"};
+
+        String[] titles = {"WELCOME", "SURVIVAL & SAFE ZONES", "KITS, RANKS & COSMETICS", "STRENGTH SMP", "RECIPES & COMMANDS"};
         tutorialItem(menu, 4, Material.NETHER_STAR,
             "<bold><gradient:#FFF200:#FFD000>CORE</gradient> <gradient:#42E8FF:#1677FF>SMP</gradient> <white>GUIDE</white></bold>",
-            List.of("<gray>" + titles[current - 1] + "</gray>", "<dark_gray>Simple guide • Section " + current + " of 7</dark_gray>"));
+            List.of("<gray>" + titles[current - 1] + "</gray>", "<dark_gray>Section " + current + " of 5</dark_gray>"));
 
         switch (current) {
             case 1 -> {
-                tutorialItem(menu, 20, Material.GRASS_BLOCK, "<green>1. PLAY SURVIVAL", List.of("<gray>Explore, gather resources, build</gray>", "<gray>and make your base.</gray>"));
-                tutorialItem(menu, 22, Material.COMPASS, "<aqua>2. FIND YOUR WAY", List.of("<gray>Use the server spawn and read</gray>", "<gray>the zone indicators around spawn.</gray>"));
-                tutorialItem(menu, 24, Material.BOOK, "<gold>3. LEARN THE SERVER", List.of("<gray>Open the tabs above for kits,</gray>", "<gray>settings, recipes and commands.</gray>"));
-                tutorialItem(menu, 31, Material.PAPER, "<yellow>NEED HELP?", List.of("<gray>Use </gray><aqua>/tutorial</aqua><gray> any time to reopen</gray>", "<gray>this guide.</gray>"));
+                tutorialItem(menu, 20, Material.GRASS_BLOCK, "<green>PLAY SURVIVAL", List.of("<gray>Explore, gather resources and</gray>", "<gray>build your base.</gray>"));
+                tutorialItem(menu, 22, Material.COMPASS, "<aqua>USE THE GUIDE", List.of("<gray>Choose a section above to find</gray>", "<gray>server rules, kits and commands.</gray>"));
+                tutorialItem(menu, 24, Material.BOOK, "<gold>QUICK START", List.of("<yellow>/tutorial</yellow><gray> — Reopen this guide</gray>", "<yellow>/discord</yellow><gray> — Join the community</gray>"));
             }
             case 2 -> {
-                tutorialItem(menu, 19, Material.RED_STAINED_GLASS, "<red>RED ZONE • SAFE", List.of("<gray>PvP is disabled.</gray>", "<gray>Building is restricted.</gray>"));
-                tutorialItem(menu, 21, Material.LIME_STAINED_GLASS, "<green>GREEN ZONE • PvP", List.of("<gray>PvP is enabled.</gray>", "<gray>Building is restricted.</gray>"));
-                tutorialItem(menu, 23, Material.IRON_SWORD, "<gold>OUTSIDE THE ZONES", List.of("<gray>Normal survival rules apply.</gray>", "<gray>Choose where you build carefully.</gray>"));
-                tutorialItem(menu, 25, Material.SHIELD, "<aqua>COMBAT & PROTECTION", List.of("<gray>Combat and temporary protection</gray>", "<gray>can affect entering safe areas.</gray>"));
-                tutorialItem(menu, 31, Material.MAP, "<white>ZONE DETAILS", List.of("<yellow>/zones info</yellow><gray> — View zone settings</gray>", "<yellow>/tutorial</yellow><gray> — Reopen this guide</gray>"));
+                tutorialItem(menu, 20, Material.RED_STAINED_GLASS, "<red>RED ZONE • SAFE", List.of("<gray>PvP is disabled.</gray>", "<gray>Building is restricted.</gray>"));
+                tutorialItem(menu, 22, Material.LIME_STAINED_GLASS, "<green>GREEN ZONE • PvP", List.of("<gray>PvP is enabled.</gray>", "<gray>Building is restricted.</gray>"));
+                tutorialItem(menu, 24, Material.IRON_SWORD, "<gold>OUTSIDE THE ZONES", List.of("<gray>Normal survival rules apply.</gray>"));
+                tutorialItem(menu, 31, Material.SHIELD, "<aqua>ZONE INFO", List.of("<gray>Combat can prevent entering</gray>", "<gray>protected areas.</gray>", "<yellow>/zones info</yellow><gray> — Zone details</gray>"));
             }
             case 3 -> {
-                tutorialItem(menu, 19, Material.CHEST, "<gold>/KITS", List.of("<gray>Open the kit menu and check</gray>", "<gray>which kits your rank can claim.</gray>"));
-                tutorialItem(menu, 21, Material.BUNDLE, "<green>STARTER KIT", List.of("<gray>Available to every player.</gray>", "<gray>Other kits require their rank.</gray>"));
-                tutorialItem(menu, 23, Material.ANVIL, "<aqua>/CRAFT", List.of("<gray>Open rank-based virtual</gray>", "<gray>crafting stations when eligible.</gray>"));
-                tutorialItem(menu, 25, Material.NAME_TAG, "<light_purple>RANKS", List.of("<gray>Your owned rank controls perks.</gray>", "<gray>Your selected tag is cosmetic.</gray>"));
-                tutorialItem(menu, 31, Material.BOOK, "<white>REMEMBER", List.of("<gray>Read each kit's preview and</gray>", "<gray>cooldown before claiming.</gray>"));
+                tutorialItem(menu, 19, Material.CHEST, "<gold>/KITS", List.of("<gray>Starter is available to everyone.</gray>", "<gray>Other kits need their rank.</gray>", "<gray>Preview items and cooldowns first.</gray>"));
+                tutorialItem(menu, 22, Material.ANVIL, "<aqua>/CRAFT & RANKS", List.of("<gray>Crafting access depends on your</gray>", "<gray>owned rank, not selected tag.</gray>", "<yellow>/craft</yellow><gray> — Open crafting menu</gray>"));
+                tutorialItem(menu, 25, Material.NAME_TAG, "<light_purple>COSMETICS", List.of("<yellow>/tags</yellow><gray> — Choose a tag</gray>", "<yellow>/namecolors</yellow><gray> — Name colour</gray>", "<yellow>/chatcolors</yellow><gray> — Chat colour</gray>"));
+                tutorialItem(menu, 31, Material.PAINTING, "<white>CHANGE OR REMOVE", List.of("<gray>Preview styles before choosing.</gray>", "<gray>Use each menu's unequip option</gray>", "<gray>to return to the default.</gray>"));
             }
             case 4 -> {
-                tutorialItem(menu, 19, Material.NAME_TAG, "<gold>/TAGS", List.of("<gray>Browse and equip unlocked</gray>", "<gray>player tags.</gray>"));
-                tutorialItem(menu, 21, Material.LEATHER_CHESTPLATE, "<aqua>/NAMECOLORS", List.of("<gray>Choose your name colour.</gray>", "<gray>It appears in TAB and overhead.</gray>"));
-                tutorialItem(menu, 23, Material.WRITABLE_BOOK, "<light_purple>/CHATCOLORS", List.of("<gray>Choose your chat message colour.</gray>", "<gray>Separate from name colours.</gray>"));
-                tutorialItem(menu, 25, Material.COMPARATOR, "<green>UNEQUIP ANY TIME", List.of("<gray>Use the unequip option in each</gray>", "<gray>menu to return to default.</gray>"));
-                tutorialItem(menu, 31, Material.PAINTING, "<white>KEEP IT SIMPLE", List.of("<gray>Open a menu, preview a style,</gray>", "<gray>then click to equip it.</gray>"));
+                tutorialItem(menu, 20, Material.EXPERIENCE_BOTTLE, "<green>STRENGTH LEVEL", List.of("<gray>New players start at 0.</gray>", "<gray>Default range: -3 to +5.</gray>"));
+                tutorialItem(menu, 22, Material.EMERALD, "<aqua>STRENGTH TOKENS", List.of("<gray>Right-click a token to gain</gray>", "<gray>1 strength, up to the maximum.</gray>"));
+                tutorialItem(menu, 24, Material.BOOK, "<light_purple>CLASS & ABILITIES", List.of("<gray>Each class has its own passive</gray>", "<gray>and ultimate. Check the plugin's</gray>", "<gray>in-game info menu for details.</gray>"));
+                tutorialItem(menu, 31, Material.PAPER, "<white>PLAYER COMMANDS", List.of("<yellow>/strength</yellow><gray> — View your strength</gray>", "<yellow>/withdraw <amount></yellow><gray> — Make tokens</gray>", "<yellow>/strengthsmp controls</yellow><gray> — Controls</gray>"));
             }
             case 5 -> {
-                tutorialItem(menu, 19, Material.EXPERIENCE_BOTTLE, "<green>YOUR STRENGTH", List.of("<gray>New players start at 0.</gray>", "<gray>Default range: -3 to +5.</gray>"));
-                tutorialItem(menu, 21, Material.NETHER_STAR, "<gold>GAIN & LOSE", List.of("<gray>Strength changes through the</gray>", "<gray>server's Strength system.</gray>"));
-                tutorialItem(menu, 23, Material.EMERALD, "<aqua>STRENGTH TOKEN", List.of("<gray>Right-click a token to gain</gray>", "<gray>1 strength, up to the maximum.</gray>"));
-                tutorialItem(menu, 25, Material.BOOK, "<light_purple>YOUR CLASS", List.of("<gray>Your assigned class has its</gray>", "<gray>own info in the Strength menu.</gray>"));
-                tutorialItem(menu, 31, Material.PAPER, "<white>CHECK YOUR STATUS", List.of("<yellow>/strength</yellow><gray> — View your strength</gray>", "<yellow>/withdraw <amount></yellow><gray> — Make tokens</gray>"));
-            }
-            case 6 -> {
-                tutorialItem(menu, 19, Material.GOLDEN_APPLE, "<gold>GOLDEN APPLE", List.of("<gray>Click to view the server recipe.</gray>"));
-                tutorialItem(menu, 20, Material.COBWEB, "<white>COBWEB", List.of("<gray>Click to view the server recipe.</gray>"));
-                tutorialItem(menu, 21, Material.ANVIL, "<gray>ANVIL", List.of("<gray>Click to view the server recipe.</gray>"));
-                tutorialItem(menu, 22, Material.ENDER_EYE, "<aqua>ENDER EYE", List.of("<gray>Click to view the custom recipe.</gray>"));
-                tutorialItem(menu, 23, Material.EMERALD, "<green>STRENGTH TOKEN", List.of("<gray>Click to view its recipe.</gray>"));
-                tutorialItem(menu, 24, Material.ENCHANTED_BOOK, "<light_purple>REROLL BOOK", List.of("<gray>Click to view its recipe.</gray>"));
-                tutorialItem(menu, 31, Material.CRAFTING_TABLE, "<yellow>RECIPE PREVIEW", List.of("<gray>Click any recipe above to see</gray>", "<gray>the 3×3 crafting layout.</gray>"));
-            }
-            case 7 -> {
-                tutorialItem(menu, 19, Material.COMPASS, "<gold>SERVER BASICS", List.of("<yellow>/tutorial</yellow><gray> — Open this guide</gray>", "<yellow>/discord</yellow><gray> — Get the Discord invite</gray>", "<yellow>/zones info</yellow><gray> — Zone information</gray>"));
-                tutorialItem(menu, 21, Material.CHEST, "<green>ITEMS & PERKS", List.of("<yellow>/kits</yellow><gray> — View kits</gray>", "<yellow>/craft</yellow><gray> — Rank crafting menu</gray>", "<yellow>/rank choose</yellow><gray> — Select an owned tag</gray>"));
-                tutorialItem(menu, 23, Material.PAINTING, "<aqua>CUSTOMIZATION", List.of("<yellow>/tags</yellow><gray> — Tags menu</gray>", "<yellow>/namecolors</yellow><gray> — Name colours</gray>", "<yellow>/chatcolors</yellow><gray> — Chat colours</gray>"));
-                tutorialItem(menu, 25, Material.NETHER_STAR, "<light_purple>STRENGTH", List.of("<yellow>/strength</yellow><gray> — Your status</gray>", "<yellow>/strengthsmp:recipes</yellow><gray> — Strength recipes</gray>", "<yellow>/strengthsmp controls</yellow><gray> — Keybind toggle</gray>"));
-                tutorialItem(menu, 31, Material.PAPER, "<white>COMMUNITY & SUPPORT", List.of("<gray>Click to get the official Discord link.</gray>", "<aqua>discord.gg/znxwKpH2S9</aqua>"));
+                tutorialItem(menu, 19, Material.GOLDEN_APPLE, "<gold>GOLDEN APPLE", List.of("<gray>Click to view recipe.</gray>"));
+                tutorialItem(menu, 20, Material.COBWEB, "<white>COBWEB", List.of("<gray>Click to view recipe.</gray>"));
+                tutorialItem(menu, 21, Material.ANVIL, "<gray>ANVIL", List.of("<gray>Click to view recipe.</gray>"));
+                tutorialItem(menu, 22, Material.ENDER_EYE, "<aqua>ENDER EYE", List.of("<gray>Click to view custom recipe.</gray>"));
+                tutorialItem(menu, 23, Material.EMERALD, "<green>STRENGTH TOKEN", List.of("<gray>Click to view recipe.</gray>"));
+                tutorialItem(menu, 24, Material.ENCHANTED_BOOK, "<light_purple>REROLL BOOK", List.of("<gray>Click to view recipe.</gray>"));
+                tutorialItem(menu, 31, Material.BOOK, "<yellow>MORE COMMANDS & SUPPORT", List.of("<yellow>/kits</yellow><gray> — View kits</gray>", "<yellow>/rank choose</yellow><gray> — Select an owned tag</gray>", "<yellow>/strengthsmp:recipes</yellow><gray> — Strength recipes</gray>", "<gray>Click for the Discord invite.</gray>"));
             }
         }
-        tutorialItem(menu, 48, Material.ARROW, "<white>← PREVIOUS", List.of("<gray>Go to the previous section.</gray>"));
+        tutorialItem(menu, 48, Material.ARROW, "<white>← BACK", List.of("<gray>Previous section.</gray>"));
         tutorialItem(menu, 49, Material.BARRIER, "<red>CLOSE", List.of("<gray>Close the guide.</gray>"));
-        tutorialItem(menu, 50, current == 7 ? Material.LIME_DYE : Material.SPECTRAL_ARROW,
-            current == 7 ? "<green>FINISH</green>" : "<aqua>NEXT →</aqua>",
-            List.of("<gray>" + (current == 7 ? "Finish the guide" : "Next section") + "</gray>"));
+        tutorialItem(menu, 50, current == 5 ? Material.LIME_DYE : Material.SPECTRAL_ARROW,
+            current == 5 ? "<green>FINISH</green>" : "<aqua>NEXT →</aqua>",
+            List.of("<gray>" + (current == 5 ? "Finish the guide" : "Next section") + "</gray>"));
         player.openInventory(menu);
     }
 
@@ -1256,11 +1240,11 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         try { page = Integer.parseInt(title.substring(GUIDE_TITLE_PREFIX.length()).split("/")[0]); }
         catch (RuntimeException ignored) { return; }
         int slot = event.getRawSlot();
-        if (slot >= 10 && slot <= 16) { openTutorial(player, slot - 9); return; }
+        if (slot >= 11 && slot <= 15) { openTutorial(player, slot - 10); return; }
         if (slot == 48 && page > 1) { openTutorial(player, page - 1); return; }
-        if (slot == 50) { if (page < 7) openTutorial(player, page + 1); else player.closeInventory(); return; }
+        if (slot == 50) { if (page < 5) openTutorial(player, page + 1); else player.closeInventory(); return; }
         if (slot == 49) { player.closeInventory(); return; }
-        if (page == 6) {
+        if (page == 5) {
             switch (slot) {
                 case 19 -> openRecipePreview(player, "GOLDEN APPLE");
                 case 20 -> openRecipePreview(player, "COBWEB");
@@ -1269,7 +1253,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 case 23 -> openRecipePreview(player, "STRENGTH TOKEN");
                 case 24 -> openRecipePreview(player, "REROLL BOOK");
             }
-        } else if (page == 7 && slot == 31) {
+        } else if (page == 5 && slot == 31) {
             player.closeInventory();
             player.sendMessage(mini.deserialize("<gray>Join CORE SMP: <click:open_url:'https://discord.gg/znxwKpH2S9'><underlined><aqua>discord.gg/znxwKpH2S9</aqua></underlined></click></gray>"));
         }
