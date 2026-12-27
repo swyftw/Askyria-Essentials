@@ -1163,7 +1163,6 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             }
             case 6 -> {
                 // Golden Apple: gold ingots around an apple in a cross pattern.
-                tutorialItem(menu, 10, Material.AIR, "<gray>Empty", List.of());
                 tutorialItem(menu, 11, Material.GOLD_INGOT, "<yellow>Gold Ingot", List.of());
                 tutorialItem(menu, 19, Material.GOLD_INGOT, "<yellow>Gold Ingot", List.of());
                 tutorialItem(menu, 20, Material.APPLE, "<red>Apple", List.of());
