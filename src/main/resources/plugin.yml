@@ -26,7 +26,6 @@ commands:
   tutorial:
     description: Open the CORE SMP player tutorial
     usage: /tutorial
-    aliases: [tutoral]
   kits:
     description: Open the rank kit selection menu
     usage: /kits
