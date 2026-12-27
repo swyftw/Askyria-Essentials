@@ -1162,38 +1162,44 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                         "<gray>by default. Energy may also be required.</gray>"));
             }
             case 6 -> {
-                // Recipe 1: custom golden apple recipe (gold ingots around an apple).
-                tutorialItem(menu, 10, Material.GOLD_INGOT, "<yellow>Gold Ingot", List.of());
-                tutorialItem(menu, 11, Material.AIR, "<gray>Empty", List.of());
-                tutorialItem(menu, 12, Material.GOLD_INGOT, "<yellow>Gold Ingot", List.of());
+                // Golden Apple: gold ingots around an apple in a cross pattern.
+                tutorialItem(menu, 10, Material.AIR, "<gray>Empty", List.of());
+                tutorialItem(menu, 11, Material.GOLD_INGOT, "<yellow>Gold Ingot", List.of());
                 tutorialItem(menu, 19, Material.GOLD_INGOT, "<yellow>Gold Ingot", List.of());
                 tutorialItem(menu, 20, Material.APPLE, "<red>Apple", List.of());
                 tutorialItem(menu, 21, Material.GOLD_INGOT, "<yellow>Gold Ingot", List.of());
-                tutorialItem(menu, 28, Material.AIR, "<gray>Empty", List.of());
                 tutorialItem(menu, 29, Material.GOLD_INGOT, "<yellow>Gold Ingot", List.of());
-                tutorialItem(menu, 30, Material.AIR, "<gray>Empty", List.of());
-                tutorialItem(menu, 24, Material.GOLDEN_APPLE, "<gold>Golden Apple",
+                tutorialItem(menu, 15, Material.GOLDEN_APPLE, "<gold>Golden Apple",
                     List.of("<gray>Custom recipe</gray>"));
 
-                // Recipe 2: string in an X pattern crafts a cobweb.
-                int[] stringSlots = {10, 12, 20, 28, 30};
+                // Cobweb: string in an X pattern.
+                int[] stringSlots = {14, 16, 24, 32, 34};
                 for (int slot : stringSlots) tutorialItem(menu, slot, Material.STRING, "<white>String", List.of());
-                tutorialItem(menu, 24, Material.COBWEB, "<white>Cobweb",
+                tutorialItem(menu, 26, Material.COBWEB, "<white>Cobweb",
                     List.of("<gray>Custom recipe</gray>"));
-                tutorialItem(menu, 40, Material.PAPER, "<green>More recipes",
-                    List.of("<gray>Next page shows the Ender Eye recipe.</gray>"));
+                tutorialItem(menu, 40, Material.PAPER, "<green>Next: Anvil & Ender Eye",
+                    List.of("<gray>Both recipes are shown on the next page.</gray>"));
             }
             case 7 -> {
-                tutorialItem(menu, 11, Material.BLAZE_POWDER, "<gold>Blaze Powder", List.of());
-                tutorialItem(menu, 20, Material.EMERALD, "<green>Emerald", List.of());
-                tutorialItem(menu, 29, Material.BLAZE_POWDER, "<gold>Blaze Powder", List.of());
-                tutorialItem(menu, 24, Material.ENDER_EYE, "<yellow>Ender Eye",
+                // Anvil: 3 iron ingots, iron block, 3 iron ingots.
+                tutorialItem(menu, 10, Material.IRON_INGOT, "<white>Iron Ingot", List.of());
+                tutorialItem(menu, 11, Material.IRON_INGOT, "<white>Iron Ingot", List.of());
+                tutorialItem(menu, 12, Material.IRON_INGOT, "<white>Iron Ingot", List.of());
+                tutorialItem(menu, 20, Material.IRON_BLOCK, "<white>Iron Block", List.of());
+                tutorialItem(menu, 28, Material.IRON_INGOT, "<white>Iron Ingot", List.of());
+                tutorialItem(menu, 29, Material.IRON_INGOT, "<white>Iron Ingot", List.of());
+                tutorialItem(menu, 30, Material.IRON_INGOT, "<white>Iron Ingot", List.of());
+                tutorialItem(menu, 14, Material.ANVIL, "<gray>Anvil",
                     List.of("<gray>Custom CORE SMP recipe</gray>"));
-                tutorialItem(menu, 40, Material.ANVIL, "<gray>Custom Anvil Recipe",
-                    List.of("<gray>Top row: 3 iron ingots</gray>",
-                        "<gray>Center: 1 iron block</gray>",
-                        "<gray>Bottom row: 3 iron ingots</gray>",
-                        "<gray>Output: Anvil</gray>"));
+
+                // Ender Eye: blaze powder, emerald, blaze powder vertically.
+                tutorialItem(menu, 16, Material.BLAZE_POWDER, "<gold>Blaze Powder", List.of());
+                tutorialItem(menu, 25, Material.EMERALD, "<green>Emerald", List.of());
+                tutorialItem(menu, 34, Material.BLAZE_POWDER, "<gold>Blaze Powder", List.of());
+                tutorialItem(menu, 26, Material.ENDER_EYE, "<yellow>Ender Eye",
+                    List.of("<gray>Custom CORE SMP recipe</gray>"));
+                tutorialItem(menu, 40, Material.PAPER, "<aqua>Discord",
+                    List.of("<gray>Click to get the clickable invite.</gray>"));
             }
         }
 
