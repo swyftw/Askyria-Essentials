@@ -1070,6 +1070,69 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         }
     }
 
+    private static final String TUTORIAL_TITLE = "CORE SMP TUTORIAL";
+
+    private void openTutorial(Player player) {
+        Inventory menu = Bukkit.createInventory(null, 27, Component.text(TUTORIAL_TITLE));
+        ItemStack basics = new ItemStack(Material.COMPASS);
+        var basicsMeta = basics.getItemMeta();
+        basicsMeta.displayName(mini.deserialize("<bold><gold>Getting Started</gold></bold>"));
+        basicsMeta.lore(List.of(
+            mini.deserialize("<gray>Explore, gather resources and build.</gray>"),
+            mini.deserialize("<gray>Protect your gear and watch your surroundings.</gray>"),
+            mini.deserialize("<gray>Use /spawn if you need to return.</gray>")
+        ));
+        basics.setItemMeta(basicsMeta);
+        menu.setItem(10, basics);
+
+        ItemStack kits = new ItemStack(Material.CHEST);
+        var kitsMeta = kits.getItemMeta();
+        kitsMeta.displayName(mini.deserialize("<bold><yellow>Kits & Ranks</yellow></bold>"));
+        kitsMeta.lore(List.of(
+            mini.deserialize("<gray>Use /kits to view available kits.</gray>"),
+            mini.deserialize("<gray>Left-click to claim; right-click to preview.</gray>"),
+            mini.deserialize("<gray>Your rank controls kit access and cooldowns.</gray>")
+        ));
+        kits.setItemMeta(kitsMeta);
+        menu.setItem(12, kits);
+
+        ItemStack zones = new ItemStack(Material.SHIELD);
+        var zonesMeta = zones.getItemMeta();
+        zonesMeta.displayName(mini.deserialize("<bold><red>Spawn & PvP Zones</red></bold>"));
+        zonesMeta.lore(List.of(
+            mini.deserialize("<gray>Spawn has protected and PvP areas.</gray>"),
+            mini.deserialize("<gray>Combat-tagged players cannot enter safe areas.</gray>"),
+            mini.deserialize("<gray>Check the visible zone borders before fighting.</gray>")
+        ));
+        zones.setItemMeta(zonesMeta);
+        menu.setItem(14, zones);
+
+        ItemStack commands = new ItemStack(Material.WRITABLE_BOOK);
+        var commandsMeta = commands.getItemMeta();
+        commandsMeta.displayName(mini.deserialize("<bold><aqua>Useful Commands</aqua></bold>"));
+        commandsMeta.lore(List.of(
+            mini.deserialize("<gray>/tutorial - open this guide</gray>"),
+            mini.deserialize("<gray>/kits - view and claim your kits</gray>"),
+            mini.deserialize("<gray>/craft - open rank-unlocked stations</gray>"),
+            mini.deserialize("<gray>/discord - join the community</gray>")
+        ));
+        commands.setItemMeta(commandsMeta);
+        menu.setItem(16, commands);
+
+        ItemStack footer = new ItemStack(Material.PAPER);
+        var footerMeta = footer.getItemMeta();
+        footerMeta.displayName(mini.deserialize("<bold><white>Need help?</white></bold>"));
+        footerMeta.lore(List.of(mini.deserialize("<gray>Join our Discord for support and updates.</gray>")));
+        footer.setItemMeta(footerMeta);
+        menu.setItem(22, footer);
+        player.openInventory(menu);
+    }
+
+    @EventHandler
+    public void onTutorialClick(InventoryClickEvent event) {
+        if (event.getView().title().equals(Component.text(TUTORIAL_TITLE))) event.setCancelled(true);
+    }
+
     private static final String KIT_MENU_TITLE = "CORE SMP KITS";
 
     private void openKitsMenu(Player player) {
@@ -1925,16 +1988,16 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
 
         List<Component> lines = List.of(
             Component.text(" "),
-            mini.deserialize("<bold><gradient:#FFF200:#FFD000:#F4B400>✦ PROFILE ✦</gradient></bold>"),
-            mini.deserialize("<gray>Player</gray> <white>" + player.getName() + "</white>"),
-            mini.deserialize("<gray>⚔ Kills</gray> <#FFD84D>" + kills + "</#FFD84D>"),
-            mini.deserialize("<gray>☠ Deaths</gray> <#FFD84D>" + deaths + "</#FFD84D>"),
-            mini.deserialize("<gray>◷ Playtime</gray> <#FFD84D>" + playtime + "</#FFD84D>"),
-            mini.deserialize("<gray>⌁ Ping</gray> <#42D9FF>" + ping + "ms</#42D9FF>"),
+            mini.deserialize("<bold><gold>YOUR STATS</gold></bold>"),
+            mini.deserialize("<gray>Player:</gray> <white>" + player.getName() + "</white>"),
+            mini.deserialize("<gray>Kills:</gray> <yellow>" + kills + "</yellow>"),
+            mini.deserialize("<gray>Deaths:</gray> <yellow>" + deaths + "</yellow>"),
+            mini.deserialize("<gray>Playtime:</gray> <aqua>" + playtime + "</aqua>"),
+            mini.deserialize("<gray>Ping:</gray> <aqua>" + ping + "ms</aqua>"),
             Component.text(" "),
-            mini.deserialize("<bold><gradient:#42E8FF:#00B7FF:#1677FF>✦ SERVER ✦</gradient></bold>"),
-            mini.deserialize("<gray>Online</gray> <white>" + online + "</white>"),
-            mini.deserialize("<gradient:#FFF200:#FFD000:#F4B400>core</gradient><gradient:#42E8FF:#00B7FF:#1677FF>.playsmp.org</gradient>")
+            mini.deserialize("<bold><aqua>SERVER</aqua></bold>"),
+            mini.deserialize("<gray>Online:</gray> <white>" + online + "</white>"),
+            mini.deserialize("<white>core.playsmp.org</white>")
         );
 
         for (int i = 0; i < 11; i++) {
@@ -2721,6 +2784,14 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                     }
                     default -> sender.sendMessage(Component.text("Usage: /zones [info|setspawn|outline|reload]"));
                 }
+                return true;
+            }
+            case "tutorial", "tutoral" -> {
+                if (!(sender instanceof Player player)) {
+                    sender.sendMessage(Component.text("Only players can open the tutorial."));
+                    return true;
+                }
+                openTutorial(player);
                 return true;
             }
             case "kits" -> {
