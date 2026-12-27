@@ -23,6 +23,10 @@ commands:
     description: Display a full-screen announcement to every online player (OP only)
     usage: /announcement send <message>
     aliases: [annoucment, announce]
+  tutorial:
+    description: Open the CORE SMP player tutorial
+    usage: /tutorial
+    aliases: [tutoral]
   kits:
     description: Open the rank kit selection menu
     usage: /kits
