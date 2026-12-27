@@ -1070,67 +1070,170 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         }
     }
 
-    private static final String TUTORIAL_TITLE = "CORE SMP TUTORIAL";
+    private static final String TUTORIAL_TITLE = "CORE TUTORIAL";
+
+    private void tutorialItem(Inventory menu, int slot, Material material, String name, List<String> lore) {
+        ItemStack item = new ItemStack(material);
+        var meta = item.getItemMeta();
+        meta.displayName(mini.deserialize(name));
+        meta.lore(lore.stream().map(mini::deserialize).toList());
+        item.setItemMeta(meta);
+        menu.setItem(slot, item);
+    }
 
     private void openTutorial(Player player) {
-        Inventory menu = Bukkit.createInventory(null, 27, Component.text(TUTORIAL_TITLE));
-        ItemStack basics = new ItemStack(Material.COMPASS);
-        var basicsMeta = basics.getItemMeta();
-        basicsMeta.displayName(mini.deserialize("<bold><gold>Getting Started</gold></bold>"));
-        basicsMeta.lore(List.of(
-            mini.deserialize("<gray>Explore, gather resources and build.</gray>"),
-            mini.deserialize("<gray>Protect your gear and watch your surroundings.</gray>"),
-            mini.deserialize("<gray>Use /spawn if you need to return.</gray>")
-        ));
-        basics.setItemMeta(basicsMeta);
-        menu.setItem(10, basics);
+        openTutorial(player, 1);
+    }
 
-        ItemStack kits = new ItemStack(Material.CHEST);
-        var kitsMeta = kits.getItemMeta();
-        kitsMeta.displayName(mini.deserialize("<bold><yellow>Kits & Ranks</yellow></bold>"));
-        kitsMeta.lore(List.of(
-            mini.deserialize("<gray>Use /kits to view available kits.</gray>"),
-            mini.deserialize("<gray>Left-click to claim; right-click to preview.</gray>"),
-            mini.deserialize("<gray>Your rank controls kit access and cooldowns.</gray>")
-        ));
-        kits.setItemMeta(kitsMeta);
-        menu.setItem(12, kits);
+    private void openTutorial(Player player, int page) {
+        int current = Math.max(1, Math.min(7, page));
+        Inventory menu = Bukkit.createInventory(null, 54,
+            Component.text(TUTORIAL_TITLE + " | " + current + "/7"));
 
-        ItemStack zones = new ItemStack(Material.SHIELD);
-        var zonesMeta = zones.getItemMeta();
-        zonesMeta.displayName(mini.deserialize("<bold><red>Spawn & PvP Zones</red></bold>"));
-        zonesMeta.lore(List.of(
-            mini.deserialize("<gray>Spawn has protected and PvP areas.</gray>"),
-            mini.deserialize("<gray>Combat-tagged players cannot enter safe areas.</gray>"),
-            mini.deserialize("<gray>Check the visible zone borders before fighting.</gray>")
-        ));
-        zones.setItemMeta(zonesMeta);
-        menu.setItem(14, zones);
+        // The guide uses familiar symbols and distinct section colors rather than one theme color.
+        Material icon = switch (current) {
+            case 1 -> Material.COMPASS;
+            case 2 -> Material.IRON_SWORD;
+            case 3 -> Material.GOLDEN_APPLE;
+            case 4 -> Material.SHIELD;
+            case 5 -> Material.NETHER_STAR;
+            case 6 -> Material.CRAFTING_TABLE;
+            default -> Material.ENDER_EYE;
+        };
+        String heading = switch (current) {
+            case 1 -> "<bold><gold>Welcome to CORE SMP</gold></bold>";
+            case 2 -> "<bold><red>Strength System</red></bold>";
+            case 3 -> "<bold><yellow>Energy System</yellow></bold>";
+            case 4 -> "<bold><aqua>Combat & Equipment</aqua></bold>";
+            case 5 -> "<bold><light_purple>Abilities</light_purple></bold>";
+            case 6 -> "<bold><green>Custom Recipes</green></bold>";
+            default -> "<bold><green>Ender Eye Recipe</green></bold>";
+        };
+        tutorialItem(menu, 4, icon, heading,
+            List.of("<gray>Step " + current + " of 7</gray>"));
 
-        ItemStack commands = new ItemStack(Material.WRITABLE_BOOK);
-        var commandsMeta = commands.getItemMeta();
-        commandsMeta.displayName(mini.deserialize("<bold><aqua>Useful Commands</aqua></bold>"));
-        commandsMeta.lore(List.of(
-            mini.deserialize("<gray>/tutorial - open this guide</gray>"),
-            mini.deserialize("<gray>/kits - view and claim your kits</gray>"),
-            mini.deserialize("<gray>/craft - open rank-unlocked stations</gray>"),
-            mini.deserialize("<gray>/discord - join the community</gray>")
-        ));
-        commands.setItemMeta(commandsMeta);
-        menu.setItem(16, commands);
+        switch (current) {
+            case 1 -> {
+                tutorialItem(menu, 20, Material.COMPASS, "<gold>Getting started",
+                    List.of("<gray>Explore, gather resources and build your base.</gray>",
+                        "<gray>Use /spawn to return to spawn.</gray>"));
+                tutorialItem(menu, 22, Material.CHEST, "<yellow>Kits & ranks",
+                    List.of("<gray>Use /kits to view kits you can claim.</gray>",
+                        "<gray>Right-click a kit to preview its contents.</gray>"));
+                tutorialItem(menu, 24, Material.SHIELD, "<aqua>Spawn protection",
+                    List.of("<gray>Check the visible zone boundaries.</gray>",
+                        "<gray>Combat-tagged players cannot enter safe areas.</gray>"));
+            }
+            case 2 -> {
+                tutorialItem(menu, 20, Material.IRON_SWORD, "<red>Gain strength",
+                    List.of("<gray>Kill a player: gain 1 strength.</gray>"));
+                tutorialItem(menu, 22, Material.SKELETON_SKULL, "<dark_red>Lose strength",
+                    List.of("<gray>Die to a player: lose 1 strength.</gray>",
+                        "<gray>Strength affects your progression and abilities.</gray>"));
+                tutorialItem(menu, 24, Material.NETHER_STAR, "<gold>Strength limits",
+                    List.of("<gray>Follow the strength level shown by the plugin.</gray>",
+                        "<gray>Check your current level before taking fights.</gray>"));
+            }
+            case 3 -> {
+                tutorialItem(menu, 22, Material.LIGHTNING_ROD, "<yellow>Energy",
+                    List.of("<gray>Your gem uses energy, up to 10.</gray>",
+                        "<gray>Fleeing and passive energy loss can drain it.</gray>",
+                        "<gray>At 0 energy, abilities stop working.</gray>",
+                        "<gray>Fight carefully and manage your energy.</gray>"));
+            }
+            case 4 -> {
+                tutorialItem(menu, 19, Material.IRON_SWORD, "<red>Swords & axes",
+                    List.of("<gray>Choose your weapon for the fight.</gray>"));
+                tutorialItem(menu, 21, Material.TRIDENT, "<aqua>Tridents & spears",
+                    List.of("<gray>Use their reach and utility wisely.</gray>"));
+                tutorialItem(menu, 23, Material.SHIELD, "<blue>Defence",
+                    List.of("<gray>Shields and armor help you survive.</gray>"));
+                tutorialItem(menu, 25, Material.BOW, "<green>Ranged weapons",
+                    List.of("<gray>Bows and crossbows let you fight at range.</gray>"));
+                tutorialItem(menu, 31, Material.MACE, "<gold>Special weapons",
+                    List.of("<gray>Maces reward smart timing and positioning.</gray>"));
+            }
+            case 5 -> {
+                tutorialItem(menu, 21, Material.NETHER_STAR, "<light_purple>Passives",
+                    List.of("<gray>Passive abilities unlock at configured</gray>",
+                        "<gray>strength requirements.</gray>"));
+                tutorialItem(menu, 23, Material.BLAZE_POWDER, "<gold>Ultimates",
+                    List.of("<gray>Ultimate abilities require strength 5</gray>",
+                        "<gray>by default. Energy may also be required.</gray>"));
+            }
+            case 6 -> {
+                // Recipe 1: custom golden apple recipe (gold ingots around an apple).
+                tutorialItem(menu, 10, Material.GOLD_INGOT, "<yellow>Gold Ingot", List.of());
+                tutorialItem(menu, 11, Material.AIR, "<gray>Empty", List.of());
+                tutorialItem(menu, 12, Material.GOLD_INGOT, "<yellow>Gold Ingot", List.of());
+                tutorialItem(menu, 19, Material.GOLD_INGOT, "<yellow>Gold Ingot", List.of());
+                tutorialItem(menu, 20, Material.APPLE, "<red>Apple", List.of());
+                tutorialItem(menu, 21, Material.GOLD_INGOT, "<yellow>Gold Ingot", List.of());
+                tutorialItem(menu, 28, Material.AIR, "<gray>Empty", List.of());
+                tutorialItem(menu, 29, Material.GOLD_INGOT, "<yellow>Gold Ingot", List.of());
+                tutorialItem(menu, 30, Material.AIR, "<gray>Empty", List.of());
+                tutorialItem(menu, 24, Material.GOLDEN_APPLE, "<gold>Golden Apple",
+                    List.of("<gray>Custom recipe</gray>"));
 
-        ItemStack footer = new ItemStack(Material.PAPER);
-        var footerMeta = footer.getItemMeta();
-        footerMeta.displayName(mini.deserialize("<bold><white>Need help?</white></bold>"));
-        footerMeta.lore(List.of(mini.deserialize("<gray>Join our Discord for support and updates.</gray>")));
-        footer.setItemMeta(footerMeta);
-        menu.setItem(22, footer);
+                // Recipe 2: string in an X pattern crafts a cobweb.
+                int[] stringSlots = {10, 12, 20, 28, 30};
+                for (int slot : stringSlots) tutorialItem(menu, slot, Material.STRING, "<white>String", List.of());
+                tutorialItem(menu, 24, Material.COBWEB, "<white>Cobweb",
+                    List.of("<gray>Custom recipe</gray>"));
+                tutorialItem(menu, 40, Material.PAPER, "<green>More recipes",
+                    List.of("<gray>Next page shows the Ender Eye recipe.</gray>"));
+            }
+            case 7 -> {
+                tutorialItem(menu, 11, Material.BLAZE_POWDER, "<gold>Blaze Powder", List.of());
+                tutorialItem(menu, 20, Material.EMERALD, "<green>Emerald", List.of());
+                tutorialItem(menu, 29, Material.BLAZE_POWDER, "<gold>Blaze Powder", List.of());
+                tutorialItem(menu, 24, Material.ENDER_EYE, "<yellow>Ender Eye",
+                    List.of("<gray>Custom CORE SMP recipe</gray>"));
+                tutorialItem(menu, 40, Material.ANVIL, "<gray>Custom Anvil Recipe",
+                    List.of("<gray>Top row: 3 iron ingots</gray>",
+                        "<gray>Center: 1 iron block</gray>",
+                        "<gray>Bottom row: 3 iron ingots</gray>",
+                        "<gray>Output: Anvil</gray>"));
+            }
+        }
+
+        tutorialItem(menu, 45, Material.ARROW, "<white>◀ Back",
+            List.of("<gray>Go to the previous step.</gray>"));
+        tutorialItem(menu, 49, Material.BARRIER, "<red>Skip",
+            List.of("<gray>Close the tutorial.</gray>"));
+        tutorialItem(menu, 53, current == 7 ? Material.LIME_DYE : Material.SPECTRAL_ARROW,
+            current == 7 ? "<green>Finish ✔" : "<green>Next ▶",
+            List.of("<gray>" + (current == 7 ? "Complete the guide." : "Continue to the next step.") + "</gray>"));
+        tutorialItem(menu, 4, icon, heading, List.of("<gray>Step " + current + " of 7</gray>"));
         player.openInventory(menu);
     }
 
     @EventHandler
     public void onTutorialClick(InventoryClickEvent event) {
-        if (event.getView().title().equals(Component.text(TUTORIAL_TITLE))) event.setCancelled(true);
+        String title = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
+            .serialize(event.getView().title());
+        if (!title.startsWith(TUTORIAL_TITLE + " | ")) return;
+        event.setCancelled(true);
+        if (!(event.getWhoClicked() instanceof Player player)) return;
+        int page;
+        try {
+            String part = title.substring((TUTORIAL_TITLE + " | ").length());
+            page = Integer.parseInt(part.split("/")[0]);
+        } catch (RuntimeException ignored) {
+            return;
+        }
+        int slot = event.getRawSlot();
+        if (slot == 45 && page > 1) {
+            openTutorial(player, page - 1);
+        } else if (slot == 53) {
+            if (page < 7) openTutorial(player, page + 1);
+            else player.closeInventory();
+        } else if (slot == 49) {
+            player.closeInventory();
+        } else if (page == 7 && slot == 40) {
+            player.closeInventory();
+            player.sendMessage(mini.deserialize("<gray>Join our Discord: <click:open_url:'https://discord.gg/znxwKpH2S9'><underlined><aqua>discord.gg/znxwKpH2S9</aqua></underlined></click>"));
+        }
     }
 
     private static final String KIT_MENU_TITLE = "CORE SMP KITS";
