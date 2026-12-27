@@ -1088,91 +1088,80 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
 
     private void openTutorial(Player player, int page) {
         int current = Math.max(1, Math.min(5, page));
-        Inventory menu = Bukkit.createInventory(null, 36,
-            Component.text(TUTORIAL_TITLE + "  •  " + current + "/5"));
-
-        // A compact, card-based guide: no fake crafting grid or cluttered ingredient slots.
-        Material pane = Material.GRAY_STAINED_GLASS_PANE;
+        Inventory menu = Bukkit.createInventory(null, 54, Component.text("CORE SETTINGS • STRENGTH " + current + "/5"));
         for (int slot = 0; slot < 9; slot++) {
-            tutorialItem(menu, slot, pane, "<dark_gray> ", List.of());
-            tutorialItem(menu, 27 + slot, pane, "<dark_gray> ", List.of());
+            menu.setItem(slot, cosmeticPane(slot % 2 == 0 ? Material.YELLOW_STAINED_GLASS_PANE : Material.BLUE_STAINED_GLASS_PANE));
+            menu.setItem(45 + slot, cosmeticPane(slot % 2 == 0 ? Material.BLUE_STAINED_GLASS_PANE : Material.YELLOW_STAINED_GLASS_PANE));
         }
-        tutorialItem(menu, 9, pane, "<dark_gray> ", List.of());
-        tutorialItem(menu, 17, pane, "<dark_gray> ", List.of());
-        tutorialItem(menu, 18, pane, "<dark_gray> ", List.of());
-        tutorialItem(menu, 26, pane, "<dark_gray> ", List.of());
-
+        for (int row = 1; row < 5; row++) {
+            menu.setItem(row * 9, cosmeticPane(Material.BLUE_STAINED_GLASS_PANE));
+            menu.setItem(row * 9 + 8, cosmeticPane(Material.YELLOW_STAINED_GLASS_PANE));
+        }
         String heading = switch (current) {
-            case 1 -> "<bold><gold>✦ WELCOME</gold></bold>";
-            case 2 -> "<bold><red>⚔ STRENGTH</red></bold>";
-            case 3 -> "<bold><aqua>✧ ITEMS & SURVIVAL</aqua></bold>";
-            case 4 -> "<bold><green>⌂ CUSTOM RECIPES</green></bold>";
-            default -> "<bold><light_purple>✉ COMMUNITY</light_purple></bold>";
+            case 1 -> "<bold><gradient:#FFF200:#FFD000:#F4B400>STRENGTH</gradient> <gradient:#42E8FF:#1677FF>OVERVIEW</gradient></bold>";
+            case 2 -> "<bold><gradient:#FFF200:#FFD000:#F4B400>STRENGTH</gradient> <gradient:#42E8FF:#1677FF>SYSTEM</gradient></bold>";
+            case 3 -> "<bold><gradient:#FFF200:#FFD000:#F4B400>WEAPON</gradient> <gradient:#42E8FF:#1677FF>CLASSES</gradient></bold>";
+            case 4 -> "<bold><gradient:#FFF200:#FFD000:#F4B400>CUSTOM</gradient> <gradient:#42E8FF:#1677FF>ITEMS</gradient></bold>";
+            default -> "<bold><gradient:#FFF200:#FFD000:#F4B400>COMMANDS</gradient> <gradient:#42E8FF:#1677FF>& INFO</gradient></bold>";
         };
-        tutorialItem(menu, 4, switch (current) {
-            case 1 -> Material.COMPASS;
-            case 2 -> Material.IRON_SWORD;
-            case 3 -> Material.TOTEM_OF_UNDYING;
-            case 4 -> Material.CRAFTING_TABLE;
-            default -> Material.FIREWORK_ROCKET;
-        }, heading, List.of("<gray>CORE SMP • PLAYER GUIDE</gray>", "<dark_gray>Page " + current + " of 5</dark_gray>"));
+        tutorialItem(menu, 4, Material.NETHER_STAR, heading,
+            List.of("<gray>CORE SMP • STRENGTH GUIDE</gray>", "<dark_gray>Section " + current + " of 5</dark_gray>"));
+
+        Material[] tabIcons = {Material.COMPASS, Material.NETHER_STAR, Material.IRON_SWORD, Material.ENCHANTED_BOOK, Material.COMMAND_BLOCK};
+        String[] tabNames = {"OVERVIEW", "STRENGTH", "CLASSES", "ITEMS", "COMMANDS"};
+        for (int i = 0; i < 5; i++) {
+            String tabName = current == i + 1
+                ? "<bold><gradient:#FFF200:#258BFF>" + tabNames[i] + "</gradient></bold>"
+                : "<white>" + tabNames[i] + "</white>";
+            tutorialItem(menu, 10 + i, tabIcons[i], tabName,
+                List.of(current == i + 1 ? "<green>● SELECTED</green>" : "<gray>Click to view</gray>",
+                    "<dark_gray>Section " + (i + 1) + "</dark_gray>"));
+        }
 
         switch (current) {
             case 1 -> {
-                tutorialItem(menu, 11, Material.COMPASS, "<gold>⌖ START HERE",
-                    List.of("<gray>Explore, gather resources and build.</gray>", "<gray>Use /spawn to return to spawn.</gray>"));
-                tutorialItem(menu, 13, Material.CHEST, "<yellow>▣ KITS",
-                    List.of("<gray>Open /kits to view your available kits.</gray>", "<gray>Right-click a kit to preview it.</gray>"));
-                tutorialItem(menu, 15, Material.SHIELD, "<aqua>⬡ SAFE ZONES",
-                    List.of("<gray>Watch the colored zone boundaries.</gray>", "<gray>Combat-tagged players cannot enter safe areas.</gray>"));
-                tutorialItem(menu, 22, Material.PLAYER_HEAD, "<white>YOUR FIRST MINUTES",
-                    List.of("<gray>Gather basic gear before fighting.</gray>", "<gray>Read each guide page with the arrows below.</gray>"));
+                tutorialItem(menu, 20, Material.IRON_SWORD, "<gold>✦ POWER UP", List.of("<gray>Strength SMP adds a personal</gray>", "<gray>strength level to survival.</gray>"));
+                tutorialItem(menu, 22, Material.PLAYER_HEAD, "<aqua>YOUR CLASS", List.of("<gray>New players receive one of</gray>", "<gray>nine weapon classes.</gray>"));
+                tutorialItem(menu, 24, Material.NETHER_STAR, "<light_purple>YOUR PROGRESS", List.of("<gray>Your strength and class data</gray>", "<gray>are saved between restarts.</gray>"));
+                tutorialItem(menu, 31, Material.BOOK, "<white>GET STARTED", List.of("<gray>Use the sections above to learn</gray>", "<gray>the system, items and commands.</gray>"));
             }
             case 2 -> {
-                tutorialItem(menu, 11, Material.IRON_SWORD, "<red>⚔ GET STRENGTH",
-                    List.of("<gray>You start at <yellow>1 Strength</yellow>.</gray>", "<gray>Kill a player: <green>+1 Strength</green>.</gray>"));
-                tutorialItem(menu, 13, Material.SKELETON_SKULL, "<dark_red>☠ LOSING STRENGTH",
-                    List.of("<gray>Die to a player: <red>-1 Strength</red>.</gray>"));
-                tutorialItem(menu, 15, Material.NETHER_STAR, "<gold>✦ WHAT IT DOES",
-                    List.of("<gray>Each Strength level adds attack damage.</gray>", "<gray>Default range: <green>+3</green> to <red>-3</red>.</gray>"));
-                tutorialItem(menu, 22, Material.BOOK, "<white>CHECK YOUR LEVEL",
-                    List.of("<gray>Use <aqua>/strength</aqua> to view your current level.</gray>", "<gray>Configured server limits may differ.</gray>"));
+                tutorialItem(menu, 19, Material.EXPERIENCE_BOTTLE, "<green>STARTING LEVEL", List.of("<gray>New players start at </gray><white>0</white><gray>.</gray>", "<gray>Default range: </gray><red>-3</red><gray> to </gray><green>+5</green><gray>.</gray>"));
+                tutorialItem(menu, 21, Material.NETHER_STAR, "<gold>STRENGTH VALUE", List.of("<gray>Each point adds </gray><yellow>½ heart</yellow>", "<gray>of melee damage by default.</gray>"));
+                tutorialItem(menu, 23, Material.SKELETON_SKULL, "<red>ON DEATH", List.of("<gray>You drop a Strength Token</gray>", "<gray>and lose 1 strength.</gray>"));
+                tutorialItem(menu, 25, Material.EMERALD, "<aqua>STRENGTH TOKEN", List.of("<gray>Right-click a token to gain</gray>", "<green>+1 strength</green><gray>, up to the maximum.</gray>"));
+                tutorialItem(menu, 31, Material.BOOK, "<white>CHECK YOUR LEVEL", List.of("<gray>Use </gray><aqua>/strength</aqua><gray> to view your</gray>", "<gray>current strength and weapon.</gray>"));
             }
             case 3 -> {
-                tutorialItem(menu, 11, Material.NETHER_STAR, "<gold>✦ ABILITIES",
-                    List.of("<gray>Open your Strength ability menu</gray>", "<gray>to view the abilities you can use.</gray>"));
-                tutorialItem(menu, 13, Material.BOOK, "<aqua>▣ SELECT AN ABILITY",
-                    List.of("<gray>Click an ability to read its effect</gray>", "<gray>and the control needed to activate it.</gray>"));
-                tutorialItem(menu, 15, Material.CLOCK, "<light_purple>◷ COOLDOWNS",
-                    List.of("<gray>Check the ability's cooldown</gray>", "<gray>before using it again.</gray>"));
-                tutorialItem(menu, 22, Material.BLAZE_POWDER, "<green>✦ STRENGTH ITEM",
-                    List.of("<gray>Consume a Strength Item to gain</gray>", "<green>+1 Strength</green><gray>.</gray>"));
+                Material[] classIcons = {Material.IRON_SWORD, Material.IRON_AXE, Material.TRIDENT, Material.SHIELD, Material.BOW, Material.CROSSBOW, Material.IRON_CHESTPLATE, Material.MACE, Material.SPEAR};
+                String[] classNames = {"SWORD", "AXE", "TRIDENT", "SHIELD", "BOW", "CROSSBOW", "ARMOR", "MACE", "SPEAR"};
+                int[] classSlots = {19,20,21,22,23,24,28,30,32};
+                for (int i = 0; i < classNames.length; i++) {
+                    tutorialItem(menu, classSlots[i], classIcons[i], "<white>" + classNames[i] + " CLASS",
+                        List.of("<gray>One of the nine available classes.</gray>"));
+                }
+                tutorialItem(menu, 40, Material.BOOK, "<aqua>CLASS INFO",
+                    List.of("<gray>Each class has a passive and an</gray>", "<gray>ultimate. View your class details</gray>", "<gray>in the Strength plugin's info menu.</gray>"));
             }
             case 4 -> {
-                tutorialItem(menu, 11, Material.GOLDEN_APPLE, "<gold>✦ GOLDEN APPLE",
-                    List.of("<gray>Click to view the 3×3 crafting layout.</gray>", "<yellow>4 Gold Ingots + 1 Apple</yellow>"));
-                tutorialItem(menu, 13, Material.COBWEB, "<white>✧ COBWEB",
-                    List.of("<gray>Click to view the 3×3 crafting layout.</gray>", "<yellow>5 String</yellow>"));
-                tutorialItem(menu, 15, Material.ANVIL, "<gray>⚒ ANVIL",
-                    List.of("<gray>Click to view the 3×3 crafting layout.</gray>", "<yellow>6 Iron Ingots + 1 Iron Block</yellow>"));
-                tutorialItem(menu, 22, Material.ENDER_EYE, "<green>◉ ENDER EYE",
-                    List.of("<gray>Click to view the 3×3 crafting layout.</gray>", "<yellow>Blaze Powder + Emerald</yellow>"));
+                tutorialItem(menu, 20, Material.EMERALD, "<green>STRENGTH TOKEN", List.of("<gray>Click to view its crafting recipe.</gray>", "<yellow>Crafting layout preview</yellow>"));
+                tutorialItem(menu, 24, Material.ENCHANTED_BOOK, "<aqua>REROLL BOOK", List.of("<gray>Click to view its crafting recipe.</gray>", "<yellow>Crafting layout preview</yellow>"));
+                tutorialItem(menu, 31, Material.BOOK, "<white>IN-GAME RECIPES", List.of("<gray>Use </gray><aqua>/strengthsmp:recipes</aqua>", "<gray>to view both recipes in game.</gray>"));
             }
             case 5 -> {
-                tutorialItem(menu, 12, Material.PAPER, "<light_purple>✉ JOIN THE DISCORD",
-                    List.of("<gray>Click to open the official CORE SMP Discord.</gray>", "<aqua>discord.gg/znxwKpH2S9</aqua>"));
-                tutorialItem(menu, 14, Material.EMERALD, "<green>GOOD LUCK",
-                    List.of("<gray>Have fun, play fair and enjoy the season.</gray>"));
+                tutorialItem(menu, 19, Material.PAPER, "<gold>PLAYER COMMANDS",
+                    List.of("<yellow>/strength</yellow><gray> — View strength and class</gray>", "<yellow>/ability</yellow><gray> — Activate your ultimate</gray>", "<yellow>/withdraw <amount></yellow><gray> — Convert strength to tokens</gray>"));
+                tutorialItem(menu, 21, Material.REDSTONE_TORCH, "<aqua>CONTROLS", List.of("<yellow>/strengthsmp controls</yellow>", "<gray>Toggle the Shift + F keybind.</gray>"));
+                tutorialItem(menu, 23, Material.BOOK, "<light_purple>MORE INFO", List.of("<yellow>/strengthsmp:recipes</yellow><gray> — View recipes</gray>", "<gray>Admins: </gray><yellow>/strengthsmp info</yellow>", "<gray>and </gray><yellow>/strengthsmp config</yellow>"));
+                tutorialItem(menu, 25, Material.CLOCK, "<green>CONFIGURABLE", List.of("<gray>Limits and values may differ</gray>", "<gray>from the plugin's defaults.</gray>"));
+                tutorialItem(menu, 31, Material.PAPER, "<light_purple>JOIN THE DISCORD", List.of("<gray>Click to open the CORE SMP Discord.</gray>", "<aqua>discord.gg/znxwKpH2S9</aqua>"));
             }
         }
-
-        tutorialItem(menu, 30, Material.ARROW, "<white>← BACK",
-            List.of("<gray>Previous page</gray>"));
-        tutorialItem(menu, 31, Material.BARRIER, "<red>✕ CLOSE",
-            List.of("<gray>Close the guide</gray>"));
-        tutorialItem(menu, 32, current == 5 ? Material.LIME_DYE : Material.SPECTRAL_ARROW,
+        tutorialItem(menu, 48, Material.ARROW, "<white>← BACK", List.of("<gray>Previous section</gray>"));
+        tutorialItem(menu, 49, Material.BARRIER, "<red>✕ CLOSE", List.of("<gray>Close the guide</gray>"));
+        tutorialItem(menu, 50, current == 5 ? Material.LIME_DYE : Material.SPECTRAL_ARROW,
             current == 5 ? "<green>✓ DONE" : "<aqua>NEXT →",
-            List.of("<gray>" + (current == 5 ? "Finish the guide" : "Next page") + "</gray>"));
+            List.of("<gray>" + (current == 5 ? "Finish the guide" : "Next section") + "</gray>"));
         player.openInventory(menu);
     }
 
@@ -1216,6 +1205,24 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 menu.setItem(29, new ItemStack(Material.BLAZE_POWDER));
                 menu.setItem(25, new ItemStack(Material.ENDER_EYE));
             }
+            case "STRENGTH TOKEN" -> {
+                Material[] ingredients = {
+                    Material.ENCHANTED_GOLDEN_APPLE, Material.NETHERITE_INGOT, Material.ENCHANTED_GOLDEN_APPLE,
+                    Material.NETHERITE_INGOT, Material.NETHER_STAR, Material.NETHERITE_INGOT,
+                    Material.ENCHANTED_GOLDEN_APPLE, Material.NETHERITE_INGOT, Material.ENCHANTED_GOLDEN_APPLE
+                };
+                for (int i = 0; i < grid.length; i++) menu.setItem(grid[i], new ItemStack(ingredients[i]));
+                menu.setItem(25, new ItemStack(Material.EMERALD));
+            }
+            case "REROLL BOOK" -> {
+                Material[] ingredients = {
+                    Material.DIAMOND_BLOCK, Material.NETHERITE_HOE, Material.DIAMOND_BLOCK,
+                    Material.ECHO_SHARD, Material.WITHER_SKELETON_SKULL, Material.ECHO_SHARD,
+                    Material.DIAMOND_BLOCK, Material.TRIDENT, Material.DIAMOND_BLOCK
+                };
+                for (int i = 0; i < grid.length; i++) menu.setItem(grid[i], new ItemStack(ingredients[i]));
+                menu.setItem(25, new ItemStack(Material.ENCHANTED_BOOK));
+            }
         }
         ItemStack arrow = new ItemStack(Material.ARROW);
         var am = arrow.getItemMeta();
@@ -1240,26 +1247,25 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     public void onTutorialClick(InventoryClickEvent event) {
         String title = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
             .serialize(event.getView().title());
-        if (!title.startsWith(TUTORIAL_TITLE + "  •  ")) return;
+        if (!title.startsWith("CORE SETTINGS • STRENGTH ")) return;
         event.setCancelled(true);
         if (!(event.getWhoClicked() instanceof Player player)) return;
         int page;
         try {
-            page = Integer.parseInt(title.substring((TUTORIAL_TITLE + "  •  ").length()).split("/")[0]);
+            page = Integer.parseInt(title.substring("CORE SETTINGS • STRENGTH ".length()).split("/")[0]);
         } catch (RuntimeException ignored) {
             return;
         }
         int slot = event.getRawSlot();
-        if (slot == 30 && page > 1) openTutorial(player, page - 1);
-        else if (slot == 32) {
+        if (slot >= 10 && slot <= 14) openTutorial(player, slot - 9);
+        else if (slot == 48 && page > 1) openTutorial(player, page - 1);
+        else if (slot == 50) {
             if (page < 5) openTutorial(player, page + 1);
             else player.closeInventory();
-        } else if (slot == 31) player.closeInventory();
-        else if (page == 4 && slot == 11) openRecipePreview(player, "GOLDEN APPLE");
-        else if (page == 4 && slot == 13) openRecipePreview(player, "COBWEB");
-        else if (page == 4 && slot == 15) openRecipePreview(player, "ANVIL");
-        else if (page == 4 && slot == 22) openRecipePreview(player, "ENDER EYE");
-        else if (page == 5 && slot == 12) {
+        } else if (slot == 49) player.closeInventory();
+        else if (page == 4 && slot == 20) openRecipePreview(player, "STRENGTH TOKEN");
+        else if (page == 4 && slot == 24) openRecipePreview(player, "REROLL BOOK");
+        else if (page == 5 && slot == 31) {
             player.closeInventory();
             player.sendMessage(mini.deserialize("<gray>Join CORE SMP: <click:open_url:'https://discord.gg/znxwKpH2S9'><underlined><aqua>discord.gg/znxwKpH2S9</aqua></underlined></click>"));
         }
