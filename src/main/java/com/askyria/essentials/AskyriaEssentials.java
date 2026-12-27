@@ -1242,7 +1242,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         if (!title.startsWith(RECIPE_PREVIEW_PREFIX)) return;
         event.setCancelled(true);
         if (event.getWhoClicked() instanceof Player player && event.getRawSlot() == 40) {
-            openTutorial(player, 4);
+            openTutorial(player, 6);
         }
     }
 
