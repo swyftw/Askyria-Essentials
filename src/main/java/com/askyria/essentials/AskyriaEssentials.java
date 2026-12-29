@@ -1109,7 +1109,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 title = "<bold><gradient:#FFF200:#FFD000>CUSTOM RECIPES</gradient></bold>";
                 body = "<gray>Choose a recipe to see its exact crafting layout.</gray>\\n\\n"
                     + "<white>Golden Apple • Cobweb • Anvil</white>\\n"
-                    + "<white>Ender Eye • Strength Token • Reroll Book</white>\\n\\n"
+                    + "<white>Ender Eye • Strength Token</white>\\n\\n"
                     + "<yellow>/strengthsmp:recipes</yellow> <gray>— Strength recipe menu</gray>\\n"
                     + "<yellow>Page 3 of 4</yellow>";
                 buttons.add(tutorialButton("GOLDEN APPLE", "recipe_gapple"));
@@ -1117,7 +1117,6 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 buttons.add(tutorialButton("ANVIL", "recipe_anvil"));
                 buttons.add(tutorialButton("ENDER EYE", "recipe_ender"));
                 buttons.add(tutorialButton("STRENGTH TOKEN", "recipe_token"));
-                buttons.add(tutorialButton("REROLL BOOK", "recipe_reroll"));
                 buttons.add(tutorialButton("← HOME", "home"));
                 buttons.add(tutorialButton("STRENGTH →", "strength"));
             }
@@ -1179,15 +1178,6 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                     + "<white>Netherite Ingot  Nether Star  Netherite Ingot</white>\\n"
                     + "<white>Enchanted Golden Apple  Netherite Ingot  Enchanted Golden Apple</white>\\n\\n"
                     + "<gray>Output: 1 Strength Token</gray>";
-                buttons.add(tutorialButton("← BACK TO RECIPES", "recipes"));
-            }
-            case "recipe_reroll" -> {
-                title = "<light_purple><bold>REROLL BOOK RECIPE</bold></light_purple>";
-                body = "<gray>Crafting layout</gray>\\n\\n"
-                    + "<white>Diamond Block  Netherite Hoe  Diamond Block</white>\\n"
-                    + "<white>Echo Shard  Wither Skeleton Skull  Echo Shard</white>\\n"
-                    + "<white>Diamond Block  Trident  Diamond Block</white>\\n\\n"
-                    + "<gray>Output: 1 Reroll Book</gray>";
                 buttons.add(tutorialButton("← BACK TO RECIPES", "recipes"));
             }
             default -> {
