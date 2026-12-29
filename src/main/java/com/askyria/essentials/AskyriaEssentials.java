@@ -1128,7 +1128,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                     + "<red>✕</red><white> You cannot use a token above the </white><green>+5</green><white> maximum.</white>\n"
                     + "<yellow>◆ COMMANDS</yellow>\n"
                     + "<aqua>/strength</aqua><gray> — check your strength.</gray>\n"
-                    + "<aqua>/withdraw <amount></aqua><gray> — convert strength points into tokens.</gray>";
+                    + "<aqua>/withdraw AMOUNT</aqua><gray> — convert strength points into tokens.</gray>";
                 buttons.add(tutorialButton("BACK", "home"));
                 buttons.add(tutorialButton("KITS", "kits"));
                 buttons.add(tutorialButton("RECIPES", "recipes"));
@@ -2079,7 +2079,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             mini.deserialize("<light_purple>◷</light_purple> <white>Playtime</white> <light_purple>" + playtime + "</light_purple>"),
             Component.text(" "),
             mini.deserialize("<green>●</green> <white>Players Online</white> <gray>" + online + "</gray>"),
-            mini.deserialize("<gradient:#FFD21F:#258BFF>◆ cores1.smp.quest</gradient>")
+            mini.deserialize("<gradient:#FFD21F:#258BFF>cores1.smp.quest</gradient>")
         );
 
         for (int i = 0; i < 11; i++) {
@@ -3445,7 +3445,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         out.add(new CosmeticOption("fade_ocean","Ocean Fade",Material.DIAMOND_BLOCK,"<gradient:#22D3EE:#2563EB>PlayerName</gradient>",48,"2-COLOUR FADE"));
         out.add(new CosmeticOption("fade_royal","Royal Fade",Material.DIAMOND_BLOCK,"<gradient:#7C3AED:#EC4899>PlayerName</gradient>",48,"2-COLOUR FADE"));
         out.add(new CosmeticOption("fade_fire","Fire Fade",Material.DIAMOND_BLOCK,"<gradient:#FACC15:#EF4444>PlayerName</gradient>",48,"2-COLOUR FADE"));
-        out.add(new CosmeticOption("fade_core","DSMP Signature",Material.DIAMOND_BLOCK,"<gradient:#FACC15:#FACC15:#3B82F6>PlayerName</gradient>",96,"3-COLOUR FADE"));
+        out.add(new CosmeticOption("fade_core","CORE Signature",Material.DIAMOND_BLOCK,"<gradient:#FACC15:#FACC15:#3B82F6>PlayerName</gradient>",96,"3-COLOUR FADE"));
         out.add(new CosmeticOption("fade_galaxy","Galaxy",Material.DIAMOND_BLOCK,"<gradient:#312E81:#A855F7:#EC4899>PlayerName</gradient>",96,"3-COLOUR FADE"));
         return out;
     }
@@ -3557,7 +3557,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             item.setItemMeta(meta);
             inv.setItem(slots[index++], item);
         }
-        ItemStack back = new ItemStack(Material.ARROW);
+        ItemStack back = new ItemStack(Material.DIAMOND_BLOCK);
         var bm = back.getItemMeta();
         bm.displayName(mini.deserialize("<yellow>← Back to categories</yellow>"));
         bm.lore(List.of(Component.text(COSMETIC_BACK_ACTION, NamedTextColor.BLACK)));
@@ -3633,7 +3633,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
     }
 
     private void setCosmeticClose(Inventory inv) {
-        ItemStack close = new ItemStack(Material.BARRIER);
+        ItemStack close = new ItemStack(Material.DIAMOND_BLOCK);
         var meta = close.getItemMeta();
         meta.displayName(mini.deserialize("<red>Close</red>"));
         close.setItemMeta(meta);
