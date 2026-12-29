@@ -1082,103 +1082,121 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
 
         switch (page) {
             case "home" -> {
-                title = "<bold><gradient:#FFF200:#FFD000>CORE</gradient> <gradient:#42E8FF:#1677FF>SMP</gradient> <white>GUIDE</white></bold>";
-                body = "<gray>Welcome to CORE SMP!</gray>\\n\\n"
-                    + "<white>This guide covers the essentials to get started.</white>\\n"
-                    + "<gray>Choose a page below to learn about kits, custom recipes, or Strength SMP.</gray>\\n\\n"
-                    + "<yellow>Page 1 of 4</yellow>";
-                buttons.add(tutorialButton("📦  KITS", "kits"));
-                buttons.add(tutorialButton("📖  RECIPES", "recipes"));
-                buttons.add(tutorialButton("✦  STRENGTH", "strength"));
+                title = "<bold><white>CORE SMP GUIDE</white></bold>";
+                body = "<white>Welcome! Choose what you want to learn.</white>\\n\\n"
+                    + "<yellow>KITS</yellow>\\n<gray>What each kit does, who can claim it, and how previews work.</gray>\\n\\n"
+                    + "<yellow>RECIPES</yellow>\\n<gray>Ingredient-by-ingredient crafting layouts.</gray>\\n\\n"
+                    + "<yellow>STRENGTH</yellow>\\n<gray>How strength points and tokens work.</gray>";
+                buttons.add(tutorialButton("KITS", "kits"));
+                buttons.add(tutorialButton("RECIPES", "recipes"));
+                buttons.add(tutorialButton("STRENGTH", "strength"));
             }
             case "kits" -> {
-                title = "<bold><gradient:#FFF200:#FFD000>KITS</gradient></bold>";
-                body = "<gray>Get your gear through the kits menu.</gray>\\n\\n"
-                    + "<yellow>/kits</yellow> <white>— Open the kits menu.</white>\\n"
-                    + "<white>• Starter is available to every player.</white>\\n"
-                    + "<white>• Other kits require the matching owned rank.</white>\\n"
-                    + "<white>• Select a kit to view its contents and cooldown.</white>\\n"
-                    + "<white>• Claim it when it is available.</white>\\n\\n"
-                    + "<gray>Your kit access is based on ranks you own.</gray>\\n\\n"
-                    + "<yellow>Page 2 of 4</yellow>";
-                buttons.add(tutorialButton("← HOME", "home"));
-                buttons.add(tutorialButton("RECIPES →", "recipes"));
-                buttons.add(tutorialButton("STRENGTH →", "strength"));
+                title = "<bold><white>KITS</white></bold>";
+                body = "<yellow>HOW TO OPEN</yellow>\\n"
+                    + "<white>Type /kits to see the available kits.</white>\\n\\n"
+                    + "<yellow>HOW TO USE THE MENU</yellow>\\n"
+                    + "<white>Left-click a kit to claim it.</white>\\n"
+                    + "<white>Right-click a kit to preview every item.</white>\\n"
+                    + "<white>The menu shows whether you have access and when it is ready again.</white>\\n\\n"
+                    + "<yellow>STARTER KIT</yellow>\\n"
+                    + "<white>Available to everyone: stone tools, shield, 32 torches, 64 cobblestone, 32 cooked beef and 16 golden carrots.</white>\\n\\n"
+                    + "<yellow>RANK KITS</yellow>\\n"
+                    + "<white>VIP, VIP+, Booster and Core kits require the matching rank you own. Booster+ uses the Booster kit. Staff rank alone does not unlock donor kits.</white>\\n\\n"
+                    + "<gray>Kit cooldowns are shown in the menu. You can preview a kit before claiming it.</gray>";
+                buttons.add(tutorialButton("BACK", "home"));
+                buttons.add(tutorialButton("RECIPES", "recipes"));
+                buttons.add(tutorialButton("STRENGTH", "strength"));
             }
             case "recipes" -> {
-                title = "<bold><gradient:#FFF200:#FFD000>CUSTOM RECIPES</gradient></bold>";
-                body = "<gray>Choose a recipe to see its exact crafting layout.</gray>\\n\\n"
-                    + "<white>Golden Apple • Cobweb • Anvil</white>\\n"
-                    + "<white>Ender Eye • Strength Token</white>\\n\\n"
-                    + "<yellow>/strengthsmp:recipes</yellow> <gray>— Strength recipe menu</gray>\\n"
-                    + "<yellow>Page 3 of 4</yellow>";
+                title = "<bold><white>CRAFTING RECIPES</white></bold>";
+                body = "<white>Select an item to see its 3×3 crafting grid.</white>\\n\\n"
+                    + "<gray>Each recipe page includes a key explaining every ingredient symbol and the item you receive.</gray>";
                 buttons.add(tutorialButton("GOLDEN APPLE", "recipe_gapple"));
                 buttons.add(tutorialButton("COBWEB", "recipe_cobweb"));
                 buttons.add(tutorialButton("ANVIL", "recipe_anvil"));
                 buttons.add(tutorialButton("ENDER EYE", "recipe_ender"));
                 buttons.add(tutorialButton("STRENGTH TOKEN", "recipe_token"));
-                buttons.add(tutorialButton("← HOME", "home"));
-                buttons.add(tutorialButton("STRENGTH →", "strength"));
+                buttons.add(tutorialButton("BACK", "home"));
             }
             case "strength" -> {
-                title = "<bold><gradient:#42E8FF:#1677FF>STRENGTH SMP</gradient></bold>";
-                body = "<gray>Your strength changes your power in the SMP.</gray>\\n\\n"
-                    + "<white>• New players start at 0 strength.</white>\\n"
-                    + "<white>• The default strength range is -3 to +5.</white>\\n"
-                    + "<white>• Right-click a Strength Token to gain 1 strength, up to the maximum.</white>\\n"
-                    + "\\n"
-                    + "<yellow>/strength</yellow> <gray>— View your strength</gray>\\n"
-                    + "<yellow>/withdraw <amount></yellow> <gray>— Withdraw strength into tokens</gray>\\n"
-                    + "\\n"
-                    + "<yellow>Page 4 of 4</yellow>";
-                buttons.add(tutorialButton("← HOME", "home"));
+                title = "<bold><white>STRENGTH</white></bold>";
+                body = "<yellow>YOUR STARTING POINT</yellow>\\n"
+                    + "<white>New players start at 0 strength.</white>\\n"
+                    + "<white>The normal range is -3 to +5.</white>\\n\\n"
+                    + "<yellow>STRENGTH TOKENS</yellow>\\n"
+                    + "<white>Right-click a Strength Token to gain 1 strength point.</white>\\n"
+                    + "<white>You cannot use a token to go above the maximum of +5.</white>\\n\\n"
+                    + "<yellow>COMMANDS</yellow>\\n"
+                    + "<white>/strength — check your current strength.</white>\\n"
+                    + "<white>/withdraw <amount> — turn strength points into tokens.</white>\\n\\n"
+                    + "<gray>Keep track of your strength before using or withdrawing tokens.</gray>";
+                buttons.add(tutorialButton("BACK", "home"));
                 buttons.add(tutorialButton("KITS", "kits"));
                 buttons.add(tutorialButton("RECIPES", "recipes"));
             }
             case "recipe_gapple" -> {
-                title = "<gold><bold>GOLDEN APPLE RECIPE</bold></gold>";
-                body = "<gray>Crafting layout</gray>\\n\\n"
-                    + "<gold>· Gold Ingot ·</gold>\\n"
-                    + "<gold>Gold Ingot  Apple  Gold Ingot</gold>\\n"
-                    + "<gold>· Gold Ingot ·</gold>\\n\\n"
+                title = "<bold><white>GOLDEN APPLE</white></bold>";
+                body = "<white>Crafting grid (top to bottom):</white>\\n\\n"
+                    + "<gold>[G] [G] [G]</gold>\\n"
+                    + "<gold>[G] [A] [G]</gold>\\n"
+                    + "<gold>[G] [G] [G]</gold>\\n\\n"
+                    + "<yellow>INGREDIENT KEY</yellow>\\n"
+                    + "<white>G = Gold Ingot</white>\\n"
+                    + "<white>A = Apple</white>\\n\\n"
                     + "<gray>Output: 1 Golden Apple</gray>";
-                buttons.add(tutorialButton("← BACK TO RECIPES", "recipes"));
+                buttons.add(tutorialButton("BACK TO RECIPES", "recipes"));
             }
             case "recipe_cobweb" -> {
-                title = "<white><bold>COBWEB RECIPE</bold></white>";
-                body = "<gray>Crafting layout</gray>\\n\\n"
-                    + "<white>String  ·  String</white>\\n"
-                    + "<white>·  String  ·</white>\\n"
-                    + "<white>String  ·  String</white>\\n\\n"
+                title = "<bold><white>COBWEB</white></bold>";
+                body = "<white>Crafting grid (top to bottom):</white>\\n\\n"
+                    + "<white>[S] [ ] [S]</white>\\n"
+                    + "<white>[ ] [S] [ ]</white>\\n"
+                    + "<white>[S] [ ] [S]</white>\\n\\n"
+                    + "<yellow>INGREDIENT KEY</yellow>\\n"
+                    + "<white>S = String</white>\\n"
+                    + "<white>[ ] = Leave this slot empty</white>\\n\\n"
                     + "<gray>Output: 1 Cobweb</gray>";
-                buttons.add(tutorialButton("← BACK TO RECIPES", "recipes"));
+                buttons.add(tutorialButton("BACK TO RECIPES", "recipes"));
             }
             case "recipe_anvil" -> {
-                title = "<gray><bold>ANVIL RECIPE</bold></gray>";
-                body = "<gray>Crafting layout</gray>\\n\\n"
-                    + "<white>Iron Ingot  Iron Ingot  Iron Ingot</white>\\n"
-                    + "<white>·  Iron Block  ·</white>\\n"
-                    + "<white>Iron Ingot  Iron Ingot  Iron Ingot</white>\\n\\n"
+                title = "<bold><white>ANVIL</white></bold>";
+                body = "<white>Crafting grid (top to bottom):</white>\\n\\n"
+                    + "<white>[I] [I] [I]</white>\\n"
+                    + "<white>[ ] [B] [ ]</white>\\n"
+                    + "<white>[I] [I] [I]</white>\\n\\n"
+                    + "<yellow>INGREDIENT KEY</yellow>\\n"
+                    + "<white>I = Iron Ingot</white>\\n"
+                    + "<white>B = Iron Block</white>\\n"
+                    + "<white>[ ] = Leave this slot empty</white>\\n\\n"
                     + "<gray>Output: 1 Anvil</gray>";
-                buttons.add(tutorialButton("← BACK TO RECIPES", "recipes"));
+                buttons.add(tutorialButton("BACK TO RECIPES", "recipes"));
             }
             case "recipe_ender" -> {
-                title = "<aqua><bold>ENDER EYE RECIPE</bold></aqua>";
-                body = "<gray>Crafting layout</gray>\\n\\n"
-                    + "<white>·  Blaze Powder  ·</white>\\n"
-                    + "<white>·  Emerald  ·</white>\\n"
-                    + "<white>·  Blaze Powder  ·</white>\\n\\n"
+                title = "<bold><white>ENDER EYE</white></bold>";
+                body = "<white>Crafting grid (top to bottom):</white>\\n\\n"
+                    + "<white>[ ] [B] [ ]</white>\\n"
+                    + "<white>[ ] [E] [ ]</white>\\n"
+                    + "<white>[ ] [B] [ ]</white>\\n\\n"
+                    + "<yellow>INGREDIENT KEY</yellow>\\n"
+                    + "<white>B = Blaze Powder</white>\\n"
+                    + "<white>E = Emerald</white>\\n"
+                    + "<white>[ ] = Leave this slot empty</white>\\n\\n"
                     + "<gray>Output: 1 Ender Eye</gray>";
-                buttons.add(tutorialButton("← BACK TO RECIPES", "recipes"));
+                buttons.add(tutorialButton("BACK TO RECIPES", "recipes"));
             }
             case "recipe_token" -> {
-                title = "<green><bold>STRENGTH TOKEN RECIPE</bold></green>";
-                body = "<gray>Crafting layout</gray>\\n\\n"
-                    + "<white>Enchanted Golden Apple  Netherite Ingot  Enchanted Golden Apple</white>\\n"
-                    + "<white>Netherite Ingot  Nether Star  Netherite Ingot</white>\\n"
-                    + "<white>Enchanted Golden Apple  Netherite Ingot  Enchanted Golden Apple</white>\\n\\n"
+                title = "<bold><white>STRENGTH TOKEN</white></bold>";
+                body = "<white>Crafting grid (top to bottom):</white>\\n\\n"
+                    + "<white>[A] [N] [A]</white>\\n"
+                    + "<white>[N] [S] [N]</white>\\n"
+                    + "<white>[A] [N] [A]</white>\\n\\n"
+                    + "<yellow>INGREDIENT KEY</yellow>\\n"
+                    + "<white>A = Enchanted Golden Apple</white>\\n"
+                    + "<white>N = Netherite Ingot</white>\\n"
+                    + "<white>S = Nether Star</white>\\n\\n"
                     + "<gray>Output: 1 Strength Token</gray>";
-                buttons.add(tutorialButton("← BACK TO RECIPES", "recipes"));
+                buttons.add(tutorialButton("BACK TO RECIPES", "recipes"));
             }
             default -> {
                 openTutorialPage(player, "home");
@@ -1190,14 +1208,14 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         Dialog dialog = Dialog.create(builder -> builder.empty()
             .base(DialogBase.builder(mini.deserialize(title))
                 .canCloseWithEscape(true)
-                .body(List.of(DialogBody.plainMessage(mini.deserialize(body), 360)))
+                .body(List.of(DialogBody.plainMessage(mini.deserialize(body), 420)))
                 .build())
             .type(DialogType.multiAction(buttons).columns(2).build()));
         player.showDialog(dialog);
     }
 
     private ActionButton tutorialButton(String label, String page) {
-        return ActionButton.builder(mini.deserialize("<bold><gradient:#FFF200:#258BFF>" + label + "</gradient></bold>"))
+        return ActionButton.builder(mini.deserialize("<white>" + label + "</white>"))
             .tooltip(Component.text("Open " + label.toLowerCase(java.util.Locale.ROOT)))
             .action(DialogAction.customClick(Key.key(TUTORIAL_DIALOG_PREFIX + page), null))
             .width(160)
