@@ -2087,7 +2087,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             mini.deserialize("<light_purple>◷</light_purple> <white>Playtime</white> <light_purple>" + playtime + "</light_purple>"),
             Component.text(" "),
             mini.deserialize("<green>●</green> <white>Players Online</white> <gray>" + online + "</gray>"),
-            mini.deserialize("<gradient:#FFD21F:#258BFF>◆ core.playsmp.org</gradient>")
+            mini.deserialize("<bold><gradient:#FFD21F:#258BFF>◆ cores1.smp.quest</gradient></bold>")
         );
 
         for (int i = 0; i < 11; i++) {
