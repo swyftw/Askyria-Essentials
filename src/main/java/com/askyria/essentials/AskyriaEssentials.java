@@ -1192,7 +1192,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 .canCloseWithEscape(true)
                 .body(List.of(DialogBody.plainMessage(mini.deserialize(body), 360)))
                 .build())
-            .type(DialogType.multiAction(buttons).columns(2)));
+            .type(DialogType.multiAction(buttons).columns(2).build()));
         player.showDialog(dialog);
     }
 
