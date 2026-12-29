@@ -1126,10 +1126,10 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                     + "<white>• New players start at 0 strength.</white>\\n"
                     + "<white>• The default strength range is -3 to +5.</white>\\n"
                     + "<white>• Right-click a Strength Token to gain 1 strength, up to the maximum.</white>\\n"
-                    + "<white>• Each class has its own passive ability and ultimate.</white>\\n\\n"
+                    + "\\n"
                     + "<yellow>/strength</yellow> <gray>— View your strength</gray>\\n"
                     + "<yellow>/withdraw <amount></yellow> <gray>— Withdraw strength into tokens</gray>\\n"
-                    + "<yellow>/strengthsmp controls</yellow> <gray>— View class controls</gray>\\n\\n"
+                    + "\\n"
                     + "<yellow>Page 4 of 4</yellow>";
                 buttons.add(tutorialButton("← HOME", "home"));
                 buttons.add(tutorialButton("KITS", "kits"));
