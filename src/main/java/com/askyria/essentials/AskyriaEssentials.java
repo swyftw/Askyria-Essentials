@@ -1083,119 +1083,93 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         switch (page) {
             case "home" -> {
                 title = "<bold><white>CORE SMP GUIDE</white></bold>";
-                body = "<white>Welcome! Choose what you want to learn.</white>\\n\\n"
-                    + "<yellow>KITS</yellow>\\n<gray>What each kit does, who can claim it, and how previews work.</gray>\\n\\n"
-                    + "<yellow>RECIPES</yellow>\\n<gray>Ingredient-by-ingredient crafting layouts.</gray>\\n\\n"
-                    + "<yellow>STRENGTH</yellow>\\n<gray>How strength points and tokens work.</gray>";
+                body = "<yellow>◆ QUICK GUIDE</yellow>\n"
+                    + "<white>Choose a topic below.</white>\n"
+                    + "<green>✓</green> <gray>Available / unlocked</gray>   <red>✕</red> <gray>Locked / unavailable</gray>\n"
+                    + "<gold>■</gold> <gray>Ingredient or item</gray>   <aqua>➜</aqua> <gray>Next step</gray>";
                 buttons.add(tutorialButton("KITS", "kits"));
                 buttons.add(tutorialButton("RECIPES", "recipes"));
                 buttons.add(tutorialButton("STRENGTH", "strength"));
             }
             case "kits" -> {
-                title = "<bold><white>KITS</white></bold>";
-                body = "<yellow>HOW TO OPEN</yellow>\\n"
-                    + "<white>Type /kits to see the available kits.</white>\\n\\n"
-                    + "<yellow>HOW TO USE THE MENU</yellow>\\n"
-                    + "<white>Left-click a kit to claim it.</white>\\n"
-                    + "<white>Right-click a kit to preview every item.</white>\\n"
-                    + "<white>The menu shows whether you have access and when it is ready again.</white>\\n\\n"
-                    + "<yellow>STARTER KIT</yellow>\\n"
-                    + "<white>Available to everyone: stone tools, shield, 32 torches, 64 cobblestone, 32 cooked beef and 16 golden carrots.</white>\\n\\n"
-                    + "<yellow>RANK KITS</yellow>\\n"
-                    + "<white>VIP, VIP+, Booster and Core kits require the matching rank you own. Booster+ uses the Booster kit. Staff rank alone does not unlock donor kits.</white>\\n\\n"
-                    + "<gray>Kit cooldowns are shown in the menu. You can preview a kit before claiming it.</gray>";
+                title = "<bold><white>◆ KITS</white></bold>";
+                body = "<yellow>➜ OPEN</yellow>\n"
+                    + "<white>Use </white><aqua>/kits</aqua><white> to open the kit menu.</white>\n"
+                    + "<yellow>➜ CONTROLS</yellow>\n"
+                    + "<green>LEFT-CLICK</green><white> a kit to claim it.</white>\n"
+                    + "<aqua>RIGHT-CLICK</aqua><white> a kit to preview its contents.</white>\n"
+                    + "<yellow>➜ STARTER KIT</yellow>\n"
+                    + "<white>Everyone can claim it: stone tools, shield, 32 torches, 64 cobblestone, 32 cooked beef and 16 golden carrots.</white>\n"
+                    + "<yellow>➜ RANK KITS</yellow>\n"
+                    + "<white>VIP, VIP+, Booster and Core require the matching owned rank. Booster+ uses the Booster kit. A staff rank alone does not unlock donor kits.</white>\n"
+                    + "<gray>⏱ Cooldowns and access status appear in the menu. Preview before claiming.</gray>";
                 buttons.add(tutorialButton("BACK", "home"));
                 buttons.add(tutorialButton("RECIPES", "recipes"));
                 buttons.add(tutorialButton("STRENGTH", "strength"));
             }
             case "recipes" -> {
-                title = "<bold><white>CRAFTING RECIPES</white></bold>";
-                body = "<white>Select an item to see its 3×3 crafting grid.</white>\\n\\n"
-                    + "<gray>Each recipe page includes a key explaining every ingredient symbol and the item you receive.</gray>";
+                title = "<bold><white>◆ CRAFTING RECIPES</white></bold>";
+                body = "<white>Choose a recipe to view its 3×3 crafting grid.</white>\n"
+                    + "<gold>■</gold><gray> = ingredient shown in the key</gray>\n"
+                    + "<dark_gray>□</dark_gray><gray> = empty crafting slot</gray>\n"
+                    + "<green>✓</green><gray> = recipe available in the server recipe book.</gray>";
                 buttons.add(tutorialButton("GOLDEN APPLE", "recipe_gapple"));
-                buttons.add(tutorialButton("COBWEB", "recipe_cobweb"));
                 buttons.add(tutorialButton("ANVIL", "recipe_anvil"));
                 buttons.add(tutorialButton("ENDER EYE", "recipe_ender"));
-                buttons.add(tutorialButton("STRENGTH TOKEN", "recipe_token"));
                 buttons.add(tutorialButton("BACK", "home"));
             }
             case "strength" -> {
-                title = "<bold><white>STRENGTH</white></bold>";
-                body = "<yellow>YOUR STARTING POINT</yellow>\\n"
-                    + "<white>New players start at 0 strength.</white>\\n"
-                    + "<white>The normal range is -3 to +5.</white>\\n\\n"
-                    + "<yellow>STRENGTH TOKENS</yellow>\\n"
-                    + "<white>Right-click a Strength Token to gain 1 strength point.</white>\\n"
-                    + "<white>You cannot use a token to go above the maximum of +5.</white>\\n\\n"
-                    + "<yellow>COMMANDS</yellow>\\n"
-                    + "<white>/strength — check your current strength.</white>\\n"
-                    + "<white>/withdraw <amount> — turn strength points into tokens.</white>\\n\\n"
-                    + "<gray>Keep track of your strength before using or withdrawing tokens.</gray>";
+                title = "<bold><white>◆ STRENGTH</white></bold>";
+                body = "<yellow>◆ STARTING STRENGTH</yellow>\n"
+                    + "<white>New players start at </white><aqua>0</aqua><white> strength.</white>\n"
+                    + "<white>The normal range is </white><red>-3</red><white> to </white><green>+5</green><white>.</white>\n"
+                    + "<yellow>◆ STRENGTH TOKENS</yellow>\n"
+                    + "<white>Right-click a Strength Token to gain </white><green>+1</green><white> strength.</white>\n"
+                    + "<red>✕</red><white> You cannot use a token above the </white><green>+5</green><white> maximum.</white>\n"
+                    + "<yellow>◆ COMMANDS</yellow>\n"
+                    + "<aqua>/strength</aqua><gray> — check your strength.</gray>\n"
+                    + "<aqua>/withdraw <amount></aqua><gray> — convert strength points into tokens.</gray>";
                 buttons.add(tutorialButton("BACK", "home"));
                 buttons.add(tutorialButton("KITS", "kits"));
                 buttons.add(tutorialButton("RECIPES", "recipes"));
             }
             case "recipe_gapple" -> {
-                title = "<bold><white>GOLDEN APPLE</white></bold>";
-                body = "<white>Crafting grid (top to bottom):</white>\\n\\n"
-                    + "<gold>[G] [G] [G]</gold>\\n"
-                    + "<gold>[G] [A] [G]</gold>\\n"
-                    + "<gold>[G] [G] [G]</gold>\\n\\n"
-                    + "<yellow>INGREDIENT KEY</yellow>\\n"
-                    + "<white>G = Gold Ingot</white>\\n"
-                    + "<white>A = Apple</white>\\n\\n"
-                    + "<gray>Output: 1 Golden Apple</gray>";
-                buttons.add(tutorialButton("BACK TO RECIPES", "recipes"));
-            }
-            case "recipe_cobweb" -> {
-                title = "<bold><white>COBWEB</white></bold>";
-                body = "<white>Crafting grid (top to bottom):</white>\\n\\n"
-                    + "<white>[S] [ ] [S]</white>\\n"
-                    + "<white>[ ] [S] [ ]</white>\\n"
-                    + "<white>[S] [ ] [S]</white>\\n\\n"
-                    + "<yellow>INGREDIENT KEY</yellow>\\n"
-                    + "<white>S = String</white>\\n"
-                    + "<white>[ ] = Leave this slot empty</white>\\n\\n"
-                    + "<gray>Output: 1 Cobweb</gray>";
+                title = "<bold><white>◆ GOLDEN APPLE</white></bold>";
+                body = "<yellow>3×3 CRAFTING GRID</yellow>\n"
+                    + "<gold>G   G   G</gold>\n"
+                    + "<gold>G</gold>   <red>A</red>   <gold>G</gold>\n"
+                    + "<gold>G   G   G</gold>\n"
+                    + "<yellow>INGREDIENT KEY</yellow>\n"
+                    + "<gold>G</gold><white> = Gold Ingot</white>\n"
+                    + "<red>A</red><white> = Apple</white>\n"
+                    + "<green>✓ OUTPUT: 1 Golden Apple</green>";
                 buttons.add(tutorialButton("BACK TO RECIPES", "recipes"));
             }
             case "recipe_anvil" -> {
-                title = "<bold><white>ANVIL</white></bold>";
-                body = "<white>Crafting grid (top to bottom):</white>\\n\\n"
-                    + "<white>[I] [I] [I]</white>\\n"
-                    + "<white>[ ] [B] [ ]</white>\\n"
-                    + "<white>[I] [I] [I]</white>\\n\\n"
-                    + "<yellow>INGREDIENT KEY</yellow>\\n"
-                    + "<white>I = Iron Ingot</white>\\n"
-                    + "<white>B = Iron Block</white>\\n"
-                    + "<white>[ ] = Leave this slot empty</white>\\n\\n"
-                    + "<gray>Output: 1 Anvil</gray>";
+                title = "<bold><white>◆ ANVIL</white></bold>";
+                body = "<yellow>3×3 CRAFTING GRID</yellow>\n"
+                    + "<gray>B   B   B</gray>\n"
+                    + "<dark_gray>□</dark_gray>   <white>I</white>   <dark_gray>□</dark_gray>\n"
+                    + "<white>I   I   I</white>\n"
+                    + "<yellow>INGREDIENT KEY</yellow>\n"
+                    + "<gray>B</gray><white> = Iron Block</white>\n"
+                    + "<white>I</white><white> = Iron Ingot</white>\n"
+                    + "<dark_gray>□</dark_gray><white> = Empty slot</white>\n"
+                    + "<green>✓ OUTPUT: 1 Anvil</green>";
                 buttons.add(tutorialButton("BACK TO RECIPES", "recipes"));
             }
             case "recipe_ender" -> {
-                title = "<bold><white>ENDER EYE</white></bold>";
-                body = "<white>Crafting grid (top to bottom):</white>\\n\\n"
-                    + "<white>[ ] [B] [ ]</white>\\n"
-                    + "<white>[ ] [E] [ ]</white>\\n"
-                    + "<white>[ ] [B] [ ]</white>\\n\\n"
-                    + "<yellow>INGREDIENT KEY</yellow>\\n"
-                    + "<white>B = Blaze Powder</white>\\n"
-                    + "<white>E = Emerald</white>\\n"
-                    + "<white>[ ] = Leave this slot empty</white>\\n\\n"
-                    + "<gray>Output: 1 Ender Eye</gray>";
-                buttons.add(tutorialButton("BACK TO RECIPES", "recipes"));
-            }
-            case "recipe_token" -> {
-                title = "<bold><white>STRENGTH TOKEN</white></bold>";
-                body = "<white>Crafting grid (top to bottom):</white>\\n\\n"
-                    + "<white>[A] [N] [A]</white>\\n"
-                    + "<white>[N] [S] [N]</white>\\n"
-                    + "<white>[A] [N] [A]</white>\\n\\n"
-                    + "<yellow>INGREDIENT KEY</yellow>\\n"
-                    + "<white>A = Enchanted Golden Apple</white>\\n"
-                    + "<white>N = Netherite Ingot</white>\\n"
-                    + "<white>S = Nether Star</white>\\n\\n"
-                    + "<gray>Output: 1 Strength Token</gray>";
+                title = "<bold><white>◆ ENDER EYE</white></bold>";
+                body = "<yellow>3×3 CRAFTING GRID</yellow>\n"
+                    + "<dark_gray>□</dark_gray>   <gold>B</gold>   <dark_gray>□</dark_gray>\n"
+                    + "<dark_gray>□</dark_gray>   <green>E</green>   <dark_gray>□</dark_gray>\n"
+                    + "<dark_gray>□</dark_gray>   <gold>B</gold>   <dark_gray>□</dark_gray>\n"
+                    + "<yellow>INGREDIENT KEY</yellow>\n"
+                    + "<gold>B</gold><white> = Blaze Powder</white>\n"
+                    + "<green>E</green><white> = Emerald</white>\n"
+                    + "<dark_gray>□</dark_gray><white> = Empty slot</white>\n"
+                    + "<green>✓ OUTPUT: 1 Ender Eye</green>\n"
+                    + "<gray>CORE custom recipe.</gray>";
                 buttons.add(tutorialButton("BACK TO RECIPES", "recipes"));
             }
             default -> {
@@ -2056,7 +2030,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             Component footer = mini.deserialize(
                 "\n" +
                 "<gradient:#42E8FF:#00B7FF:#1677FF>/discord</gradient> <gray>|</gray> <gradient:#FFF200:#FFD000:#F4B400>/store</gradient> <gray>|</gray> <gradient:#42E8FF:#00B7FF:#1677FF>/tutorial</gradient>\n" +
-                "<gradient:#FFF200:#FFD000:#F4B400>core</gradient><gradient:#42E8FF:#00B7FF:#1677FF>.playsmp.org</gradient>"
+                "<gradient:#FFD21F:#258BFF>cores1.smp.quest</gradient>"
             );
             player.sendPlayerListHeaderAndFooter(header, footer);
             sendFakeEntries(player, fakeNames);
@@ -2105,7 +2079,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             mini.deserialize("<light_purple>◷</light_purple> <white>Playtime</white> <light_purple>" + playtime + "</light_purple>"),
             Component.text(" "),
             mini.deserialize("<green>●</green> <white>Players Online</white> <gray>" + online + "</gray>"),
-            mini.deserialize("<bold><gradient:#FFD21F:#258BFF>◆ cores1.smp.quest</gradient></bold>")
+            mini.deserialize("<gradient:#FFD21F:#258BFF>◆ cores1.smp.quest</gradient>")
         );
 
         for (int i = 0; i < 11; i++) {
@@ -3446,33 +3420,33 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
 
     private List<CosmeticOption> cosmeticOptions(String shop) {
         if (shop.equals("tags")) return List.of(
-            new CosmeticOption("tag_classic", "CLASSIC", Material.NAME_TAG, "<gradient:#FACC15:#FFFFFF>CLASSIC</gradient>", 32, "CLASSIC"),
-            new CosmeticOption("tag_aura", "AURA", Material.AMETHYST_SHARD, "<gradient:#A855F7:#EC4899>AURA</gradient>", 48, "AURA"),
-            new CosmeticOption("tag_mogger", "MOGGER", Material.GOLD_INGOT, "<gradient:#F59E0B:#FDE68A>MOGGER</gradient>", 48, "MOGGER"),
-            new CosmeticOption("tag_funny", "FUNNY", Material.CAKE, "<gradient:#22C55E:#86EFAC>FUNNY</gradient>", 32, "FUNNY"),
-            new CosmeticOption("tag_christmas", "CHRISTMAS", Material.SNOWBALL, "<gradient:#EF4444:#22C55E>CHRISTMAS</gradient>", 48, "SEASONAL"),
-            new CosmeticOption("tag_grinch", "GRINCH", Material.SLIME_BALL, "<gradient:#16A34A:#86EFAC>GRINCH</gradient>", 48, "SEASONAL"),
-            new CosmeticOption("tag_santa", "SANTA", Material.CARVED_PUMPKIN, "<gradient:#DC2626:#FFFFFF>SANTA</gradient>", 48, "SEASONAL"),
-            new CosmeticOption("tag_elf", "ELF", Material.EMERALD, "<gradient:#16A34A:#EF4444>ELF</gradient>", 48, "SEASONAL"),
-            new CosmeticOption("tag_sweat", "SWEAT", Material.DIAMOND_SWORD, "<gradient:#38BDF8:#2563EB>SWEAT</gradient>", 64, "GAMER"),
-            new CosmeticOption("tag_goat", "THE GOAT", Material.GOAT_HORN, "<gradient:#FDE047:#F97316>THE GOAT</gradient>", 64, "GAMER"),
-            new CosmeticOption("tag_legend", "LEGEND", Material.NETHER_STAR, "<gradient:#FDE047:#F59E0B>LEGEND</gradient>", 80, "CLASSIC"),
-            new CosmeticOption("tag_void", "VOID", Material.ENDER_PEARL, "<gradient:#7C3AED:#111827>VOID</gradient>", 80, "AURA"),
-            new CosmeticOption("tag_tuff", "TUFF", Material.ANVIL, "<gradient:#64748B:#E2E8F0>TUFF</gradient>", 80, "CLASSIC")
+            new CosmeticOption("tag_classic", "CLASSIC", Material.DIAMOND_BLOCK, "<gradient:#FACC15:#FFFFFF>CLASSIC</gradient>", 32, "CLASSIC"),
+            new CosmeticOption("tag_aura", "AURA", Material.DIAMOND_BLOCK, "<gradient:#A855F7:#EC4899>AURA</gradient>", 48, "AURA"),
+            new CosmeticOption("tag_mogger", "MOGGER", Material.DIAMOND_BLOCK, "<gradient:#F59E0B:#FDE68A>MOGGER</gradient>", 48, "MOGGER"),
+            new CosmeticOption("tag_funny", "FUNNY", Material.DIAMOND_BLOCK, "<gradient:#22C55E:#86EFAC>FUNNY</gradient>", 32, "FUNNY"),
+            new CosmeticOption("tag_christmas", "CHRISTMAS", Material.DIAMOND_BLOCK, "<gradient:#EF4444:#22C55E>CHRISTMAS</gradient>", 48, "SEASONAL"),
+            new CosmeticOption("tag_grinch", "GRINCH", Material.DIAMOND_BLOCK, "<gradient:#16A34A:#86EFAC>GRINCH</gradient>", 48, "SEASONAL"),
+            new CosmeticOption("tag_santa", "SANTA", Material.DIAMOND_BLOCK, "<gradient:#DC2626:#FFFFFF>SANTA</gradient>", 48, "SEASONAL"),
+            new CosmeticOption("tag_elf", "ELF", Material.DIAMOND_BLOCK, "<gradient:#16A34A:#EF4444>ELF</gradient>", 48, "SEASONAL"),
+            new CosmeticOption("tag_sweat", "SWEAT", Material.DIAMOND_BLOCK, "<gradient:#38BDF8:#2563EB>SWEAT</gradient>", 64, "GAMER"),
+            new CosmeticOption("tag_goat", "THE GOAT", Material.DIAMOND_BLOCK, "<gradient:#FDE047:#F97316>THE GOAT</gradient>", 64, "GAMER"),
+            new CosmeticOption("tag_legend", "LEGEND", Material.DIAMOND_BLOCK, "<gradient:#FDE047:#F59E0B>LEGEND</gradient>", 80, "CLASSIC"),
+            new CosmeticOption("tag_void", "VOID", Material.DIAMOND_BLOCK, "<gradient:#7C3AED:#111827>VOID</gradient>", 80, "AURA"),
+            new CosmeticOption("tag_tuff", "TUFF", Material.DIAMOND_BLOCK, "<gradient:#64748B:#E2E8F0>TUFF</gradient>", 80, "CLASSIC")
         );
         String[] names = {"Red","Orange","Yellow","Green","Aqua","Blue","Purple","Pink","White","Gray","Black"};
         String[] hex = {"#EF4444","#F97316","#FACC15","#22C55E","#22D3EE","#3B82F6","#A855F7","#EC4899","#FFFFFF","#9CA3AF","#111827"};
         List<CosmeticOption> out = new ArrayList<>();
         for (int i=0;i<names.length;i++) {
             String raw="<"+hex[i]+">"+(shop.equals("namecolors") ? "PlayerName" : "PlayerName")+"</"+hex[i]+">";
-            out.add(new CosmeticOption("solid_"+names[i].toLowerCase(), names[i]+" Solid", Material.LEATHER_CHESTPLATE, raw, 16, "SOLID"));
+            out.add(new CosmeticOption("solid_"+names[i].toLowerCase(), names[i]+" Solid", Material.DIAMOND_BLOCK, raw, 16, "SOLID"));
         }
-        out.add(new CosmeticOption("fade_sunset","Sunset Fade",Material.MAGMA_CREAM,"<gradient:#F97316:#EC4899>PlayerName</gradient>",48,"2-COLOUR FADE"));
-        out.add(new CosmeticOption("fade_ocean","Ocean Fade",Material.HEART_OF_THE_SEA,"<gradient:#22D3EE:#2563EB>PlayerName</gradient>",48,"2-COLOUR FADE"));
-        out.add(new CosmeticOption("fade_royal","Royal Fade",Material.AMETHYST_SHARD,"<gradient:#7C3AED:#EC4899>PlayerName</gradient>",48,"2-COLOUR FADE"));
-        out.add(new CosmeticOption("fade_fire","Fire Fade",Material.BLAZE_POWDER,"<gradient:#FACC15:#EF4444>PlayerName</gradient>",48,"2-COLOUR FADE"));
-        out.add(new CosmeticOption("fade_core","DSMP Signature",Material.NETHER_STAR,"<gradient:#FACC15:#FACC15:#3B82F6>PlayerName</gradient>",96,"3-COLOUR FADE"));
-        out.add(new CosmeticOption("fade_galaxy","Galaxy",Material.END_CRYSTAL,"<gradient:#312E81:#A855F7:#EC4899>PlayerName</gradient>",96,"3-COLOUR FADE"));
+        out.add(new CosmeticOption("fade_sunset","Sunset Fade",Material.DIAMOND_BLOCK,"<gradient:#F97316:#EC4899>PlayerName</gradient>",48,"2-COLOUR FADE"));
+        out.add(new CosmeticOption("fade_ocean","Ocean Fade",Material.DIAMOND_BLOCK,"<gradient:#22D3EE:#2563EB>PlayerName</gradient>",48,"2-COLOUR FADE"));
+        out.add(new CosmeticOption("fade_royal","Royal Fade",Material.DIAMOND_BLOCK,"<gradient:#7C3AED:#EC4899>PlayerName</gradient>",48,"2-COLOUR FADE"));
+        out.add(new CosmeticOption("fade_fire","Fire Fade",Material.DIAMOND_BLOCK,"<gradient:#FACC15:#EF4444>PlayerName</gradient>",48,"2-COLOUR FADE"));
+        out.add(new CosmeticOption("fade_core","DSMP Signature",Material.DIAMOND_BLOCK,"<gradient:#FACC15:#FACC15:#3B82F6>PlayerName</gradient>",96,"3-COLOUR FADE"));
+        out.add(new CosmeticOption("fade_galaxy","Galaxy",Material.DIAMOND_BLOCK,"<gradient:#312E81:#A855F7:#EC4899>PlayerName</gradient>",96,"3-COLOUR FADE"));
         return out;
     }
 
@@ -3491,7 +3465,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             : shop.equals("namecolors") ? "DSMP Name Colour Categories" : "DSMP Chat Colour Categories";
         Inventory inv = Bukkit.createInventory(null, 54, Component.text(title));
         fillCosmeticFrame(inv);
-        ItemStack header = new ItemStack(Material.NETHER_STAR);
+        ItemStack header = new ItemStack(Material.DIAMOND_BLOCK);
         var hm = header.getItemMeta();
         hm.displayName(mini.deserialize("<bold><gradient:#FACC15:#3B82F6>✦ "
             + (shop.equals("tags") ? "TAG COLLECTION" : shop.equals("namecolors") ? "NAME COLOURS" : "CHAT COLOURS")
@@ -3515,10 +3489,8 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             List<String> owned = getConfig().getStringList(cosmeticOwnedPath(shop, id));
             long ownedCount = entry.getValue().stream().filter(o -> owned.contains(o.id())).count();
             boolean unlocked = ownedCount > 0;
-            Material icon = shop.equals("tags") ? entry.getValue().get(0).icon()
-                : category.equals("SOLID") ? Material.LEATHER_CHESTPLATE
-                : category.equals("2-COLOUR FADE") ? Material.FIREWORK_STAR : Material.NETHER_STAR;
-            ItemStack item = new ItemStack(unlocked ? icon : Material.GRAY_DYE);
+            Material icon = Material.DIAMOND_BLOCK;
+            ItemStack item = new ItemStack(unlocked ? icon : Material.DIAMOND_BLOCK);
             var meta = item.getItemMeta();
             meta.displayName(mini.deserialize((unlocked ? "<green>✓ " : "<red>🔒 ") + "<bold>" + category + "</bold>"));
             meta.lore(List.of(
@@ -3531,7 +3503,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             item.setItemMeta(meta);
             inv.setItem(slots[index++], item);
         }
-        ItemStack custom = new ItemStack(Material.EMERALD);
+        ItemStack custom = new ItemStack(Material.DIAMOND_BLOCK);
         var cm = custom.getItemMeta();
         cm.displayName(mini.deserialize("<gradient:#FACC15:#3B82F6><bold>✦ CUSTOM COSMETIC ✦</bold></gradient>"));
         cm.lore(List.of(
@@ -3551,7 +3523,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             : shop.equals("namecolors") ? "DSMP Name Colours" : "DSMP Chat Colours";
         Inventory inv = Bukkit.createInventory(null, 54, Component.text(title));
         fillCosmeticFrame(inv);
-        ItemStack header = new ItemStack(Material.NETHER_STAR);
+        ItemStack header = new ItemStack(Material.DIAMOND_BLOCK);
         var hm = header.getItemMeta();
         hm.displayName(mini.deserialize("<bold><gradient:#FACC15:#3B82F6>✦ " + category + " ✦</gradient></bold>"));
         hm.lore(List.of(mini.deserialize("<gray>Buy any one item here to unlock this category permanently.</gray>")));
@@ -3592,7 +3564,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         back.setItemMeta(bm);
         inv.setItem(48, back);
         if (!shop.equals("tags")) {
-            ItemStack preview = new ItemStack(Material.PAPER);
+            ItemStack preview = new ItemStack(Material.DIAMOND_BLOCK);
             var pm = preview.getItemMeta();
             String previewRaw = shop.equals("namecolors")
                 ? getConfig().getString("ign-colors." + id, "<#22C55E>" + player.getName() + "</#22C55E>")
@@ -3619,7 +3591,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             preview.setItemMeta(pm);
             inv.setItem(40, preview);
 
-            ItemStack unequip = new ItemStack(Material.BARRIER);
+            ItemStack unequip = new ItemStack(Material.DIAMOND_BLOCK);
             var um = unequip.getItemMeta();
             um.displayName(mini.deserialize(shop.equals("namecolors")
                 ? "<red><bold>UNEQUIP NAME COLOUR</bold></red>"
@@ -3633,7 +3605,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             inv.setItem(42, unequip);
         }
         if (shop.equals("tags")) {
-            ItemStack unequip = new ItemStack(Material.BARRIER);
+            ItemStack unequip = new ItemStack(Material.DIAMOND_BLOCK);
             var um = unequip.getItemMeta();
             um.displayName(mini.deserialize("<red><bold>UNEQUIP TAG</bold></red>"));
             um.lore(List.of(
