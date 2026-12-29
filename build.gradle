@@ -17,7 +17,17 @@ repositories {
 
 dependencies {
     compileOnly 'io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT'
-    compileOnly 'com.github.retrooper:packetevents-spigot:2.14.0'
+    implementation 'com.github.retrooper:packetevents-spigot:2.14.0'
+}
+
+// Bundle PacketEvents classes so the plugin can load even when the separate
+// PacketEvents plugin is not installed. Its optional API integration remains guarded.
+jar {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+    exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
 }
 
 java {
