@@ -475,8 +475,9 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
 
     private void beginCoreRollAnimation(Player player) {
         if (!player.isOnline() || !coreRollAnimating.add(player.getUniqueId())) return;
-        List<ItemStack> reward = chooseCoreRollReward();
-        String rarity = coreRollRarity(reward);
+        CoreRollResult result = chooseCoreRollReward();
+        List<ItemStack> reward = result.items();
+        String rarity = result.rarity();
         final int[] ticks = {0};
         BukkitTask animation = Bukkit.getScheduler().runTaskTimer(this, () -> {
             if (!player.isOnline()) return;
@@ -514,11 +515,15 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
         Bukkit.getScheduler().runTaskLater(this, () -> { if (!animation.isCancelled()) animation.cancel(); }, 61L);
     }
 
-    private List<ItemStack> chooseCoreRollReward() {
+    private record CoreRollResult(List<ItemStack> items, String rarity) {}
+
+    private CoreRollResult chooseCoreRollReward() {
         int roll = java.util.concurrent.ThreadLocalRandom.current().nextInt(100);
         Material material;
         int amount = 1;
+        String rarity;
         if (roll < 55) {
+            rarity = "COMMON";
             Material[] pool = {Material.GOLDEN_CARROT, Material.EXPERIENCE_BOTTLE, Material.GOLDEN_APPLE,
                 Material.ARROW, Material.COOKED_BEEF, Material.COBWEB,
                 Material.BLAZE_ROD, Material.COOKED_PORKCHOP};
@@ -529,6 +534,7 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 case COBWEB -> 4; default -> 4;
             };
         } else if (roll < 80) {
+            rarity = "UNCOMMON";
             Material[] pool = {Material.DIAMOND, Material.EXPERIENCE_BOTTLE,
                 Material.GOLDEN_APPLE, Material.BREEZE_ROD, Material.GOLDEN_CARROT};
             material = pool[java.util.concurrent.ThreadLocalRandom.current().nextInt(pool.length)];
@@ -537,12 +543,14 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
                 case GOLDEN_APPLE -> 5; case BREEZE_ROD -> 8; default -> 32;
             };
         } else if (roll < 93) {
+            rarity = "RARE";
             Material[] pool = {Material.DIAMOND, Material.NETHERITE_INGOT, Material.ENCHANTED_GOLDEN_APPLE,
                 Material.TOTEM_OF_UNDYING, Material.DIAMOND_CHESTPLATE, Material.DIAMOND_SWORD,
                 Material.DIAMOND_PICKAXE, Material.GOLDEN_APPLE};
             material = pool[java.util.concurrent.ThreadLocalRandom.current().nextInt(pool.length)];
             amount = material == Material.DIAMOND ? 12 : material == Material.GOLDEN_APPLE ? 12 : 1;
         } else if (roll < 99) {
+            rarity = "EPIC";
             Material[] pool = {Material.NETHERITE_INGOT, Material.TOTEM_OF_UNDYING, Material.DIAMOND,
                 Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE, Material.ENCHANTED_GOLDEN_APPLE,
                 Material.DIAMOND_BLOCK};
@@ -550,32 +558,14 @@ public final class AskyriaEssentials extends JavaPlugin implements Listener, Com
             amount = material == Material.NETHERITE_INGOT ? 2 : material == Material.DIAMOND ? 16
                 : material == Material.DIAMOND_BLOCK ? 2 : material == Material.TOTEM_OF_UNDYING ? 2 : 1;
         } else {
+            rarity = "LEGENDARY";
             Material[] pool = {Material.NETHERITE_INGOT, Material.TOTEM_OF_UNDYING, Material.DIAMOND,
                 Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE, Material.ENCHANTED_GOLDEN_APPLE};
             material = pool[java.util.concurrent.ThreadLocalRandom.current().nextInt(pool.length)];
             amount = material == Material.NETHERITE_INGOT ? 4 : material == Material.TOTEM_OF_UNDYING ? 3
                 : material == Material.DIAMOND ? 32 : material == Material.ENCHANTED_GOLDEN_APPLE ? 8 : 1;
         }
-        return List.of(new ItemStack(material, amount));
-    }
-
-    private String coreRollRarity(List<ItemStack> reward) {
-        // The chosen reward's rarity is derived from the same weighted tier roll encoded in its reward table.
-        Material type = reward.get(0).getType();
-        if (type == Material.NETHERITE_INGOT && reward.get(0).getAmount() >= 4
-                || type == Material.TOTEM_OF_UNDYING && reward.get(0).getAmount() >= 3
-                || type == Material.DIAMOND && reward.get(0).getAmount() >= 32) return "LEGENDARY";
-        if (type == Material.NETHERITE_INGOT && reward.get(0).getAmount() == 2
-                || type == Material.DIAMOND_BLOCK
-                || type == Material.TOTEM_OF_UNDYING && reward.get(0).getAmount() == 2
-                || type == Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE && reward.get(0).getAmount() == 1) return "EPIC";
-        if (type == Material.ENCHANTED_GOLDEN_APPLE || type == Material.DIAMOND_CHESTPLATE
-                || type == Material.DIAMOND_SWORD || type == Material.DIAMOND_PICKAXE
-                || type == Material.TOTEM_OF_UNDYING || type == Material.NETHERITE_INGOT
-                || type == Material.DIAMOND && reward.get(0).getAmount() == 12
-                || type == Material.GOLDEN_APPLE && reward.get(0).getAmount() == 12) return "RARE";
-        if (type == Material.DIAMOND || type == Material.EXPERIENCE_BOTTLE) return "UNCOMMON";
-        return "COMMON";
+        return new CoreRollResult(List.of(new ItemStack(material, amount)), rarity);
     }
 
     private void loadCombatFriendData() {
